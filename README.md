@@ -59,7 +59,7 @@ cuda13\qwen-qwen38-27-4km.bat                          # llama.cpp, 127.0.0.1:12
 vllm\unsloth-qwen38-27-nvfp4-vllm.bat                  # vLLM в WSL2, тот же порт
 gittensor\gittensor-qwen38-27-nvfp4-vllm-rtx5060-mtp-no-reasoning.bat
 strata\run-iq3_s-coding-noreason.bat                   # Strata, 127.0.0.1:8080
-basalt\start-basalt.bat                                # Basalt, 127.0.0.1:8080
+basalt\start-basalt-200k-noreason.bat                   # Basalt, 127.0.0.1:8080
 ```
 
 Бинарники и модели лежат вне репозитория: `c:\Llamacpp\cuda13\` и кэш LM Studio
