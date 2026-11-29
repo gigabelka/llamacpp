@@ -1,12 +1,14 @@
 @echo off
-cd /d "C:\basalt-v0.6.0-windows-x64"
+setlocal
+cd /d "C:\basalt-v0.6.0-windows-x64" || exit /b 1
 
-bin\basalt.exe serve models\Qwen3.8-FN-UD-IQ3_XXS.basalt ^
-    --python .venv\Scripts\python.exe ^
-    --gpu 0,1 --gpu-mode peer ^
-    --kv int8 ^
-    --open
+.venv\Scripts\python.exe -B "%~dp0serve_noreason.py" ^
+    --engine-bin bin\basalt.exe ^
+    --totals-file "%~dp0..\logs\basalt\coding-noreason.totals.json" ^
+    --config "%~dp0coding-noreason.json" %*
 
+set "SERVER_EXIT=%ERRORLEVEL%"
 echo.
-echo Server exited with code %ERRORLEVEL%
-pause
+echo Server exited with code %SERVER_EXIT%
+if not "%SERVER_EXIT%"=="0" pause
+exit /b %SERVER_EXIT%
