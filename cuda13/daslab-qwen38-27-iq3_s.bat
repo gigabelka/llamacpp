@@ -3,7 +3,7 @@ title LLaMA Server - Qwen 3.8 27B GSQ-RCO IQ3_S (Coding Config, xhigh)
 set CUDA_DEVICE_ORDER=PCI_BUS_ID
 set CUDA_VISIBLE_DEVICES=0,1
 
-cd /d "%~dp0.."
+cd /d "%~dp0"
 
 "c:\Llamacpp\cuda13\llama-server.exe" ^
   -m "c:\Users\viktor\.lmstudio\models\ISTA-DASLab\Qwen3.8-27B-GSQ-RCO-GGUF\Qwen3.8-27B-GSQ-RCO-IQ3_S-mtp.gguf" ^

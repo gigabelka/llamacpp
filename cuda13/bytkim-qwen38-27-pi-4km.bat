@@ -3,7 +3,7 @@ title LLaMA Server - Qwen 3.8 27B pi Q4_K_M (Coding Config, MTP head)
 set CUDA_DEVICE_ORDER=PCI_BUS_ID
 set CUDA_VISIBLE_DEVICES=0,1
 
-cd /d "%~dp0.."
+cd /d "%~dp0"
 
 "c:\Llamacpp\cuda13\llama-server.exe" ^
   -m "c:\Users\viktor\.lmstudio\models\bytkim\Qwen3.8-27B-pi-GGUF\Qwen3.8-27B-pi-Q4_K_M.gguf" ^

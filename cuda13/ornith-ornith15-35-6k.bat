@@ -3,7 +3,7 @@ title LLaMA Server - Ornith 1.5 35B A3B Q6_K (Coding, 2x16GB)
 set CUDA_DEVICE_ORDER=PCI_BUS_ID
 set CUDA_VISIBLE_DEVICES=0,1
 
-cd /d "%~dp0.."
+cd /d "%~dp0"
 
 "c:\Llamacpp\cuda13\llama-server.exe" ^
   -m "c:\Users\viktor\.lmstudio\models\ornith-ai\Ornith-1.5-35B-A3B-GGUF\Ornith-1.5-35B-Q6_K.gguf" ^

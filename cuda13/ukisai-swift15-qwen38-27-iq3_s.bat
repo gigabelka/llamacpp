@@ -3,7 +3,7 @@ title LLaMA Server - Swift 1.5 Qwen 3.8 27B GSQ-RCO IQ3_S (Coding Config, xhigh)
 set CUDA_DEVICE_ORDER=PCI_BUS_ID
 set CUDA_VISIBLE_DEVICES=0,1
 
-cd /d "%~dp0.."
+cd /d "%~dp0"
 
 "c:\Llamacpp\cuda13\llama-server.exe" ^
   -m "c:\Users\viktor\.lmstudio\models\ukisai\Swift-1.5-Qwen3.8-27B-GSQ-RCO-GGUF\Swift-1.5-Qwen3.8-27B-GSQ-RCO-IQ3_S-mtp.gguf" ^

@@ -3,7 +3,7 @@ title LLaMA Server - Qwen AgentWorld 35B A3B UD-Q5_K_M (Coding, 2x16GB)
 set CUDA_DEVICE_ORDER=PCI_BUS_ID
 set CUDA_VISIBLE_DEVICES=0,1
 
-cd /d "%~dp0.."
+cd /d "%~dp0"
 
 "c:\Llamacpp\cuda13\llama-server.exe" ^
   -m "c:\Users\viktor\.lmstudio\models\unsloth\Qwen-AgentWorld-35B-A3B-GGUF\Qwen-AgentWorld-35B-A3B-UD-Q5_K_M.gguf" ^

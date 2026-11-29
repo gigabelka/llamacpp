@@ -28,7 +28,7 @@ wsl -d vllm -- env ^
   --attention-backend TRITON_ATTN ^
   --cpu-offload-gb 0 ^
   --disable-custom-all-reduce ^
-  --chat-template /mnt/c/MyProjecs/llamacpp/chat_template.jinja ^
+  --chat-template /mnt/c/MyProjecs/llamacpp/vllm/chat_template.jinja ^
   --reasoning-parser qwen3 ^
   --tool-call-parser qwen3_xml ^
   --enable-auto-tool-choice ^

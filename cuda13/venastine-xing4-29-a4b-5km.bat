@@ -3,7 +3,7 @@ title LLaMA Server - Xing4.0 29B A4B Q5_K_M (Coding, 3x16GB)
 set CUDA_DEVICE_ORDER=PCI_BUS_ID
 set CUDA_VISIBLE_DEVICES=0,1,2
 
-cd /d "%~dp0.."
+cd /d "%~dp0"
 
 "c:\Llamacpp\cuda13\llama-server.exe" ^
   -m "c:\Users\viktor\.lmstudio\models\Venastine-Research\Xing4.0-29B-A4B-GGUF\Xing4.0-29B-A4B-Q5_K_M.gguf" ^

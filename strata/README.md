@@ -26,7 +26,6 @@
 | Лог движка режима с размышлениями | `c:\MyProjecs\llamacpp\logs\iq3_s-coding-reason.engine.log` |
 | Папка логов всех прогонов (в `.gitignore`) | `c:\MyProjecs\llamacpp\logs\` |
 | **Файл запуска (с дашбордом `strata launch`)** | `c:\MyProjecs\llamacpp\strata\run-iq3_s-coding-noreason.bat` |
-| Файл запуска PowerShell (то же самое) | `c:\MyProjecs\llamacpp\strata\run-iq3_s-coding-noreason.ps1` |
 | Бэкап конфига до правки | `c:\MyProjecs\llamacpp\strata\backup\strata-iq3_s.json.before-final` |
 | Бэкап исходного конфига | `c:\MyProjecs\llamacpp\strata\backup\strata-iq3_s.json.orig` |
 | Скрипт установки/запуска | `C:\Users\viktor\AppData\Local\Strata\install\run-iq3_s.bat` |
@@ -193,7 +192,6 @@ no-reasoning, DFlash2 (кроме b7/b8/b11). 3 coding-промпта × 2 по�
 ```powershell
 # запуск из этой папки: сервер + TUI-дашборд, как у strata launch
 strata\run-iq3_s-coding-noreason.bat
-powershell -NoProfile -ExecutionPolicy Bypass -File strata\run-iq3_s-coding-noreason.ps1
 
 # режим с размышлениями: сервер фоном + TUI-дашборд в том же окне, API на http://127.0.0.1:8080
 strata\run-iq3_s-coding-reason.bat
@@ -376,7 +374,7 @@ max_tokens/2)`; при 2048 это 1536. Отключается `"answer_room": 
 
 Шаблон различает три уровня: `low` (кратко), `medium` (без преамбулы), `xhigh` (полная
 инструкция). Ответы приходят с `reasoning_content` (OpenAI) и `thinking`-блоками (Anthropic).
-Провайдер CC Switch для harness — в `CC-Switch.md`; родной путь Strata — `strata connect claude`.
+Провайдер CC Switch для harness — в `strata/CC-Switch.md`; родной путь Strata — `strata connect claude`.
 
 ### 9.4 Замеры
 
@@ -463,6 +461,12 @@ per-request на одном старте (r0, 1.0/0.95, `effort_position end`).
 
 ## 10. Вторая модель: Qwen3.8-Flash-Next NVFP4-GPTQ
 
+> **Лаунчеры и repo-копии конфигов этой модели удалены из репозитория намеренно**
+> (коммит `5d4e441`, 2026-11-29). Внешние `%LOCALAPPDATA%\Strata\install\strata-nvfp4-nvfp4.json`,
+> пресет `nvfp4-256k` и бенч-артефакты (`bench/configs-nvfp4/`, `bench/results/*nvfp4*` и
+> `r-*`, `backup/strata-nvfp4-nvfp4.json.before-final`) сохранены. Ниже — отчёт и замеры как
+> данные; упоминания скриптов и repo-копий — прошедшее время.
+
 Отчёт от 2026-11-28. Модель: **Maximilian228/Qwen3.8-Flash-Next-NVFP4-GPTQ-Strata**
 (готовый Strata-пак, 127.96 ГБ на диске): маршрутизированные эксперты — NVFP4, переквантованные
 GPTQ (GGML type 40, 48 слоёв × 512 экспертов, 63.28 ГиБ в `pack\experts.bin`); плотная сторона
@@ -484,10 +488,10 @@ MTP-голова — Q2_0 в `Strata-data\mtp\rt`. Геометрия та же,
 | что | путь |
 | --- | --- |
 | **Итоговый конфиг модели (source of truth)** | `C:\Users\viktor\AppData\Local\Strata\install\strata-nvfp4-nvfp4.json` |
-| Копия конфига без рассуждений | `c:\MyProjecs\llamacpp\strata\qwen3.8-flash-next-nvfp4.coding-noreason.json` |
-| Конфиг с рассуждениями | `c:\MyProjecs\llamacpp\strata\qwen3.8-flash-next-nvfp4.coding-reason.json` |
-| **Запуск без рассуждений** (сервер + дашборд) | `c:\MyProjecs\llamacpp\strata\run-nvfp4-coding-noreason.bat` |
-| **Запуск с рассуждениями** | `c:\MyProjecs\llamacpp\strata\run-nvfp4-coding-reason.bat` |
+| Копия конфига без рассуждений (удалена из репозитория) | `c:\MyProjecs\llamacpp\strata\qwen3.8-flash-next-nvfp4.coding-noreason.json` |
+| Конфиг с рассуждениями (удалён из репозитория) | `c:\MyProjecs\llamacpp\strata\qwen3.8-flash-next-nvfp4.coding-reason.json` |
+| **Запуск без рассуждений** — лаунчер удалён; запускалось через `strata launch --preset "NVFP4 256K"` | `c:\MyProjecs\llamacpp\strata\run-nvfp4-coding-noreason.bat` (исторический путь) |
+| **Запуск с рассуждениями** — удалён; профиль `nvfp4-coding-reason` остался внешним | `c:\MyProjecs\llamacpp\strata\run-nvfp4-coding-reason.bat` (исторический путь) |
 | Пресет `strata launch` | `C:\Users\viktor\AppData\Roaming\Strata\launch-presets\nvfp4-256k.json` («NVFP4 256K») |
 | Профиль рассуждений | `C:\Users\viktor\AppData\Roaming\Strata\profiles\nvfp4-coding-reason.json` |
 | Профиль подбора контекста/бенчей | `...\profiles\nvfp4-ctx-probe.json` (указывает на probe-конфиг) |
@@ -557,14 +561,15 @@ start --profile nvfp4-ctx-probe`, smoke/замер, `runtime stop`. `probe.py lo
 
 ### 10.3 Итоговый конфиг
 
-`install\strata-nvfp4-nvfp4.json` и обе repo-копии: `--max-context 262144 --kv int8
+`install\strata-nvfp4-nvfp4.json` и обе repo-копии (с тех пор удалены из репозитория): `--max-context 262144 --kv int8
 --resident-budget-gib 45`, GPU 0+1, `layer_split auto`, `--expert-cache auto`,
 `--prefill auto`, MTP `--spec 4 --spec-min-p 0.5`, драфтинг — MTP, `user_args` пуст
 (rope-флаги не нужны: 262144 — обученный контекст). Sampling code-профиля:
 `0.6 / 0.8 / 20 / min_p 0 / penalties 0 / rep 1.0 / seed 1`; в reason-копии —
 `1.0 / 0.95 / 20`, `reasoning_effort: high`, `effort_position: end`.
 
-Записано скриптом (он же пишет repo-копию и бэкап):
+Записано скриптом (он же пишет repo-копию и бэкап; repo-копия с тех пор удалена из
+репозитория, поэтому её путь ниже — исторический):
 
 ```
 python -I strata\apply_final_config.py ^
@@ -675,27 +680,26 @@ thinking on, `--profile nvfp4-coding-reason --no-start`, сервер уже п�
 
 ### 10.6 Как пользоваться
 
+Лаунчеров в репозитории больше нет (удалены в `5d4e441`). Всё запускается вручную из
+внешнего установленного конфига:
+
 ```
 :: без рассуждений: сервер + дашборд (пресет "NVFP4 256K")
-strata\run-nvfp4-coding-noreason.bat
+strata launch --preset "NVFP4 256K" --plan
 
 :: с рассуждениями: сервер фоном + тот же дашборд в этом окне
-strata\run-nvfp4-coding-reason.bat
-
-:: вручную
-strata launch --preset "NVFP4 256K" --plan
 strata runtime start --profile nvfp4-coding-reason --wait 900
 strata runtime stop  --profile nvfp4-coding-reason
 
-:: замеры
+:: замеры (repo-копии конфига нет — берём установленный конфиг)
 python -I strata\bench\bench.py --variant final --model qwen3.8-flash-next-nvfp4-nvfp4 ^
-  --config strata\qwen3.8-flash-next-nvfp4.coding-noreason.json --out-dir strata\bench\results
+  --config "%LOCALAPPDATA%\Strata\install\strata-nvfp4-nvfp4.json" --out-dir strata\bench\results
 python -I strata\bench\ctxprobe\needle.py --lines 8200 --depth 0.95
 
 :: лестница контекста / варианты A-B заново
 python -I strata\bench\ctxprobe\probe.py write --ctx 262144
 strata profile use-config nvfp4-ctx-probe --from-config strata\bench\configs-nvfp4\v1.json
-python -I strata\bench\make_configs.py strata\qwen3.8-flash-next-nvfp4.coding-noreason.json ^
+python -I strata\bench\make_configs.py "%LOCALAPPDATA%\Strata\install\strata-nvfp4-nvfp4.json" ^
   strata\bench\configs-nvfp4 --family nvfp4
 ```
 

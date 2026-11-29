@@ -26,7 +26,7 @@ wsl -d vllm -- env ^
   --kv-cache-dtype int4_per_token_head ^
   --attention-backend TRITON_ATTN ^
   --cpu-offload-gb 0 ^
-  --chat-template /mnt/c/MyProjecs/llamacpp/chat_template.jinja ^
+  --chat-template /mnt/c/MyProjecs/llamacpp/vllm/chat_template.jinja ^
   --reasoning-parser qwen3 ^
   --tool-call-parser qwen3_xml ^
   --enable-auto-tool-choice ^
