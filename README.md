@@ -27,7 +27,7 @@ NVLink/P2P), Windows 11 x64.
 │   ├── README.md        # полный отчёт (рус.)
 │   ├── BAT_NOTES.md
 │   └── CC-Switch.md
-├── basalt/              # Basalt (форк Strata): 1 конфиг
+├── basalt/              # Basalt (форк Strata): 2 конфига, IQ3_XXS и IQ4_XS
 │   └── BAT_NOTES.md
 └── logs/                # логи движков, в .gitignore
 ```
@@ -40,7 +40,7 @@ NVLink/P2P), Windows 11 x64.
 | `vllm/` | vLLM 0.30 в WSL2 | 4 конфига NVFP4: unsloth Qwen3.8-27B, ukisai Swift 1.5 | 1234 | `vllm/BAT_NOTES.md` |
 | `gittensor/` | vLLM 0.30 в WSL2 | 3 конфига на локальном `Qwen3.8-27B-NVFP4-RTX5090` | 1234 | `gittensor/BAT_NOTES.md`, `gittensor/CC-Switch.md` |
 | `strata/` | Strata Terminal 0.1.69 | 2 конфига Qwen3.8-Flash-Next IQ3_S | 8080 | `strata/README.md`, `strata/BAT_NOTES.md`, `strata/CC-Switch.md` |
-| `basalt/` | Basalt 0.6.0 | 1 конфиг Qwen3.8-Flash-Next IQ3_XXS | 8080 | `basalt/BAT_NOTES.md` |
+| `basalt/` | Basalt 0.6.0 | 2 конфига Qwen3.8-Flash-Next: IQ3_XXS и IQ4_XS | 8080 | `basalt/BAT_NOTES.md` |
 
 ## Важно
 
@@ -60,6 +60,7 @@ vllm\unsloth-qwen38-27-nvfp4-vllm.bat                  # vLLM в WSL2, тот ж
 gittensor\gittensor-qwen38-27-nvfp4-vllm-rtx5060-mtp-no-reasoning.bat
 strata\run-iq3_s-coding-noreason.bat                   # Strata, 127.0.0.1:8080
 basalt\start-basalt-200k-noreason.bat                   # Basalt, 127.0.0.1:8080
+basalt\start-basalt-iq4xs-200k-noreason.bat             # Basalt, пак IQ4_XS, тот же порт
 ```
 
 Бинарники и модели лежат вне репозитория: `c:\Llamacpp\cuda13\` и кэш LM Studio
