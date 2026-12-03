@@ -5,7 +5,7 @@
 переименовали или удалили скрипт — переименуйте или удалите раздел.
 Общий отчёт по Strata — `README.md` этой папки; провайдер harness — `CC-Switch.md` этой папки.
 
-## strata/run-iq3_s-coding-noreason.bat
+## strata/run-iq3_s-coding-reason-no.bat
 
 Starts Strata through its own launcher, `terminal\current\bin\strata.cmd launch --preset "IQ3_S 200K"`:
 the preset starts the model and opens the terminal monitor (Overview, Serving, Requests, Engine,
@@ -15,7 +15,7 @@ sampling 0.6 / 0.8 / 20 / min_p 0 / penalties 0 / seed 1 (strata/README.md secti
 
 The parameters come from the installed run config `%LOCALAPPDATA%\Strata\install\strata-iq3_s.json`,
 which every `strata launch` uses as its base; `strata/apply_final_config.py` keeps it in sync with
-`strata/qwen3.8-flash-next-iq3_s.coding-noreason.json`. That repository copy is documentation for this
+`strata/qwen3.8-flash-next-iq3_s.coding-reason-no.json`. That repository copy is documentation for this
 launch file (it no longer reads the file itself).
 
 Both paths in the script are absolute on purpose, as in the installer's run-iq3_s.bat. A launcher that
@@ -44,7 +44,7 @@ Not benchmarked separately: the `final` run in strata/README.md section 5 is thi
 
 ## strata/run-iq3_s-coding-reason.bat
 
-The reasoning twin of the noreason .bat: the same model, engine, context (204800), `kv int8`,
+The reasoning twin of the reason-no .bat: the same model, engine, context (204800), `kv int8`,
 DFlash2 alone (`--draft-conf 0.35`, `draft_vocab_en.bin`), both cards, sampling defaults, but
 thinking ON at the template's `xhigh` level and the model-card sampler set
 `temperature 1.0 / top_p 0.95 / top_k 20 / min_p 0 / penalties 0 / repetition 1.0 / seed 1`
@@ -100,7 +100,7 @@ A second run is cheap: before starting anything the script asks
 to `strata monitor` — a double-click while the model is still loading opens the dashboard too, and
 only the first run pays the load (`runtime start` would otherwise refuse with `this profile already
 has a live managed runtime`). When the start fails and another Strata server already answers on 8080
-(the noreason launch, for one), the script adds `Another Strata server already serves
+(the reason-no launch, for one), the script adds `Another Strata server already serves
 http://127.0.0.1:8080; stop it to start the reason instance.` before the pause.
 
 A piped launcher (an IDE "run" button, no TTY) gets `interactive monitor needs a terminal` from the
@@ -113,7 +113,7 @@ drops a tracked log into the tree. The line after `cd /d`
 first, because git cannot carry an empty ignored directory into a fresh clone. The server's own output
 (startup lines, request errors) goes to `%LOCALAPPDATA%\Strata\runtime\iq3_s-coding-reason.server.log`,
 because the instance is backgrounded. Only one configuration runs at a time, as before: the reason instance and the
-noreason launch share port 8080 and both cards, so they cannot be up together; a server started
+reason-no launch share port 8080 and both cards, so they cannot be up together; a server started
 while 8080 is taken exits with `address already in use` in its server log, and the script fails at
 `runtime start` instead of opening the dashboard against the other server.
 
@@ -122,11 +122,11 @@ The `set` line sets `STRATA_ALLOW_THINKING=1`. The reworked no-reasoning patch
 to the template as `strata_allow_thinking`; without it every request renders the closed empty
 `<think>
 </think>`, exactly as before this configuration existed. Nothing else sets the variable, so
-`strata launch --preset "IQ3_S 200K"`, `install\run-iq3_s.bat` and the noreason .bat keep the hard
+`strata launch --preset "IQ3_S 200K"`, `install\run-iq3_s.bat` and the reason-no .bat keep the hard
 no-reasoning behaviour, and the two configurations can be switched by starting one or the other
 (they still share port 8080 and both cards, so only one runs at a time).
 
-Run-config keys that matter, on top of the noreason config:
+Run-config keys that matter, on top of the reason-no config:
 - `reasoning_effort: "high"` - the default level for requests that name none. The config key takes
   `none|low|medium|high` only (`xhigh` is refused at startup by `clean_shared_defaults`); `high`
   maps to the template's `xhigh`, and a request's own `reasoning_effort` / `output_config.effort`
@@ -139,12 +139,12 @@ Run-config keys that matter, on top of the noreason config:
   that names no thinking, so an unasked request thinks at the config level whatever the key says.
   A client disables thinking per request with `thinking: {"type": "disabled"}` (Anthropic) or
   `reasoning_effort: "off"` (OpenAI).
-- The same `args`/`user_args` as the noreason config, so the engine command line is the noreason
+- The same `args`/`user_args` as the reason-no config, so the engine command line is the reason-no
   one plus `--tail-role-token`: DFlash2 normalizes `--spec 4 --spec-min-p 0.5` to `--spec 6`, drops
   the MTP layer and the min-p flag, and picks the converted `-selq4` drafter pack when the installed
   engine reads it.
 
-Verified live: `strata serve --plan` reports the same engine argv as the noreason baseline; the
+Verified live: `strata serve --plan` reports the same engine argv as the reason-no baseline; the
 startup log prints `sampling defaults from the config: temperature=1.0, top_p=0.95, ..., seed=1`,
 `effort_position end`, `drafting: DFlash2 alone (--draft dflash2, --draft-conf 0.35)` and
 `drafting: draft vocabulary: draft_vocab_en.bin`. Run without `STRATA_ALLOW_THINKING` (the same

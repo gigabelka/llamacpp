@@ -2,7 +2,7 @@
  "variant": "final",
  "model": "qwen3.8-flash-next-nvfp4-nvfp4",
  "url": "http://127.0.0.1:8080",
- "config": "C:\\MyProjecs\\llamacpp\\strata\\qwen3.8-flash-next-nvfp4.coding-noreason.json",
+ "config": "C:\\MyProjecs\\llamacpp\\strata\\qwen3.8-flash-next-nvfp4.coding-reason-no.json",
  "effort": null,
  "max_tokens_override": {
   "short": 0,

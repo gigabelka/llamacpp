@@ -18,14 +18,14 @@
 | что | путь |
 | --- | --- |
 | **Итоговый конфиг модели (source of truth)** | `C:\Users\viktor\AppData\Local\Strata\install\strata-iq3_s.json` |
-| Копия конфига для запуска и документации | `c:\MyProjecs\llamacpp\strata\qwen3.8-flash-next-iq3_s.coding-noreason.json` |
+| Копия конфига для запуска и документации | `c:\MyProjecs\llamacpp\strata\qwen3.8-flash-next-iq3_s.coding-reason-no.json` |
 | Конфиг режима с размышлениями | `c:\MyProjecs\llamacpp\strata\qwen3.8-flash-next-iq3_s.coding-reason.json` |
 | **Запуск режима с размышлениями** (сервер + TUI-дашборд) | `c:\MyProjecs\llamacpp\strata\run-iq3_s-coding-reason.bat` |
 | Профиль режима с размышлениями (runtime) | `C:\Users\viktor\AppData\Roaming\Strata\profiles\iq3_s-coding-reason.json` |
 | Лог сервера режима с размышлениями | `C:\Users\viktor\AppData\Local\Strata\runtime\iq3_s-coding-reason.server.log` |
 | Лог движка режима с размышлениями | `c:\MyProjecs\llamacpp\logs\iq3_s-coding-reason.engine.log` |
 | Папка логов всех прогонов (в `.gitignore`) | `c:\MyProjecs\llamacpp\logs\` |
-| **Файл запуска (с дашбордом `strata launch`)** | `c:\MyProjecs\llamacpp\strata\run-iq3_s-coding-noreason.bat` |
+| **Файл запуска (с дашбордом `strata launch`)** | `c:\MyProjecs\llamacpp\strata\run-iq3_s-coding-reason-no.bat` |
 | Бэкап конфига до правки | `c:\MyProjecs\llamacpp\strata\backup\strata-iq3_s.json.before-final` |
 | Бэкап исходного конфига | `c:\MyProjecs\llamacpp\strata\backup\strata-iq3_s.json.orig` |
 | Скрипт установки/запуска | `C:\Users\viktor\AppData\Local\Strata\install\run-iq3_s.bat` |
@@ -70,7 +70,7 @@
 
 ## 3. Итоговая конфигурация
 
-Добавлено в `install\strata-iq3_s.json` (и продублировано в `qwen3.8-flash-next-iq3_s.coding-noreason.json`):
+Добавлено в `install\strata-iq3_s.json` (и продублировано в `qwen3.8-flash-next-iq3_s.coding-reason-no.json`):
 
 ```json
 "drafting": "dflash2",
@@ -120,7 +120,7 @@
 - Патч действует на **все Qwen-модели** этого инстанса Strata (шаблон общий).
 - С 2026-11-27 патч — **гейт по переменной `STRATA_ALLOW_THINKING`**: без неё оба слоя работают
   ровно как раньше (жёсткое «без размышлений»), с ней шаблон может думать. Переменную выставляет
-  только `run-iq3_s-coding-reason.bat`, так что noreason-пресет, `install\run-iq3_s.bat` и
+  только `run-iq3_s-coding-reason.bat`, так что reason-no-пресет, `install\run-iq3_s.bat` и
   обычный `strata launch` не изменились. Скрипт патча идемпотентен и сам обновляет старую
   безусловную форму (`patched: … (upgraded)`), а `-Revert` по-прежнему восстанавливает
   `.pre-no-reasoning`-копии. Подробности — §9.
@@ -191,7 +191,7 @@ no-reasoning, DFlash2 (кроме b7/b8/b11). 3 coding-промпта × 2 по�
 
 ```powershell
 # запуск из этой папки: сервер + TUI-дашборд, как у strata launch
-strata\run-iq3_s-coding-noreason.bat
+strata\run-iq3_s-coding-reason-no.bat
 
 # режим с размышлениями: сервер фоном + TUI-дашборд в том же окне, API на http://127.0.0.1:8080
 strata\run-iq3_s-coding-reason.bat
@@ -206,7 +206,7 @@ strata runtime stop --profile iq3_s-coding-reason
 strata runtime status --profile iq3_s-coding-reason
 
 # headless-вариант (без монитора), если нужен только сервер
-strata serve --profile c:\MyProjecs\llamacpp\strata\qwen3.8-flash-next-iq3_s.coding-noreason.json
+strata serve --profile c:\MyProjecs\llamacpp\strata\qwen3.8-flash-next-iq3_s.coding-reason-no.json
 
 # штатный путь через пресет (база — install\strata-iq3_s.json), без монитора
 strata launch --preset "IQ3_S 200K" --no-tui
@@ -218,7 +218,7 @@ strata launch --stop --preset "IQ3_S 200K"
 # повторный замер
 python -I c:\MyProjecs\llamacpp\strata\bench\bench.py `
   --variant final `
-  --config c:\MyProjecs\llamacpp\strata\qwen3.8-flash-next-iq3_s.coding-noreason.json `
+  --config c:\MyProjecs\llamacpp\strata\qwen3.8-flash-next-iq3_s.coding-reason-no.json `
   --out-dir c:\MyProjecs\llamacpp\strata\bench\results
 
 # замер режима с размышлениями: уровень — на запрос (off/low/medium/xhigh),
@@ -245,7 +245,7 @@ python -I c:\MyProjecs\llamacpp\strata\bench\make_configs.py `
 `log` меняет байты конфигов, поэтому `config_sha256`, записанный в старых
 `strata\bench\results\*.json`, с текущими файлами уже не совпадёт — настройки в них те же.
 
-`run-iq3_s-coding-noreason.bat` вызывает `strata launch --preset "IQ3_S 200K"`: сервер запускается
+`run-iq3_s-coding-reason-no.bat` вызывает `strata launch --preset "IQ3_S 200K"`: сервер запускается
 как инстанс `strata runtime` и открывается тот же монитор, что и при обычном `strata launch`
 (Overview / Serving / Requests / Engine / Hardware / Logs / Connect). Остановка — `q` в мониторе
 («keep serving or stop») или `strata launch --stop --preset "IQ3_S 200K"`; во втором случае окно
@@ -255,7 +255,7 @@ python -I c:\MyProjecs\llamacpp\strata\bench\make_configs.py `
 
 Параметры берутся из установленного конфига `install\strata-iq3_s.json` (его использует каждый
 `strata launch`); `apply_final_config.py` держит его синхронным с копией
-`strata\qwen3.8-flash-next-iq3_s.coding-noreason.json`. Копия — документация и источник для
+`strata\qwen3.8-flash-next-iq3_s.coding-reason-no.json`. Копия — документация и источник для
 headless-запуска `strata serve --profile`, сам `.bat` её больше не читает.
 
 Если те же настройки уже обслуживаются, `strata launch` печатает адрес и монитор не открывает —
@@ -297,7 +297,7 @@ headless-запуска `strata serve --profile`, сам `.bat` её больш�
 
 Отчёт от 2026-11-27. Вторая конфигурация того же стенда: та же модель, движок, контекст 204800,
 `kv int8`, DFlash2 (`--draft-conf 0.35`, `draft_vocab_en.bin`), обе карты — но мышление включено,
-а уровень выбирает harness по запросу. Noreason-конфиг §3–§8 не меняется.
+а уровень выбирает harness по запросу. reason-no-конфиг §3–§8 не меняется.
 
 ### 9.1 Состав
 
@@ -331,13 +331,13 @@ headless-запуска `strata serve --profile`, сам `.bat` её больш�
 Повторный запуск ничего не перезапускает: скрипт сначала спрашивает
 `strata runtime status --profile iq3_s-coding-reason`, и состояние `ready` или `starting` сразу
 ведёт в дашборд (двойной клик во время загрузки модели тоже просто откроет монитор). Если 8080
-уже занят другим сервером (например, noreason-запуском), скрипт пишет
+уже занят другим сервером (например, reason-no-запуском), скрипт пишет
 `Another Strata server already serves http://127.0.0.1:8080; stop it to start the reason instance.`
 и ждёт клавишу. Одновременно живёт только один режим (порт 8080 и обе карты): reason-инстанс и
-noreason-запуск вместе не поднимаются.
+reason-no-запуск вместе не поднимаются.
 
 Патч `serve\` (§4) стал гейтом: без `STRATA_ALLOW_THINKING` оба слоя жёстко выключают `<think>` —
-noreason-пресет, `install\run-iq3_s.bat` и обычный `strata launch` ведут себя как раньше.
+reason-no-пресет, `install\run-iq3_s.bat` и обычный `strata launch` ведут себя как раньше.
 
 ### 9.2 Что в конфиге
 
@@ -351,7 +351,7 @@ noreason-пресет, `install\run-iq3_s.bat` и обычный `strata launch`
 Проверено в логе старта: `thinking level: high`, `sampling defaults from the config: temperature=1.0,
 top_p=0.95, top_k=20, min_p=0.0, presence_penalty=0.0, frequency_penalty=0.0, repetition_penalty=1.0,
 seed=1`, `effort_position end: ...`, `drafting: DFlash2 alone (--draft dflash2, --draft-conf 0.35)`,
-`drafting: draft vocabulary: draft_vocab_en.bin`. Аргументы движка совпадают с noreason-линией
+`drafting: draft vocabulary: draft_vocab_en.bin`. Аргументы движка совпадают с reason-no-линией
 (DFlash2 нормализует `--spec 4 --spec-min-p 0.5` в `--spec 6`, MTP вырезан, драфтер —
 конвертированный `-selq4`-пак), плюс `--tail-role-token`.
 
@@ -393,7 +393,7 @@ per-request на одном старте (r0, 1.0/0.95, `effort_position end`).
 | r1 (0.6/0.8), effort xhigh | 96.3 | 78.0 | 2706.9 | 31 974 | 1 (warmup) |
 | r2 (`effort_position start`), effort xhigh | 86.5 | 88.1 | 2712.1 | 30 942 | 1 (warmup) |
 
-Для сравнения, noreason-линия §5 (512 `max_tokens`, temp 0.6/0.8, ответы без reasoning) — 114.7 t/s
+Для сравнения, reason-no-линия §5 (512 `max_tokens`, temp 0.6/0.8, ответы без reasoning) — 114.7 t/s
 по видимому ответу; наш `off` на сэмплерах 1.0/0.95 дал 118.2 t/s, то есть то же в пределах шума.
 Выводы:
 
@@ -447,7 +447,7 @@ per-request на одном старте (r0, 1.0/0.95, `effort_position end`).
 - `strata update` заменяет `serve\`: после обновления повторить
   `patches\apply-no-reasoning.ps1` (скрипт идемпотентен) и перезапустить сервер. Конфиг, батник
   и бенч апдейт не трогает.
-- Без `STRATA_ALLOW_THINKING=1` reasoning-конфиг ведёт себя как noreason — переменную выставляет
+- Без `STRATA_ALLOW_THINKING=1` reasoning-конфиг ведёт себя как reason-no — переменную выставляет
   только `run-iq3_s-coding-reason.bat`. Проверено живьём: при незаданной переменной запросы с
   `reasoning_effort: "low"` и `"xhigh"` вернули `reasoning_content` 0 символов и
   `reasoning_tokens: 0`, хотя в конфиге стоит `high`, а лог печатает `thinking level: high` —
@@ -488,9 +488,9 @@ MTP-голова — Q2_0 в `Strata-data\mtp\rt`. Геометрия та же,
 | что | путь |
 | --- | --- |
 | **Итоговый конфиг модели (source of truth)** | `C:\Users\viktor\AppData\Local\Strata\install\strata-nvfp4-nvfp4.json` |
-| Копия конфига без рассуждений (удалена из репозитория) | `c:\MyProjecs\llamacpp\strata\qwen3.8-flash-next-nvfp4.coding-noreason.json` |
+| Копия конфига без рассуждений (удалена из репозитория) | `c:\MyProjecs\llamacpp\strata\qwen3.8-flash-next-nvfp4.coding-reason-no.json` |
 | Конфиг с рассуждениями (удалён из репозитория) | `c:\MyProjecs\llamacpp\strata\qwen3.8-flash-next-nvfp4.coding-reason.json` |
-| **Запуск без рассуждений** — лаунчер удалён; запускалось через `strata launch --preset "NVFP4 256K"` | `c:\MyProjecs\llamacpp\strata\run-nvfp4-coding-noreason.bat` (исторический путь) |
+| **Запуск без рассуждений** — лаунчер удалён; запускалось через `strata launch --preset "NVFP4 256K"` | `c:\MyProjecs\llamacpp\strata\run-nvfp4-coding-reason-no.bat` (исторический путь) |
 | **Запуск с рассуждениями** — удалён; профиль `nvfp4-coding-reason` остался внешним | `c:\MyProjecs\llamacpp\strata\run-nvfp4-coding-reason.bat` (исторический путь) |
 | Пресет `strata launch` | `C:\Users\viktor\AppData\Roaming\Strata\launch-presets\nvfp4-256k.json` («NVFP4 256K») |
 | Профиль рассуждений | `C:\Users\viktor\AppData\Roaming\Strata\profiles\nvfp4-coding-reason.json` |
@@ -574,7 +574,7 @@ start --profile nvfp4-ctx-probe`, smoke/замер, `runtime stop`. `probe.py lo
 ```
 python -I strata\apply_final_config.py ^
   --config "%LOCALAPPDATA%\Strata\install\strata-nvfp4-nvfp4.json" ^
-  --repo-copy "strata\qwen3.8-flash-next-nvfp4.coding-noreason.json" ^
+  --repo-copy "strata\qwen3.8-flash-next-nvfp4.coding-reason-no.json" ^
   --log "C:\MyProjecs\llamacpp\logs\vfp4-coding-reason.engine.log" ^
   --backup-name strata-nvfp4-nvfp4.json.before-final ^
   --drafting mtp --no-draft-vocab --max-context 262144 --kv int8

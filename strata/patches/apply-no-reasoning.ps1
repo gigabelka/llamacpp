@@ -5,7 +5,7 @@ param([switch]$Revert)
 # The 0.1.69 originals in .\backup\*.orig are history, not a revert source for a newer build.
 #
 # Thinking is OFF by default and ON only when the server process sees STRATA_ALLOW_THINKING=1.
-# strata\run-iq3_s-coding-reason.bat sets that variable; nothing else does, so the noreason
+# strata\run-iq3_s-coding-reason.bat sets that variable; nothing else does, so the reason-no
 # preset, install\run-iq3_s.bat and plain `strata launch` keep the behaviour documented in
 # strata\README.md section 4. The gate is in both layers: frontend.py (both dialects) and
 # chat_template.jinja (which cannot think unless frontend.py passes the flag).

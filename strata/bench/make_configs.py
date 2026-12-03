@@ -1,13 +1,13 @@
 """Build the A/B run configs for a Strata model from an installed/repository run config.
 
-Usage: python make_configs.py <base-config.json> <out-dir> [--family noreason|reason|nvfp4]
+Usage: python make_configs.py <base-config.json> <out-dir> [--family reason-no|reason|nvfp4]
 
 Each variant is a full copy of the base config with the top-level keys the
 Strata server reads (drafting, draft_vocab, reasoning_effort, effort_position,
 sampling), the person's engine options in user_args, and an engine log in the repository
 `logs/` directory (gitignored).
 
---family noreason (the default) writes the b0..b12 table of the 2026-11-27 report.
+--family reason-no (the default) writes the b0..b12 table of the 2026-11-27 report.
 --family reason writes the r0..r2 table of the reasoning configuration: the same
 engine, context and drafter, sampling/level/effort_position as the variables.
 --family nvfp4 writes the v0..v3 table of the NVFP4 model: the MTP's verify window
@@ -22,7 +22,7 @@ from pathlib import Path
 ap = argparse.ArgumentParser()
 ap.add_argument("base")
 ap.add_argument("out")
-ap.add_argument("--family", choices=("noreason", "reason", "nvfp4"), default="noreason")
+ap.add_argument("--family", choices=("reason-no", "reason", "nvfp4"), default="reason-no")
 a = ap.parse_args()
 
 BASE = Path(a.base)
@@ -73,7 +73,7 @@ REASON_SAMPLING = {"top_k": 20, "min_p": 0.0, "presence_penalty": 0.0, "frequenc
                    "repetition_penalty": 1.0, "seed": 1}
 REASON_VARIANTS = [
     ("r0", 1.0, 0.95, "end"),      # the reasoning config itself
-    ("r1", 0.6, 0.8, "end"),       # the noreason sampler set: does the card's loop warning bite?
+    ("r1", 0.6, 0.8, "end"),       # the reason-no sampler set: does the card's loop warning bite?
     ("r2", 1.0, 0.95, "start"),    # effort in the system block: what a level switch costs in cache
 ]
 

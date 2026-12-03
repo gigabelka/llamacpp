@@ -2,10 +2,10 @@
 setlocal
 cd /d "C:\basalt-v0.6.0-windows-x64" || exit /b 1
 
-.venv\Scripts\python.exe -B "%~dp0serve_noreason.py" ^
+.venv\Scripts\python.exe -B "%~dp0serve_reason-low.py" ^
     --engine-bin bin\basalt.exe ^
-    --totals-file "%~dp0..\logs\basalt\coding-noreason-iq4xs.totals.json" ^
-    --config "%~dp0qwen38-flash-next-iq4xs-200k-noreason.json" %*
+    --totals-file "%~dp0..\logs\basalt\coding-reason-low-iq4xs-256k.totals.json" ^
+    --config "%~dp0qwen38-flash-next-iq4xs-256k-reason-low.json" %*
 
 set "SERVER_EXIT=%ERRORLEVEL%"
 echo.

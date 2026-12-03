@@ -2,7 +2,7 @@
  "variant": "final",
  "model": "qwen3.8-flash-next-iq3_s",
  "url": "http://127.0.0.1:8080",
- "config": "c:\\MyProjecs\\llamacpp\\strata\\qwen3.8-flash-next-iq3_s.coding-noreason.json",
+ "config": "c:\\MyProjecs\\llamacpp\\strata\\qwen3.8-flash-next-iq3_s.coding-reason-no.json",
  "started": "2026-11-27T07:54:20.253499+00:00",
  "cases": [
   {
