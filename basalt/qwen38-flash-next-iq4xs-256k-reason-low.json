@@ -17,7 +17,7 @@
       "prefill": "auto",
       "spec": 6,
       "suffix-draft": 0,
-      "route-tail-skip": 9,
+      "route-tail-skip": 7,
       "reasoning-effort": "low",
       "temperature": 1.0,
       "top-p": 0.95,

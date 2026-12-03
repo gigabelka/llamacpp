@@ -163,7 +163,7 @@ Starts the Qwen3.8-Flash-Next UD-IQ4_XS pack with
 is the 256K reason-no launcher's configuration: 262144-token context, int8 KV,
 GPU 1 as main with GPU 0 as peer, expert cache auto, `vram-reserve-mib 1024`,
 `resident-budget-gib 31`, `prefill auto`, `spec 6`, `suffix-draft 0`,
-`route-tail-skip 9`.
+`route-tail-skip 7`.
 
 The sampler set comes from the Strata reason configuration
 (`strata/qwen3.8-flash-next-iq3_s.coding-reason.json`): temperature 1.0, top-p
@@ -175,8 +175,33 @@ The level is `low`, not the Strata config's `high`: the Strata launcher maps
 `spec` stays 6 as in the Basalt launchers. The Strata configuration asks for
 `--spec 4` plus DFlash2, which Strata normalises to 6 anyway.
 
-`route-tail-skip 9` is kept even though it is lossy (the start warns): it is the
-Basalt launcher's baseline, and the goal here is the reasoning switch alone.
+`route-tail-skip 7` was chosen from a measured sweep of `6`, `7`, `8` and `9` plus the
+unflagged reference (`basalt/bench/route_tail_skip.py`, 2026-12-03; three rounds, one
+server per arm, round-robin). Weighted decode over the three coding prompts, median of
+three rounds; the eight-expression check is out of 24 (three rounds of eight):
+
+| arm | decode tok/s | acceptance | expressions | long context |
+| --- | ---: | ---: | ---: | ---: |
+| off (exact) | 94.08 | 0.793 | 23/24 | 45.6 tok/s at 198,081 tokens |
+| 9 | 94.80 | 0.806 | 23/24 | |
+| 8 | 102.28 | 0.794 | 24/24 | |
+| 7 | 110.72 | 0.808 | 24/24 | 53.0 tok/s at 198,081 tokens |
+| 6 | 109.53 | 0.762 | 22/24 | |
+
+`7` is 16.8% faster than `9` and 17.7% faster than `off`; at 198,081 tokens it decodes
+16.2% faster than `off` (53.0 against 45.6 tok/s, acceptance 65% against 70%, fewer SSD
+reads) and still returns the needle. Acceptance (0.808) is the best of the five, and
+the expression check is 24/24 against `off`'s 23/24. `6` is not faster than `7` and loses
+accuracy (22/24) and acceptance (0.762), so it is not used. Every arm started with
+`context.elastic_kv_ceiling` 262144, refused no request, and showed no OOM or TDR; PCIe
+replays stayed 0/0. All three coding answers ended at the 2048-token cap
+(`finish=length`), and each arm's output was identical across its three rounds but
+differed from every other arm's, so the text comparison is not a quality score.
+
+The engine's final per-flag `dropped` report needs a graceful engine exit, and the
+harness stops the server with `taskkill /T /F`, so the percentage is not recorded; the
+start line `warning: --route-tail-skip 7 drops low-ranked missed experts` confirms the
+flag was on for every arm.
 
 The engine's `answer-room auto` default reserves part of `max_tokens` for closing
 the thinking and the answer (a quarter of the cap, between 512 and half the cap),
@@ -186,8 +211,13 @@ neither.
 
 Token totals go to `logs/basalt/coding-reason-low-iq4xs-256k.totals.json`. The
 engine log is shared with the other IQ4_XS launchers,
-`logs/basalt/6c2d7bcef46adde5/engine.log`. No measurements of this configuration
-are recorded yet; add only real numbers to this section.
+`logs/basalt/6c2d7bcef46adde5/engine.log`.
+
+At 262144 the start reports 3143 main-card slots (7.22 GiB), 31.0 GiB of expert RAM and
+7872 experts on SSD (18.0 GiB) — far more SSD-heavy than the 204800 run's 2155 experts
+(4.9 GiB), because the KV takes the expert cache's tail. The elastic ceiling is exactly
+262144 (`context.elastic_kv_ceiling`), so 256K fits. The 198k request grew the backed KV
+to 217,088 cells and shrank the expert cache from 3143 to 2340 slots without an error.
 
 ## basalt/download-progress.ps1
 
@@ -215,3 +245,29 @@ padding to the window width); it is cut to the window width so it never wraps.
   `-NoExit`. The IQ4_XS download writes it after `curl.exe` exits.
 - A line ending in `no growth for N s` means the size has not changed; the script does
   not restart anything.
+
+## basalt/bench/route_tail_skip.py
+
+A standard-library A/B for the engine's `--route-tail-skip` on the 256K IQ4_XS
+reason-low configuration. For each arm it writes a temporary copy of
+`qwen38-flash-next-iq4xs-256k-reason-low.json` under `logs/basalt-bench-rt/` with only
+`route-tail-skip` changed (`off` removes the key), starts `serve_reason-low.py` with the
+bundled venv and `--totals-file none`, waits for `/health` (`loaded`, `max_context`
+262144), sends one warm request, three coding prompts of 2048 tokens at the config's
+samplers, and three checked requests (eight Python expressions, `temperature 0`,
+`max_tokens 1024`), then stops the server and keeps the engine log lines that name the
+flag. Arms run round-robin; every run appends to
+`basalt/bench/results/route-tail-skip-iq4xs-256k.json`.
+
+```
+python -I basalt\bench\route_tail_skip.py --rounds 3
+python -I basalt\bench\route_tail_skip.py --smoke --results logs\basalt-bench-rt\smoke.json
+python -I basalt\bench\route_tail_skip.py --needle-arms off,r7
+```
+
+`--needle-arms` runs the long-context check instead: a fact in the middle of a
+~198,000-token prompt, then a request for the code, recording prefill and decode tok/s
+and whether the code came back. The harness stops the server with `taskkill /T /F`, so the
+engine does not write its final `route-tail-skip R: ... dropped` / `TIER` lines; the
+start's lossy warning and the measured throughput carry the flag evidence instead. One
+server at a time: port 8080 and both cards must be free before a run.
