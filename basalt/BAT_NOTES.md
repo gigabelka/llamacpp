@@ -3,7 +3,13 @@
 Basalt is its own local inference engine (a Strata fork, basalt.jgulfo.com), not llama.cpp,
 vLLM or Strata. It is unpacked **outside this repo** at `C:\Basalt\basalt-v0.6.2-windows-x64\`
 (engine in `bin\`, Python frontend in `serve\`, docs in `docs\`, `.venv` at the archive top,
-copied from the 0.6.0 install, CUDA 13 runtime DLLs beside the exe). Three model packs are
+copied from the 0.6.0 install, CUDA 13 runtime DLLs beside the exe). The directory keeps the
+release's name, but since 2026-12-04 its `bin\`, `serve\`, `data\`, `docs\` and `tools\` are a
+**source build of the upstream `main` branch** (commit `59183ab50d`, 2026-12-04) placed over
+the 0.6.2 archive, because `max-running` and `stall-seconds` exist only there (see the NVFP4
+section). The replaced archive directories are kept beside the new ones as `bin-release`,
+`serve-release`, `data-release`, `docs-release`, `tools-release` and
+`requirements-release.txt`; restoring the release means renaming them back. Three model packs are
 fully downloaded under `C:\Basalt\models\`: `Qwen3.8-FN-UD-IQ3_XXS.basalt` (81.59 GB),
 `Qwen3.8-FN-UD-IQ4_XS.basalt`
 (97,645,345,884 bytes, 90.94 GiB, SHA-256 verified) and `Qwen3.8-FN-NVFP4-DQ6_K.basalt`
@@ -129,8 +135,9 @@ of this configuration are recorded yet; add only real numbers to this section.
 
 ## basalt/serve_reason-no.py
 
-Runs the Basalt 0.6.2 Python server from its installation directory using the bundled
-venv, with the same `modelfile.cache_root` as the other wrapper (engine logs and
+Runs the Basalt Python server (the main-branch build in the install, see the page top) from
+its installation directory using the bundled venv, with the same `modelfile.cache_root` as
+the other wrapper (engine logs and
 conversation caches under `logs/basalt/<hash>/` in the repository), and replaces
 `server.Service` before `server.main()`. It forces `enable_thinking=False` at prompt
 preparation even when a client asks for thinking, and drops any `reasoning_effort` a
@@ -138,8 +145,9 @@ client sends. The JSON's `reasoning-effort` sets the server default.
 
 ## basalt/serve_reason-low.py
 
-The reason-low twin of `serve_reason-no.py`: it runs the Basalt 0.6.2 Python server
-from the installation directory with the bundled venv, sets the same
+The reason-low twin of `serve_reason-no.py`: it runs the Basalt Python server (the
+main-branch build in the install, see the page top) from the installation directory with
+the bundled venv, sets the same
 `modelfile.cache_root` (engine logs and conversation caches under
 `logs/basalt/<hash>/` in the repository), and replaces `server.Service` before
 `server.main()`. Instead of forcing `enable_thinking=False` it forces
@@ -234,12 +242,15 @@ UD-Q4_K_XL base pack. It is 131,681,979,197 bytes (122.64 GiB) and its sections 
 trained context. The pack's own sampling defaults (temperature 1.0, top-p 0.95, top-k 20)
 are the JSON's, so they are repeated only to keep the file self-describing.
 
-**This launcher needs a Basalt newer than the installed 0.6.2.** The JSON uses
-`max-running` and `stall-seconds`, which do not exist in 0.6.2: a model-entry key the
-engine has no flag for stops the start (`--max-running is not an engine flag`), and
-`stall-seconds` in the top-level `engine` is skipped with a warning. In the updated build
-they are the concurrency limit and the stall timeout. The 0.6.2 equivalent of
-`max-running` is `parallel`; do not rename the key to make the file start on 0.6.2.
+**This launcher needs the main-branch build, not the 0.6.2 release.** The JSON uses
+`max-running` (the pool's concurrency limit) and `stall-seconds` (the stall timeout), which
+0.6.2 lacks: a model-entry key the engine has no flag for stops the start
+(`--max-running is not an engine flag`). Upstream `main` at `59183ab50d` has both
+(`src/program/cli/arguments.cpp` parses them; `src/models/qwen4exp/adapter.cpp::pool_slots`
+returns the batch-slot count for peer + int8 + 262144), and that build has been placed over
+the 0.6.2 install since 2026-12-04 (see the page top). The 0.6.2 equivalent of
+`max-running` is `parallel`; the key stays `max-running` because the config targets the main
+build, and renaming it would change the entry's meaning (a KV pool, not elastic slots).
 
 Cards are `gpu 0,1` with `gpu-mode peer`, so **GPU 0 is the main card**, unlike the
 `1,0` of the other Basalt launchers. The KV is `int8` (required for more than one slot on
@@ -258,16 +269,25 @@ KV, not a KV pool). The authority is the start line
 precision. Four slots are not covered by any measurement in this file.
 
 The pack needs about 129 GiB of RAM in the 0.6.0 changelog's two-card row, while this
-bench has 96 GB (93.7 GiB), so part of the experts stay in the file and are read from the
-SSD; watch `N experts on SSD` in the start log and the per-request hit rate. The engine
-log is `logs/basalt/<hash>/engine.log`, the folder keyed by the model file.
+bench has 96 GB (93.7 GiB). The 2026-12-04 start nevertheless placed every expert:
+`experts live in VRAM 8.8 GiB (14%), peer GPU 14.5 GiB (23%), RAM 40.0 GiB (63%), file (SSD)
+0.0 GiB (0%); 63.3 GiB in all` — the NVFP4 expert bytes are smaller than the dense RAM row
+suggests, so nothing is read from the file. The start took 42 s (`loaded 69.0GiB
+cuda0=13.3GiB cuda1=0.0GiB ram=55.7GiB`, `kv 0.8/15.1GiB cuda0 elastic slots=4`,
+`slots 4 × up to 262144 ctx`, `elastic KV: about 584704 cells fit in the 4 sessions
+(1048576 at full context)`, 1244 MiB VRAM free). The engine log is
+`logs/basalt/<hash>/engine.log`, the folder keyed by the model file (this pack:
+`logs/basalt/aefd5d98dc650ed4/engine.log`).
 `expert-profile-save` is the absolute `C:/Basalt/models/qwen38-nvfp4-learned.prof`, so the
 learned profile lands in `C:\Basalt\models\qwen38-nvfp4-learned.prof`, not in this
 repository. A relative engine path would resolve from the install root — the `.bat` does
 `cd /d "C:\Basalt\basalt-v0.6.2-windows-x64"` — which no longer holds the models.
 
-Token totals go to `logs/basalt/coding-reason-low-nvfp4-dq6k-256k.totals.json`. No
-measurements of this configuration are recorded yet; add only real numbers.
+Token totals go to `logs/basalt/coding-reason-low-nvfp4-dq6k-256k.totals.json`. Four slots
+are still not load-tested: the 2026-12-04 run only started the server and checked `/health`.
+Benchmark numbers are in
+`basalt/bench/results/basalt-bench-nvfp4-dq6k-256k-reason-low.json` (section at the end of
+this file).
 
 ## basalt/download-progress.ps1
 
@@ -321,3 +341,40 @@ and whether the code came back. The harness stops the server with `taskkill /T /
 engine does not write its final `route-tail-skip R: ... dropped` / `TIER` lines; the
 start's lossy warning and the measured throughput carry the flag evidence instead. One
 server at a time: port 8080 and both cards must be free before a run.
+
+## basalt/bench/results/basalt-bench-nvfp4-dq6k-256k-reason-low.json
+
+The standard built-in benchmark (`bin\basalt-bench.exe`; there is no `basalt bench`
+subcommand) on the NVFP4-DQ6_K pack, 2026-12-04, run from
+`C:\Basalt\basalt-v0.6.2-windows-x64`:
+
+```
+bin\basalt-bench.exe --model C:\Basalt\models\Qwen3.8-FN-NVFP4-DQ6_K.basalt ^
+  --gpu 0,1 --gpu-mode peer --kv int8 --max-context 262144 ^
+  --resident-experts --vram-reserve-mib 1024 --peer-reserve-mib 800 ^
+  --ram-reserve-mib 4096 --prefill auto --spec 8 --suffix-draft 3 --seed 1 ^
+  -t conv,struct,prose -p 16384 -o json ^
+  --logs C:\MyProjecs\llamacpp\logs\basalt-bench-nvfp4
+```
+
+The bench starts its own engine, so the server must be stopped first: one model on both
+cards plus ~56 GiB of resident experts leaves no room for two engines. It replaces the
+built-in `--max-context` (sized to the fixtures) with the launcher's 262144 and omits the
+server-only `prompt-cache*`, `checkpoint-pool-mib` and `expert-profile-save` (a run must not
+rewrite the learned profile). Engine log, draft log and stderr progress are in
+`logs/basalt-bench-nvfp4\` (gitignored). No `lossy` flags were used.
+
+2026-12-04, engine 0.6.2 @ `59183ab50d`, CUDA toolkit 13.0.88, driver 617.42, power limit
+180 W, one repetition (the values are `-o json`'s `summary`):
+
+| test | tok/s | acceptance | draft len |
+| --- | --- | --- | --- |
+| pp16384 | 1850.01 | — | — |
+| tg conv | 76.27 | 71.09 % | 2.14 |
+| tg struct | 170.77 | 98.48 % | 6.89 |
+| tg prose | 72.67 | 66.70 % | 1.93 |
+
+Engine ready in 38 s (69.0 GiB loaded). Expert tiers from `peer_tier`: VRAM 8.7 GiB (14 %),
+peer 14.5 GiB (23 %), RAM 40.0 GiB (63 %), SSD 0.0 GiB; `elastic_kv_ceiling` 565760,
+`vram_free_mib` 782 at the end, no spill. `pp16384` read 16676 tokens at 1850 t/s engine
+(1514 t/s wall).
