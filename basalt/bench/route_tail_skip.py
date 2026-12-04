@@ -1,17 +1,21 @@
 #!/usr/bin/env python3
-"""A/B the engine's --route-tail-skip on the IQ4_XS 256K reason-low Basalt server.
+"""A/B the engine's --route-tail-skip on a Basalt 256K reason-low server.
 
 One server at a time on port 8080, both cards. For every arm the script writes a temporary
-copy of the configuration with only route-tail-skip changed, starts serve_reason-low.py,
-waits for /health, records speed (decode tok/s, draft acceptance, the console done line) and
-accuracy (eight checked Python expressions), stops the server, and keeps the engine log lines
-that report what the flag dropped.
+copy of the configuration given by --config (default: the IQ4_XS one) with only
+route-tail-skip changed, starts serve_reason-low.py, waits for /health, records speed
+(decode tok/s, draft acceptance, the console done line) and accuracy (eight checked Python
+expressions), stops the server, and keeps the engine log lines that report what the flag
+dropped. expert-profile-save is removed from the temporary copy so a run never rewrites the
+learned placement and both arms start from the same profile.
 
 Usage (the Basalt venv is not needed: only the standard library is imported):
 
   python -I basalt/bench/route_tail_skip.py --rounds 3
   python -I basalt/bench/route_tail_skip.py --smoke
   python -I basalt/bench/route_tail_skip.py --needle-arms off,r8 --rounds 1
+  python -I basalt/bench/route_tail_skip.py --config basalt/qwen38-flash-next-nvfp4-dq6k-256k-reason-low.json ^
+      --arms off,r7 --rounds 3 --results basalt/bench/results/route-tail-skip-nvfp4-dq6k-256k.json
 """
 
 import argparse
@@ -27,7 +31,8 @@ from urllib.request import Request, urlopen
 ROOT = Path(__file__).resolve().parents[2]
 INSTALL = Path(r"C:\Basalt\basalt-v0.6.2-windows-x64")
 VENV_PY = INSTALL / ".venv" / "Scripts" / "python.exe"
-BASE_CONFIG = ROOT / "basalt" / "qwen38-flash-next-iq4xs-256k-reason-low.json"
+DEFAULT_CONFIG = ROOT / "basalt" / "qwen38-flash-next-iq4xs-256k-reason-low.json"
+CONFIG = DEFAULT_CONFIG
 WRAPPER = ROOT / "basalt" / "serve_reason-low.py"
 BASE = "http://127.0.0.1:8080"
 PORT = 8080
@@ -152,13 +157,16 @@ def stop(process):
 
 
 def write_config(arm, value):
-    config = json.loads(BASE_CONFIG.read_text(encoding="utf-8"))
+    config = json.loads(CONFIG.read_text(encoding="utf-8"))
     entry = config["models"][0]
-    if value is None:
-        entry.pop("route-tail-skip", None)
-    else:
+    engine = config.get("engine", {})
+    engine.pop("expert-profile-save", None)
+    engine.pop("route-tail-skip", None)
+    entry.pop("expert-profile-save", None)
+    entry.pop("route-tail-skip", None)
+    if value is not None:
         entry["route-tail-skip"] = value
-    path = WORK / f"{arm}.json"
+    path = WORK / f"{CONFIG.stem}-{arm}.json"
     path.write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
     return path
 
@@ -323,7 +331,7 @@ def run_arm(arm, value, rounds, needle=False):
 def load_results():
     if RESULTS.exists():
         return json.loads(RESULTS.read_text(encoding="utf-8"))
-    return {"config": str(BASE_CONFIG), "arms": {}, "needle": {}}
+    return {"config": str(CONFIG), "arms": {}, "needle": {}}
 
 
 def save_results(results):
@@ -367,16 +375,20 @@ def statistics_median(values):
 
 
 def main():
-    global RESULTS
+    global RESULTS, CONFIG
     parser = argparse.ArgumentParser()
     parser.add_argument("--rounds", type=int, default=3)
     parser.add_argument("--arms", default=",".join(arm for arm, _ in ARMS))
     parser.add_argument("--needle-arms", default="")
+    parser.add_argument("--config", default=str(DEFAULT_CONFIG))
     parser.add_argument("--results", default=str(RESULTS))
     parser.add_argument("--smoke", action="store_true")
     args = parser.parse_args()
 
     RESULTS = Path(args.results)
+    CONFIG = Path(args.config).resolve()
+    if not CONFIG.is_file():
+        raise SystemExit(f"No such config: {CONFIG}")
 
     if args.smoke:
         args.rounds, args.arms = 1, "off"

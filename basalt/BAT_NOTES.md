@@ -261,7 +261,7 @@ Cards are `gpu 0,1` with `gpu-mode peer`, so **GPU 0 is the main card**, unlike 
 `1,0` of the other Basalt launchers. The KV is `int8` (required for more than one slot on
 Flash-Next), `max-context` is the trained 262144, and `vram-reserve-mib 1024`,
 `peer-reserve-mib 800`, `ram-reserve-mib 4096`, `prefill auto`, `spec 8`,
-`suffix-draft 3`, `prompt-cache 6`, `prompt-cache-root 2048`,
+`suffix-draft 3`, `route-tail-skip 7`, `prompt-cache 6`, `prompt-cache-root 2048`,
 `checkpoint-pool-mib 4096`, `resident-experts` on and `vision dynamic` are from the
 configuration. The alias is `qwen3.8-fn-nvfp4`; `fit-max-tokens` clamps `max_tokens` to
 the remaining context instead of a 400.
@@ -294,6 +294,20 @@ Benchmark numbers are in
 `basalt/bench/results/basalt-bench-nvfp4-dq6k-256k-reason-low.json` (section at the end of
 this file).
 
+`route-tail-skip 6` was chosen from the four-arm sweep in
+`basalt/bench/results/route-tail-skip-nvfp4-dq6k-256k-sweep.json`: over three rounds the
+coding decode median went 99.39 (`off`) -> 108.36 (`8`) -> 112.93 (`7`) -> 119.86 (`6`)
+tok/s, so `6` is 20.6% faster than `off` and 6.1% faster than `7`, and the eight-expression
+check stayed 72/72 in all three rounds. Its acceptance is 0.7433 against 0.7490 for `7`;
+that is draft verification, not output quality. It is still a lossy flag: the start prints
+`warning: --route-tail-skip 6 drops low-ranked missed experts` and the engine marks the run
+LOSSY. The earlier `off` vs `7` A/B and the `r6` needle run found that the pack itself
+misses the ~198k needle in every arm (`finish=stop` after about 285-297 tokens), unlike
+IQ4_XS, so long-context recall is a property of this pack/config, not of the flag; at
+198,081 tokens the needles decoded 78.8 (`off`), 101.8 (`7`) and 92.3 (`6`) tok/s at the
+same ~2.31k t/s prefill, so the short-prompt ordering did not repeat there. One server at a
+time: the harness starts and stops its own engine, so the launcher must be stopped first.
+
 ## basalt/download-progress.ps1
 
 Prints a running download's progress in a console: size in GiB, percent, a bar, the
@@ -323,21 +337,28 @@ padding to the window width); it is cut to the window width so it never wraps.
 
 ## basalt/bench/route_tail_skip.py
 
-A standard-library A/B for the engine's `--route-tail-skip` on the 256K IQ4_XS
-reason-low configuration. For each arm it writes a temporary copy of
-`qwen38-flash-next-iq4xs-256k-reason-low.json` under `logs/basalt-bench-rt/` with only
-`route-tail-skip` changed (`off` removes the key), starts `serve_reason-low.py` with the
+A standard-library A/B for the engine's `--route-tail-skip` on the 256K reason-low
+configuration given by `--config` (default: the IQ4_XS one,
+`qwen38-flash-next-iq4xs-256k-reason-low.json`). For each arm it writes a temporary copy
+of the configuration under `logs/basalt-bench-rt/` (named `<config stem>-<arm>.json`) with
+only `route-tail-skip` changed (`off` removes the key) and `expert-profile-save` removed
+from both `engine` and the model entry, so a run never rewrites the learned placement and
+both arms start from the same profile. `route-tail-skip` is likewise removed from both
+places before a value is set, so `off` stays off when the base config carries a top-level
+value. It then starts `serve_reason-low.py` with the
 bundled venv and `--totals-file none`, waits for `/health` (`loaded`, `max_context`
 262144), sends one warm request, three coding prompts of 2048 tokens at the config's
 samplers, and three checked requests (eight Python expressions, `temperature 0`,
 `max_tokens 1024`), then stops the server and keeps the engine log lines that name the
-flag. Arms run round-robin; every run appends to
-`basalt/bench/results/route-tail-skip-iq4xs-256k.json`.
+flag. Arms run round-robin; every run appends to the `--results` file (default
+`basalt/bench/results/route-tail-skip-iq4xs-256k.json`).
 
 ```
 python -I basalt\bench\route_tail_skip.py --rounds 3
 python -I basalt\bench\route_tail_skip.py --smoke --results logs\basalt-bench-rt\smoke.json
 python -I basalt\bench\route_tail_skip.py --needle-arms off,r7
+python -I basalt\bench\route_tail_skip.py --config basalt\qwen38-flash-next-nvfp4-dq6k-256k-reason-low.json ^
+  --arms off,r7 --rounds 3 --results basalt\bench\results\route-tail-skip-nvfp4-dq6k-256k.json
 ```
 
 `--needle-arms` runs the long-context check instead: a fact in the middle of a
@@ -383,3 +404,61 @@ Engine ready in 38 s (69.0 GiB loaded). Expert tiers from `peer_tier`: VRAM 8.7 
 peer 14.5 GiB (23 %), RAM 40.0 GiB (63 %), SSD 0.0 GiB; `elastic_kv_ceiling` 565760,
 `vram_free_mib` 782 at the end, no spill. `pp16384` read 16676 tokens at 1850 t/s engine
 (1514 t/s wall).
+
+## basalt/bench/results/route-tail-skip-nvfp4-dq6k-256k.json
+
+The `route_tail_skip.py` A/B on the NVFP4-DQ6_K 256K reason-low configuration
+(`--config basalt/qwen38-flash-next-nvfp4-dq6k-256k-reason-low.json`), 2026-12-04, engine
+main build `59183ab50d` placed over the 0.6.2 install. Two arms, `off` (key removed) and
+`r7` (`route-tail-skip 7`), round-robin, three rounds, one server per arm. Port 8080 and
+both cards were free before the run; PCIe replays stayed 0/0. `expert-profile-save` was
+removed from the temporary copies, so the learned profile was neither read nor written.
+
+| arm | decode tok/s (3 rounds) | median | acceptance | expressions | 198k decode |
+| --- | --- | ---: | ---: | ---: | ---: |
+| off | 96.67, 98.55, 98.13 | 98.13 | 0.7487 | 24/24 | 78.8 tok/s |
+| r7 | 111.21, 113.00, 114.69 | 113.0 | 0.7637 | 24/24 | 101.8 tok/s |
+
+`r7` is 15.2% faster on the coding prompts and 29.2% faster at 198,081 tokens (prefill
+unchanged at about 2.31k t/s); the round ranges do not overlap. Every coding answer stopped
+at the 2048-token cap (`finish=length`). The engine log names the flag only in the `r7` arms
+(`warning: --route-tail-skip 7 drops low-ranked missed experts`) and shows no OOM, TDR or
+SSD spill; the elastic ceiling was 584,704 (`off`) and 584,448 (`r7`) cells, and the 198k
+request grew the backed KV to 202,408 cells, shrinking the expert cache from 3412 to 2322
+slots.
+
+The needle check misses in **both** arms: the answer never contains `ORBITAL-7741`, finishes
+with `stop` after about 285 (`off`) / 297 (`r7`) tokens, and both reasonings drift into
+repeating the filler. On the IQ4_XS pack the same prompt returns the code in both arms, so
+this is a property of the NVFP4-DQ6_K pack/build at about 198k, not of `route-tail-skip`;
+the flag neither fixes nor worsens it. This A/B made `7` the provisional choice; the
+four-arm sweep below then moved the launcher to `6`, which is faster on the short prompts
+at the same measured accuracy.
+
+## basalt/bench/results/route-tail-skip-nvfp4-dq6k-256k-sweep.json
+
+A four-arm sweep on the same configuration and packs as the A/B above, 2026-12-04, engine
+main build `59183ab50d`, three rounds round-robin, one server per arm: `off`, `r6`, `r7`,
+`r8`. Port 8080 and both cards were free; PCIe replays 0/0. The temporary copies had
+`route-tail-skip` removed from **both** the `engine` block and the model entry before a
+value was set, so `off` is truly off even after the launcher gained a top-level value, and
+`expert-profile-save` was removed as before.
+
+| arm | decode tok/s (3 rounds) | median | acceptance | expressions |
+| --- | --- | ---: | ---: | ---: |
+| off | 94.52, 99.39, 100.91 | 99.39 | 0.7507 | 72/72 |
+| r8 | 108.36, 108.23, 110.13 | 108.36 | 0.7465 | 71/72 |
+| r7 | 109.47, 114.30, 112.93 | 112.93 | 0.7490 | 72/72 |
+| r6 | 119.86, 118.51, 123.87 | 119.86 | 0.7433 | 72/72 |
+
+`r6` is 6.1% faster than `r7` by median (means 120.75 against 112.23, +7.6%) and the round
+ranges do not overlap; both hold 72/72. Its acceptance is 0.6 points lower (`r6` 0.7403 to
+0.7437 against `r7` 0.7451 to 0.7506), but acceptance measures draft verification, not
+output quality. `r8` is slower than `r7` and had one round at 23/24, so the eight-expression
+check has noise. On NVFP4 the knee sits one stop lower than on IQ4_XS, where `6` was slower
+than `7` (109.53 against 110.72) and lost accuracy (22/24); the pack's placement differs
+(63% of experts in RAM, 0% on SSD, 4 slots). The engine log named the flag in every flagged
+arm and no OOM, TDR or SSD spill occurred. The `r6` needle run in this file also misses
+(`finish=stop` after 288 tokens, "There is no secret access code in the provided text."):
+92.3 tok/s decode at 198,081 tokens and 2,311.8 t/s prefill, so the launcher takes `6`.
+One server at a time: the harness starts and stops its own engine.
