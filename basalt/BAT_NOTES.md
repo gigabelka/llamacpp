@@ -7,9 +7,14 @@ copied from the 0.6.0 install, CUDA 13 runtime DLLs beside the exe). The directo
 release's name, but since 2026-12-04 its `bin\`, `serve\`, `data\`, `docs\` and `tools\` are a
 **source build of the upstream `main` branch** (commit `59183ab50d`, 2026-12-04) placed over
 the 0.6.2 archive, because `max-running` and `stall-seconds` exist only there (see the NVFP4
-section). The replaced archive directories are kept beside the new ones as `bin-release`,
-`serve-release`, `data-release`, `docs-release`, `tools-release` and
-`requirements-release.txt`; restoring the release means renaming them back. Three model packs are
+section). This install is a copy of `C:\Basalt\basalt-v0.0.0-windows-x64`, which holds the same build.
+On 2026-12-04 the release rollback copies (`bin-release`, `serve-release`, `data-release`,
+`docs-release`, `tools-release`, `requirements-release.txt`) and everything not needed at
+runtime (`serve\tests`, all of `tools\` except `tokenizer.py`, `model_file.py` and
+`migrations\config_v1_to_v2.py`, `docs\community`, `docs\img`, `docs\assets`) were deleted
+from this install, freeing about 863 MB. Untouched copies remain in
+`C:\Basalt\basalt-v0.0.0-windows-x64`; restoring the release means copying them back from
+there (if that folder is gone, the 0.6.2 archive has to be downloaded again). Three model packs are
 fully downloaded under `C:\Basalt\models\`: `Qwen3.8-FN-UD-IQ3_XXS.basalt` (81.59 GB),
 `Qwen3.8-FN-UD-IQ4_XS.basalt`
 (97,645,345,884 bytes, 90.94 GiB, SHA-256 verified) and `Qwen3.8-FN-NVFP4-DQ6_K.basalt`
