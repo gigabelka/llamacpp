@@ -6,7 +6,7 @@
   },
   "models": [
     {
-      "model": "C:/basalt-v0.6.0-windows-x64/models/Qwen3.8-FN-UD-IQ3_XXS.basalt",
+      "model": "C:/Basalt/models/Qwen3.8-FN-UD-IQ3_XXS.basalt",
       "gpu": "1,0",
       "gpu-mode": "peer",
       "max-context": 204800,

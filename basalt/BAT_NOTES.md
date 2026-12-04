@@ -1,11 +1,14 @@
 # Basalt — notes on the scripts
 
 Basalt is its own local inference engine (a Strata fork, basalt.jgulfo.com), not llama.cpp,
-vLLM or Strata. It is unpacked **outside this repo** at `C:\basalt-v0.6.0-windows-x64\`
+vLLM or Strata. It is unpacked **outside this repo** at `C:\Basalt\basalt-v0.6.2-windows-x64\`
 (engine in `bin\`, Python frontend in `serve\`, docs in `docs\`, `.venv` at the archive top,
-CUDA 13 runtime DLLs beside the exe). Two model packs are fully downloaded under
-`models\`: `Qwen3.8-FN-UD-IQ3_XXS.basalt` (81.59 GB) and `Qwen3.8-FN-UD-IQ4_XS.basalt`
-(97,645,345,884 bytes, 90.94 GiB, SHA-256 verified). The launchers, server configurations
+copied from the 0.6.0 install, CUDA 13 runtime DLLs beside the exe). Three model packs are
+fully downloaded under `C:\Basalt\models\`: `Qwen3.8-FN-UD-IQ3_XXS.basalt` (81.59 GB),
+`Qwen3.8-FN-UD-IQ4_XS.basalt`
+(97,645,345,884 bytes, 90.94 GiB, SHA-256 verified) and `Qwen3.8-FN-NVFP4-DQ6_K.basalt`
+(131,681,979,197 bytes, 122.64 GiB; the size matches the Hugging Face tree API, the
+SHA-256 has not been recomputed locally). The launchers, server configurations
 and notes live in this `basalt/` folder.
 
 ## basalt/start-basalt-iq3xxs-200k-reason-no.bat
@@ -126,7 +129,7 @@ of this configuration are recorded yet; add only real numbers to this section.
 
 ## basalt/serve_reason-no.py
 
-Runs the Basalt 0.6.0 Python server from its installation directory using the bundled
+Runs the Basalt 0.6.2 Python server from its installation directory using the bundled
 venv, with the same `modelfile.cache_root` as the other wrapper (engine logs and
 conversation caches under `logs/basalt/<hash>/` in the repository), and replaces
 `server.Service` before `server.main()`. It forces `enable_thinking=False` at prompt
@@ -135,7 +138,7 @@ client sends. The JSON's `reasoning-effort` sets the server default.
 
 ## basalt/serve_reason-low.py
 
-The reason-low twin of `serve_reason-no.py`: it runs the Basalt 0.6.0 Python server
+The reason-low twin of `serve_reason-no.py`: it runs the Basalt 0.6.2 Python server
 from the installation directory with the bundled venv, sets the same
 `modelfile.cache_root` (engine logs and conversation caches under
 `logs/basalt/<hash>/` in the repository), and replaces `server.Service` before
@@ -219,6 +222,53 @@ At 262144 the start reports 3143 main-card slots (7.22 GiB), 31.0 GiB of expert 
 262144 (`context.elastic_kv_ceiling`), so 256K fits. The 198k request grew the backed KV
 to 217,088 cells and shrank the expert cache from 3143 to 2340 slots without an error.
 
+## basalt/start-basalt-nvfp4-dq6k-256k-reason-low.bat
+
+Starts the Qwen3.8-Flash-Next NVIDIA NVFP4-DQ6_K pack with
+`qwen38-flash-next-nvfp4-dq6k-256k-reason-low.json` and `serve_reason-low.py`, so thinking
+is forced on at `reasoning_effort="low"` regardless of what a client asks. The pack is
+NVIDIA's official checkpoint (`nvidia/Qwen3.8-Flash-Next-NVFP4`, revision `fc694b54`) with
+the dense projections as Q6_K; its tokenizer, MTP drafter and vision projector come from a
+UD-Q4_K_XL base pack. It is 131,681,979,197 bytes (122.64 GiB) and its sections include
+`vision/mmproj`, `mtp/dense`, 48 layers, 512 routed experts with top-10, and a 262144
+trained context. The pack's own sampling defaults (temperature 1.0, top-p 0.95, top-k 20)
+are the JSON's, so they are repeated only to keep the file self-describing.
+
+**This launcher needs a Basalt newer than the installed 0.6.2.** The JSON uses
+`max-running` and `stall-seconds`, which do not exist in 0.6.2: a model-entry key the
+engine has no flag for stops the start (`--max-running is not an engine flag`), and
+`stall-seconds` in the top-level `engine` is skipped with a warning. In the updated build
+they are the concurrency limit and the stall timeout. The 0.6.2 equivalent of
+`max-running` is `parallel`; do not rename the key to make the file start on 0.6.2.
+
+Cards are `gpu 0,1` with `gpu-mode peer`, so **GPU 0 is the main card**, unlike the
+`1,0` of the other Basalt launchers. The KV is `int8` (required for more than one slot on
+Flash-Next), `max-context` is the trained 262144, and `vram-reserve-mib 1024`,
+`peer-reserve-mib 800`, `ram-reserve-mib 4096`, `prefill auto`, `spec 8`,
+`suffix-draft 3`, `prompt-cache 6`, `prompt-cache-root 2048`,
+`checkpoint-pool-mib 4096`, `resident-experts` on and `vision dynamic` are from the
+configuration. The alias is `qwen3.8-fn-nvfp4`; `fit-max-tokens` clamps `max_tokens` to
+the remaining context instead of a 400.
+
+`max-running 4` means four slots, each reaching the whole 262144 (Flash-Next has elastic
+KV, not a KV pool). The authority is the start line
+`elastic KV: about N cells fit in the 4 sessions (262144 at full context) ...` and
+`/v1/status` `context.elastic_kv_ceiling`; the engine starts even when `N` is below
+262144 and refuses a request past it with a 400, so lower `max-context` rather than the KV
+precision. Four slots are not covered by any measurement in this file.
+
+The pack needs about 129 GiB of RAM in the 0.6.0 changelog's two-card row, while this
+bench has 96 GB (93.7 GiB), so part of the experts stay in the file and are read from the
+SSD; watch `N experts on SSD` in the start log and the per-request hit rate. The engine
+log is `logs/basalt/<hash>/engine.log`, the folder keyed by the model file.
+`expert-profile-save` is the absolute `C:/Basalt/models/qwen38-nvfp4-learned.prof`, so the
+learned profile lands in `C:\Basalt\models\qwen38-nvfp4-learned.prof`, not in this
+repository. A relative engine path would resolve from the install root — the `.bat` does
+`cd /d "C:\Basalt\basalt-v0.6.2-windows-x64"` — which no longer holds the models.
+
+Token totals go to `logs/basalt/coding-reason-low-nvfp4-dq6k-256k.totals.json`. No
+measurements of this configuration are recorded yet; add only real numbers.
+
 ## basalt/download-progress.ps1
 
 Prints a running download's progress in a console: size in GiB, percent, a bar, the
@@ -228,7 +278,7 @@ It reads nothing but the target file's size, so it works beside any downloader
 
 ```
 powershell -NoExit -ExecutionPolicy Bypass -File basalt\download-progress.ps1 ^
-  -File C:\basalt-v0.6.0-windows-x64\models\Qwen3.8-FN-UD-IQ4_XS.basalt ^
+  -File C:\Basalt\models\Qwen3.8-FN-UD-IQ4_XS.basalt ^
   -TotalBytes 97645345884 -IntervalSeconds 60 ^
   -ExitFile logs\basalt\download-iq4xs.exit
 ```

@@ -1,6 +1,6 @@
 @echo off
 setlocal
-cd /d "C:\basalt-v0.6.0-windows-x64" || exit /b 1
+cd /d "C:\Basalt\basalt-v0.6.2-windows-x64" || exit /b 1
 
 .venv\Scripts\python.exe -B "%~dp0serve_reason-no.py" ^
     --engine-bin bin\basalt.exe ^
