@@ -28,7 +28,7 @@
     "prefill": "auto",
     "spec": 8,
     "suffix-draft": 3,
-    "route-tail-skip": 6,
+    "route-tail-skip": 7,
     "prompt-cache": 6,
     "prompt-cache-root": 2048,
     "checkpoint-pool-mib": 4096,
