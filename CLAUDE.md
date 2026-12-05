@@ -16,7 +16,7 @@ projects:
   `chat_template-gittensor.jinja`.
 - `strata/` — Strata Terminal 0.1.69 (a separate product, not llama.cpp or vLLM), 2 IQ3_S
   configs, bench scripts and a long Russian report.
-- `basalt/` — Basalt (a Strata fork), 6 `.bat` launchers: IQ3_XXS at 204800 tokens, IQ4_XS at 204800 and 262144 (reason-no), IQ4_XS at 262144 with reasoning low, and NVFP4-DQ6_K at 262144 with reasoning low or medium, 4 parallel slots and vision dynamic (runs on the upstream `main` build placed over the 0.6.2 install on 2026-12-04; `max-running` and `stall-seconds` need that build, see `basalt/BAT_NOTES.md`).
+- `basalt/` — Basalt (a Strata fork), 7 `.bat` launchers: IQ3_XXS at 204800 tokens, IQ4_XS at 204800 and 262144 (reason-no), IQ4_XS at 262144 with reasoning low, and NVFP4-DQ6_K at 262144 with reasoning low, medium or xhigh, 4 parallel slots and vision dynamic (runs on the upstream `main` build placed over the 0.6.2 install on 2026-12-04; `max-running` and `stall-seconds` need that build, see `basalt/BAT_NOTES.md`).
 - `logs/` — engine logs; `.gitignore` excludes it (`/logs/`, `*.log`). Never commit logs.
 
 There is no build, no test suite, no linter. "Running" the project means executing one of the
@@ -33,7 +33,7 @@ Where the documentation lives:
 | `gittensor/BAT_NOTES.md` | gittensor scripts: local checkpoint, grafted MTP head, samplers, PIECEWISE |
 | `strata/README.md` | full Strata report (Russian) |
 | `strata/BAT_NOTES.md` | the two Strata launchers |
-| `basalt/BAT_NOTES.md` | the five Basalt launchers |
+| `basalt/BAT_NOTES.md` | the seven Basalt launchers |
 | `<project>/CC-Switch.md` | CC Switch provider configs for the DeepSeek Harness (`gittensor/`, `strata/`) |
 | `README.md` | project index and quick start (Russian) |
 

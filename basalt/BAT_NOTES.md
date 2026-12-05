@@ -351,6 +351,50 @@ and elastic ceiling are expected to match that run (`elastic KV: about 584704 ce
 `logs/basalt/coding-reason-medium-nvfp4-dq6k-256k.totals.json`. No run of this launcher is
 recorded yet; add only real numbers to this section.
 
+## basalt/serve_reason-xhigh.py
+
+The `xhigh` twin of `serve_reason-low.py`: it runs the Basalt Python server (the main-branch
+build in the install, see the page top) from the installation directory with the bundled venv,
+sets the same `modelfile.cache_root` (engine logs and conversation caches under
+`logs/basalt/<hash>/` in the repository), and replaces `server.Service` before `server.main()`.
+It forces `enable_thinking=True` and `reasoning_effort="xhigh"` in `Service.thinking_kwargs`.
+
+As with the low and medium wrappers, the wrapper rather than the JSON key is what guarantees
+the level: Basalt's `reasoning-effort` entry is only a default for requests that name no
+effort, thinking switch or budget, and Claude Code always sends `thinking: {"type": "adaptive"}`,
+which would bypass it. The override also wins over a client's explicit `enable_thinking: false`.
+Flash-Next's template accepts `low`, `medium` and `xhigh` directly; `high` and `max` are mapped
+to `xhigh`, so `xhigh` skips that mapping and is the deepest level the template renders.
+
+## basalt/start-basalt-nvfp4-dq6k-256k-reason-xhigh.bat
+
+Starts the Qwen3.8-Flash-Next NVIDIA NVFP4-DQ6_K pack with
+`qwen38-flash-next-nvfp4-dq6k-256k-reason-xhigh.json` and `serve_reason-xhigh.py`, so thinking
+is forced on at `reasoning_effort="xhigh"` regardless of what a client asks. It is the NVFP4
+256K reason-low launcher with only the effort level and the totals file changed: 262144
+trained context, int8 KV, `gpu 0,1` with `gpu-mode peer` (GPU 0 is the main card),
+`max-running 4`, `fit-max-tokens`, `vision dynamic`, `vram-reserve-mib 1024`,
+`peer-reserve-mib 800`, `ram-reserve-mib 4096`, `resident-experts`, `prefill auto`, `spec 8`,
+`suffix-draft 3`, `route-tail-skip 7`, `prompt-cache 6`, `prompt-cache-root 2048`,
+`checkpoint-pool-mib 4096`, `stall-seconds 120`, the same sampling defaults
+(temperature 1.0, top-p 0.95, top-k 20, min-p 0, presence 0, repetition 1.0) and the same
+absolute `expert-profile-save`. `route-tail-skip 7` mirrors the reason-low configuration's
+current value. Like that launcher it needs the main-branch build (`max-running`,
+`stall-seconds`); the 0.6.2 release rejects the config.
+
+The alias stays `qwen3.8-fn-nvfp4`, so a client configured for that ID keeps working across
+the low, medium and xhigh launchers; the active level is a property of the launch, not of the
+model ID. Only one of them can run at a time — port 8080 and both cards.
+
+Only the effort and the totals path differ from the reason-low JSON, so the start, placement
+and elastic ceiling are expected to match that run (`elastic KV: about 584704 cells fit in the
+4 sessions`, see above). The engine log is shared with the other NVFP4 launchers,
+`logs/basalt/aefd5d98dc650ed4/engine.log`. Token totals go to
+`logs/basalt/coding-reason-xhigh-nvfp4-dq6k-256k.totals.json`. No run of this launcher is
+recorded yet; add only real numbers to this section. The engine's `answer-room auto` (see the
+IQ4_XS reason-low section) applies here unchanged, since neither the JSON nor the wrapper sets
+`reasoning-budget-tokens`.
+
 ## basalt/download-progress.ps1
 
 Prints a running download's progress in a console: size in GiB, percent, a bar, the
