@@ -15,15 +15,21 @@ pinned versions) and the six CUDA 13 DLLs in `bin\` are copied from the 0.6.2 in
 config's `parallel` (none of the configs here uses them), and its packaging already leaves out
 `serve\tests`, `docs\img`, `docs\community`, `docs\assets` and all `tools\` but `tokenizer.py`,
 `model_file.py` and `migrations\config_v1_to_v2.py`, so nothing was deleted from this install.
-The new Qwen4-35B-A3B pack is optional and not downloaded. The previous
+The Qwen4-35B-A3B pack, `Qwen4-35B-A3B-NVFP4.basalt` (34,384,266,479 bytes, 32.02 GiB),
+was downloaded from `jesdga/Qwen4-35B-A3B-Basalt` with `curl.exe` on 2026-12-06 from
+`.../resolve/main/Qwen4-35B-A3B-NVFP4.basalt` (the `blob/main` URL is the HTML page, not the
+file); its SHA-256, `bf3508be2b110236fe6142182821ef774a7dce3fa18f0c5dc94cd7c49d2531fb` (the
+Hugging Face `lfs.oid`), was verified before the `.part` file was renamed.
+`basalt/start-basalt-qwen4-a3b-nvfp4-500k-reason-xhigh.bat` below uses it. The previous
 `C:\Basalt\basalt-v0.6.2-windows-x64\` (the 0.6.2 archive with the upstream `main` build
 `59183ab50d` placed over it on 2026-12-04) and `C:\Basalt\basalt-v0.6.0-windows-x64\` remain
-unchanged for rollback; the launchers target 0.7.0 only. Three model packs are
+unchanged for rollback; the launchers target 0.7.0 only. Four model packs are
 fully downloaded under `C:\Basalt\models\`: `Qwen3.8-FN-UD-IQ3_XXS.basalt` (81.59 GB),
 `Qwen3.8-FN-UD-IQ4_XS.basalt`
-(97,645,345,884 bytes, 90.94 GiB, SHA-256 verified) and `Qwen3.8-FN-NVFP4-DQ6_K.basalt`
+(97,645,345,884 bytes, 90.94 GiB, SHA-256 verified), `Qwen3.8-FN-NVFP4-DQ6_K.basalt`
 (131,681,979,197 bytes, 122.64 GiB; the size matches the Hugging Face tree API, the
-SHA-256 has not been recomputed locally). The launchers, server configurations
+SHA-256 has not been recomputed locally) and `Qwen4-35B-A3B-NVFP4.basalt`
+(34,384,266,479 bytes, 32.02 GiB, SHA-256 verified). The launchers, server configurations
 and notes live in this `basalt/` folder.
 
 ## basalt/start-basalt-iq3xxs-200k-reason-no.bat
@@ -408,6 +414,114 @@ port 8080 was free.
 
 The engine's `answer-room auto` (see the IQ4_XS reason-low section) applies here unchanged,
 since neither the JSON nor the wrapper sets `reasoning-budget-tokens`.
+
+## basalt/start-basalt-qwen4-a3b-nvfp4-500k-reason-xhigh.bat
+
+Starts the Qwen4-35B-A3B NVFP4 pack with `qwen4-a3b-nvfp4-500k-reason-xhigh.json` and
+`serve_reason-xhigh.py`, so thinking is forced on at `reasoning_effort="xhigh"` regardless
+of what a client asks. The pack is `Qwen4-35B-A3B-NVFP4.basalt` (34,384,266,479 bytes,
+32.02 GiB, SHA-256 verified above), from `jesdga/Qwen4-35B-A3B-Basalt`, built from Qwen's
+official BF16 checkpoint with RadixArk's DFlash 2 drafter. It runs the `qwen4exp`
+architecture, the one Flash-Next runs: 40 layers (30 gated delta-net, 10 QSA sparse
+attention with an indexer), hidden size 2,048, 16 attention heads with 2 KV heads of 256,
+256 routed experts per layer (top-8) plus one shared expert, and a native context of
+1,048,576. The file holds the n-gram (PLE) table as IQ4_NL — about 11 GiB, most of the
+file — the dense projections and output head as int8, the experts as calibrated NVFP4, and
+the MTP and DFlash 2 drafters plus the vision tower.
+
+**Two cards, `gpu 0,1` with `gpu-mode peer`, GPU 0 main.** This is the first launcher for
+the pack: Basalt's model matrix lists `gpu-mode peer` for Qwen4 as "not measured", unlike
+Flash-Next's measured up-to-four cards, so the first start was the test (it passes, see the
+run below). The architecture id is
+the same `qwen4exp`, so the rows the configuration reference calls "Flash-Next only" are
+expected to apply here too; the start log's per-flag `dropped` lines are the check. DFlash 2
+runs on one card only, so with two cards the engine uses the pack's MTP drafter by default;
+`--drafter` is deliberately not set, and `dflash2` is not asked for because it has no layer
+split. `spec` stays at the default 8.
+
+`max-context` is 512000 (500 × 1024, like the other launchers' 262144 = 256 × 1024).
+1,048,576 is native, so no `rope-scaling` is set. `kv` is `int8` — Qwen4's other value is
+`fp16`, and int8 is the recommended one. The geometry is the same 10 attention layers of
+2 KV heads by 256 as Qwen3.6-35B-A3B, whose int8 cache Basalt documents at 10.3 KiB per
+position; 512000 positions are therefore about 5.0 GiB. The authority is the start's
+`KV pool ...` line: it must back one conversation of the whole 512000. If it does not, lower
+`max-context` rather than the KV precision — the engine still starts and refuses a request
+past the pool with a 400.
+
+`max-running 4` allows four requests at once, each slot's cells and recurrent state coming
+from the shared KV pool; a lone request still reaches the whole 512000. Concurrency itself
+is not load-tested.
+
+`ple-io ram` locks the ~11 GiB IQ4_NL n-gram table in RAM instead of reading its rows from
+the SSD, which the model card calls the faster choice when the memory is there; this bench
+has 95.7 GiB. `docs/platforms.md` notes that on Windows the default `direct` reads through
+the file cache. If the engine refuses the RAM copy, drop the key.
+
+`resident-experts` keeps the experts the GPUs cannot hold in the pinned RAM tier, which is
+the documented 16 GB-card path. `vram-reserve-mib 1024`, `peer-reserve-mib 800`,
+`ram-reserve-mib 4096` and `stall-seconds 120` follow the NVFP4-DQ6_K launchers; the stall
+timeout is raised because a prompt layer reading experts from RAM or the SSD can take
+longer than the 60 s default. `expert-profile-save` writes a learned placement to
+`C:/Basalt/models/qwen4-a3b-learned.prof`; the start places from the shipped
+`data/profiles/qwen4exp-40x256.prof`, which was learned on an RTX 5060 Ti. The
+`prompt-cache`, `prompt-cache-root` and `checkpoint-pool-mib` values are the engine's
+defaults, repeated to keep the file self-describing.
+
+Sampling is the checkpoint's own `generation_config.json` (temperature 1.0, top-p 0.95,
+top-k 20, min-p 0, presence 0, repetition 1.0). Qwen4's encoder takes `xhigh`, `high`, `low`
+and `off`; `xhigh` is the deepest, and the wrapper is what guarantees it because Claude Code
+always sends `thinking: {"type": "adaptive"}`, which would bypass the JSON default.
+
+`vision dynamic` is on and reads images with the in-engine encoder; video stays off because
+no FFmpeg DLLs sit beside `basalt.exe`.
+
+`route-tail-skip` is deliberately absent: it is lossy, the matrix lists it off for Qwen4,
+and no sweep of it exists on this pack. `suffix-draft` and `prefill` are absent because the
+configuration reference names only Flash-Next (and Qwen3.8-27B for suffix drafting).
+
+The alias is `qwen4-35b-a3b`, so a client ID is independent of the effort level and of the
+raw Qwen name. One server at a time: port 8080 and both cards, and `basalt-bench` starts
+its own engine, so the launcher must be stopped first. Token totals go to
+`logs/basalt/qwen4-a3b-500k-reason-xhigh.totals.json`. The engine log is
+`logs/basalt/<hash>/engine.log`, keyed by the model file.
+
+Run 2026-12-06 on engine 0.7.0 (`/props` `build_info` `basalt 0.7.0`): **peer mode works on
+this pack**, though Basalt lists it as unmeasured. `/health` reports `loaded: true` at
+`max_context 512000`, with 4 total slots and the `qwen4 encoder` chat template. The start
+loaded 19.9 GiB in 26.6 s: the n-gram table went into system RAM first (10.7 GiB at
+4,953 MB/s, 2.4 s), then weights to `cuda0 13.4GiB` and `ram 6.5GiB`. The engine's own tier
+line is clearer about the second card: `experts live in VRAM 10.9 GiB (65%), peer GPU 6.0
+GiB (35%), RAM 0.0 GiB (0%), file (SSD) 0.0 GiB (0%); 16.9 GiB in all`, with `gpus: RTX
+5060 Ti dense, KV, 6607 experts (10.9 GiB); RTX 5060 Ti 3633 experts (6.0 GiB), prompt
+layers 20-39`; nvidia-smi showed 15.2 GiB on GPU 0 and 6.3 GiB on GPU 1. The server's
+summary line prints that second-card share as `ram=6.5GiB` with `cuda1=0.0GiB`, which is a
+label inconsistency in the summary, not a missing placement.
+
+`resident-experts` held a 17.55 GiB page-locked RAM copy of experts as the adaptive swap
+source (`auto peer-excl=off ram-experts=17.5GB pool=15`), while every live expert sat in
+the two GPU caches; `FileExpertSource` placed 6,607 lendable slots and the prompt path
+borrows 4,235 `CUDA0` slots. `kv 0.9/23.8GiB cuda0 elastic slots=4` and the start's
+`elastic KV: about 903936 cells fit in the 4 sessions (2048000 at full context)` —
+`/v1/status` `elastic_kv_ceiling` 899,072 — so one conversation of the whole 512,000 fits;
+the ceiling is 1.7 times the configured context. 878 MiB of VRAM stayed free with
+everything loaded. The prompt chunk is 52,480 tokens, and `prompt split` gives CUDA1
+layers 20-39 of a long prompt (chunks up to 24,576 tokens, links 28.7/28.7 GB/s, 9,634 MiB
+free on that card). The MTP drafter is the one in use (`mtp: draft head over 106,568
+tokens`, 512 context rows), as expected with two cards; DFlash 2 is not invoked. The
+checkpoint pool made 20 checkpoints of 63.1 MiB (1,325 MiB page-locked).
+
+The start prints `warning: the device-planned MoE tail is off: an expert format the kernels
+do not cover`. That is the device MoE tail the lossy routing flags need, so
+`route-tail-skip` could not run on this pack even if it were asked for; it is off in the
+JSON. Video stays off for lack of FFmpeg DLLs.
+
+One 28-token prompt answered `finish=stop` with 21 completion tokens at 161.7 t/s,
+acceptance 86 %, `dl=2.6`, `ttft=0.4s`, `hit=100.0% pcie=11.1%`; the reply carried a
+thinking block, so `xhigh` is active through the wrapper. RAM stood at 50.9 of 95.7 GiB
+used, 46.45 GiB free. PCIe replays stayed 0/0 through the run, and after the stop both
+cards were empty and port 8080 was free. No long-context request was run: the 500k window
+is supported by the elastic ceiling above, not yet by a measured prompt. The learned
+profile was not written because the server was force-stopped before its exit save.
 
 ## basalt/download-progress.ps1
 

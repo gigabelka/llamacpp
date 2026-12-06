@@ -16,7 +16,7 @@ projects:
   `chat_template-gittensor.jinja`.
 - `strata/` — Strata Terminal 0.1.69 (a separate product, not llama.cpp or vLLM), 2 IQ3_S
   configs, bench scripts and a long Russian report.
-- `basalt/` — Basalt (a Strata fork), 7 `.bat` launchers: IQ3_XXS at 204800 tokens, IQ4_XS at 204800 and 262144 (reason-no), IQ4_XS at 262144 with reasoning low, and NVFP4-DQ6_K at 262144 with reasoning low, medium or xhigh, 4 parallel slots and vision dynamic (Basalt 0.7.0 installed in `C:\Basalt\basalt-v0.7.0-windows-x64` on 2026-12-06; `max-running` and `stall-seconds` are release features since 0.7.0, see `basalt/BAT_NOTES.md`).
+- `basalt/` — Basalt (a Strata fork), 8 `.bat` launchers: IQ3_XXS at 204800 tokens, IQ4_XS at 204800 and 262144 (reason-no), IQ4_XS at 262144 with reasoning low, NVFP4-DQ6_K at 262144 with reasoning low, medium or xhigh, 4 parallel slots and vision dynamic, and Qwen4-35B-A3B NVFP4 at 512000 with reasoning xhigh on two cards (`gpu-mode peer`, listed unmeasured upstream but verified working here on 2026-12-06). Basalt 0.7.0 is installed in `C:\Basalt\basalt-v0.7.0-windows-x64` on 2026-12-06; `max-running` and `stall-seconds` are release features since 0.7.0, see `basalt/BAT_NOTES.md`.
 - `logs/` — engine logs; `.gitignore` excludes it (`/logs/`, `*.log`). Never commit logs.
 
 There is no build, no test suite, no linter. "Running" the project means executing one of the

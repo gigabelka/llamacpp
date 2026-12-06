@@ -1,0 +1,14 @@
+@echo off
+setlocal
+cd /d "C:\Basalt\basalt-v0.7.0-windows-x64" || exit /b 1
+
+.venv\Scripts\python.exe -B "%~dp0serve_reason-xhigh.py" ^
+    --engine-bin bin\basalt.exe ^
+    --totals-file "%~dp0..\logs\basalt\qwen4-a3b-500k-reason-xhigh.totals.json" ^
+    --config "%~dp0qwen4-a3b-nvfp4-500k-reason-xhigh.json" %*
+
+set "SERVER_EXIT=%ERRORLEVEL%"
+echo.
+echo Server exited with code %SERVER_EXIT%
+if not "%SERVER_EXIT%"=="0" pause
+exit /b %SERVER_EXIT%
