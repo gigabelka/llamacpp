@@ -3,7 +3,8 @@
 
 One server at a time on port 8080, both cards. For every arm the script writes a temporary
 copy of the configuration given by --config (default: the IQ4_XS one) with only
-route-tail-skip changed, starts serve_reason-low.py, waits for /health, records speed
+route-tail-skip changed, starts the wrapper given by --wrapper (default: serve_reason-low.py),
+waits for /health, records speed
 (decode tok/s, draft acceptance, the console done line) and accuracy (eight checked Python
 expressions), stops the server, and keeps the engine log lines that report what the flag
 dropped. expert-profile-save is removed from the temporary copy so a run never rewrites the
@@ -375,20 +376,24 @@ def statistics_median(values):
 
 
 def main():
-    global RESULTS, CONFIG
+    global RESULTS, CONFIG, WRAPPER
     parser = argparse.ArgumentParser()
     parser.add_argument("--rounds", type=int, default=3)
     parser.add_argument("--arms", default=",".join(arm for arm, _ in ARMS))
     parser.add_argument("--needle-arms", default="")
     parser.add_argument("--config", default=str(DEFAULT_CONFIG))
+    parser.add_argument("--wrapper", default=str(WRAPPER))
     parser.add_argument("--results", default=str(RESULTS))
     parser.add_argument("--smoke", action="store_true")
     args = parser.parse_args()
 
     RESULTS = Path(args.results)
     CONFIG = Path(args.config).resolve()
+    WRAPPER = Path(args.wrapper).resolve()
     if not CONFIG.is_file():
         raise SystemExit(f"No such config: {CONFIG}")
+    if not WRAPPER.is_file():
+        raise SystemExit(f"No such wrapper: {WRAPPER}")
 
     if args.smoke:
         args.rounds, args.arms = 1, "off"

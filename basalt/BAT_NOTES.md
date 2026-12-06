@@ -380,24 +380,27 @@ to `xhigh`, so `xhigh` skips that mapping and is the deepest level the template 
 Starts the Qwen3.8-Flash-Next NVIDIA NVFP4-DQ6_K pack with
 `qwen38-flash-next-nvfp4-dq6k-256k-reason-xhigh.json` and `serve_reason-xhigh.py`, so thinking
 is forced on at `reasoning_effort="xhigh"` regardless of what a client asks. It is the NVFP4
-256K reason-low launcher with only the effort level and the totals file changed: 262144
+256K reason-low launcher with the effort level, the totals file and the absence of
+`route-tail-skip` changed: 262144
 trained context, int8 KV, `gpu 0,1` with `gpu-mode peer` (GPU 0 is the main card),
 `max-running 4`, `fit-max-tokens`, `vision dynamic`, `vram-reserve-mib 1024`,
 `peer-reserve-mib 800`, `ram-reserve-mib 4096`, `resident-experts`, `prefill auto`, `spec 8`,
-`suffix-draft 3`, `route-tail-skip 7`, `prompt-cache 6`, `prompt-cache-root 2048`,
+`suffix-draft 3`, `prompt-cache 6`, `prompt-cache-root 2048`,
 `checkpoint-pool-mib 4096`, `stall-seconds 120`, the same sampling defaults
 (temperature 1.0, top-p 0.95, top-k 20, min-p 0, presence 0, repetition 1.0) and the same
-absolute `expert-profile-save`. `route-tail-skip 7` mirrors the reason-low configuration's
-current value. Like that launcher it needs 0.7.0, where `max-running` and `stall-seconds` are
+absolute `expert-profile-save`. `route-tail-skip` is deliberately absent: it was removed from
+the JSON in `df1de9d` (2026-12-06), so this launcher is lossless; the reason-low launcher keeps
+7. Like that launcher it needs 0.7.0, where `max-running` and `stall-seconds` are
 release features; the 0.6.2 release rejects the config.
 
 The alias stays `qwen3.8-fn-nvfp4`, so a client configured for that ID keeps working across
 the low, medium and xhigh launchers; the active level is a property of the launch, not of the
 model ID. Only one of them can run at a time — port 8080 and both cards.
 
-Only the effort and the totals path differ from the reason-low JSON, so the start, placement
-and elastic ceiling are expected to match that run (`elastic KV: about 584704 cells fit in the
-4 sessions`, see above). The engine log is shared with the other NVFP4 launchers,
+The effort and the totals path differ from the reason-low JSON and `route-tail-skip` is
+absent, so the start, placement and elastic ceiling are expected to match that run's
+(`elastic KV: about 584704 cells fit in the 4 sessions`, see above) apart from the flag's
+absence. The engine log is shared with the other NVFP4 launchers,
 `logs/basalt/aefd5d98dc650ed4/engine.log`. Token totals go to
 `logs/basalt/coding-reason-xhigh-nvfp4-dq6k-256k.totals.json`.
 
@@ -414,6 +417,78 @@ port 8080 was free.
 
 The engine's `answer-room auto` (see the IQ4_XS reason-low section) applies here unchanged,
 since neither the JSON nor the wrapper sets `reasoning-budget-tokens`.
+
+## basalt/start-basalt-nvfp4-dq6k-256k-reason-xhigh-opt.bat
+
+Starts the Qwen3.8-Flash-Next NVIDIA NVFP4-DQ6_K pack with
+`qwen38-flash-next-nvfp4-dq6k-256k-reason-xhigh-opt.json` and `serve_reason-xhigh.py`, so
+thinking is forced on at `reasoning_effort="xhigh"` regardless of what a client asks. It is the
+xhigh launcher tuned for one Claude Code client without any lossy flag: `route-tail-skip`,
+`route-prior` and `relaxed-drafting` are all off, `kv` stays `int8` (measured lossless against
+fp16), and the pack, 262144 context, `gpu 0,1` with `gpu-mode peer` (GPU 0 is the main card),
+`fit-max-tokens`, `vision dynamic`, `vram-reserve-mib 1024`, `peer-reserve-mib 800`,
+`ram-reserve-mib 4096`, `resident-experts`, `spec 8`, `suffix-draft 3`, `prompt-cache 6`,
+`prompt-cache-root 2048`, `stall-seconds 120` and the absolute `expert-profile-save` stay as in
+the xhigh launcher.
+
+Four settings differ:
+
+- `max-running 1` instead of 4. One Claude Code client runs one request at a time, and the
+  engine documentation says more slots cost KV and expert-cache VRAM. The 0.7.0 start logged
+  `0.11 GiB of KV cache and state per slot (262144 tokens)` and `the slots beyond the solo one
+  take 0.34 GiB of VRAM on CUDA0 that the expert cache would otherwise hold`; the three extra
+  `suffix-draft` indexes cost 3 × 64 MiB of host RAM at this context. Parallel requests now
+  queue.
+- `checkpoint-pool-mib 2048` instead of 4096. With one slot and `prompt-cache 6`, six
+  Flash-Next checkpoints are about 6 × 118 MB = 708 MB, so 2 GiB still holds them; the other
+  2 GiB of page-locked RAM go to the RAM expert copy and its lendable slots. The 4-slot start
+  kept only 1744 of its 3496 lendable slots' experts in RAM because of that limit. The pool is
+  held from start and a pool below two checkpoints stops the start; 2048 is far above that.
+- `prefill auto:32768` instead of `auto`. It is the same ceiling the NVFP4 auto path already
+  used (the docs give 32,768 for packs whose expert blobs exceed 1.5 MiB), pinned in the file.
+- Sampling is the project's coding profile: temperature 0.6, top-p 0.8, top-k 20, min-p 0,
+  presence 0, repetition 1.0, instead of the checkpoint's 1.0 / 0.95. A sharper distribution
+  is steadier for code and is expected to raise draft acceptance; it changes the sampling
+  policy, not the numerics.
+
+`expert-profile-save` points at the same `C:/Basalt/models/qwen38-nvfp4-learned.prof` as the
+xhigh launcher. The profile is an expert ranking, not a slot count, and both launchers run the
+same coding workload, so sharing it lets either start warm; the file does not exist yet, so
+both start from the shipped `data/profiles/qwen4exp-48x512.prof`. The alias stays
+`qwen3.8-fn-nvfp4`; only one Basalt launcher can run at a time (port 8080 and both cards).
+Token totals go to `logs/basalt/coding-reason-xhigh-opt-nvfp4-dq6k-256k.totals.json`. The
+engine log is the pack-keyed `logs/basalt/aefd5d98dc650ed4/engine.log`.
+
+Run 2026-12-06 on engine 0.7.0, A/B against the xhigh launcher with the same
+`serve_reason-xhigh.py` wrapper (`route_tail_skip.py --arms off --rounds 1`, one round per arm,
+`expert-profile-save` removed from both temporary copies). Three coding prompts of 2048 tokens
+each at the config's samplers, then three checked requests of eight Python expressions at
+temperature 0:
+
+| arm | decode tok/s (3 prompts) | acceptance | expressions | 198k prefill | 198k decode |
+| --- | --- | ---: | ---: | ---: | ---: |
+| xhigh (4 slots, 4096) | 71.18 (69.1/74.4/68.4) | 0.7144 | 23/24 | 2,137.9 t/s | 59.7 |
+| xhigh-opt (1 slot, 2048) | 83.22 (87.9/80.6/79.5) | 0.7630 | 24/24 | 2,194.9 t/s | 63.7 |
+
+`xhigh-opt` is 16.9% faster over the three coding prompts and 6.7% faster at 198,093 tokens;
+its draft acceptance is 4.9 points higher. Both arms returned `ORBITAL-7741` at 198,093 tokens
+(`finish=stop`, 72 tokens), so the needle misses recorded in the `route-tail-skip` sections
+belong to the reason-low effort, not to xhigh. The single 23/24 is variant 1 of the baseline
+missing expression `g` (`sum(i * i for i in range(5) if i % 2 == 0)` = 20); the opt arm
+returned 24/24. One round per arm, so the decode figure is the configuration's gain, not a
+median. The samplers also changed (1.0/0.95 to 0.6/0.8), which raises acceptance on its own,
+so the number is the whole configuration's, not a single-knob effect. Both arms ran on 0.7.0,
+whose known single-request speculative regression applies to both; absolute numbers are not
+0.6.x numbers.
+
+A manual start of the same config reported `elastic KV: about 262144 cells fit in the 1
+session`, `/v1/status` `elastic_kv_ceiling` 262144, 63.57 GiB of experts in page-locked RAM,
+3501 GPU cache slots, 3191 of the 3501 lendable slots with a RAM copy (the 4-slot xhigh start
+kept 1744 of 3496), SSD 0%, 988 MiB of VRAM free and PCIe replays 0/0. The 4-slot A/B arm
+backed a 576,768-cell aggregate pool; the 1-slot arm backs exactly one full 262,144 context,
+which is the configured maximum. The launcher remains the lossless arm of the speed/accuracy
+choice: `route-tail-skip 7` measured +15% decode on this pack (113.0 against 98.1 tok/s,
+2026-12-04) but is lossy, and stays out.
 
 ## basalt/start-basalt-qwen4-a3b-nvfp4-500k-reason-xhigh.bat
 
@@ -554,13 +629,15 @@ padding to the window width); it is cut to the window width so it never wraps.
 
 A standard-library A/B for the engine's `--route-tail-skip` on the 256K reason-low
 configuration given by `--config` (default: the IQ4_XS one,
-`qwen38-flash-next-iq4xs-256k-reason-low.json`). For each arm it writes a temporary copy
+`qwen38-flash-next-iq4xs-256k-reason-low.json`). `--wrapper` (default
+`basalt/serve_reason-low.py`) selects the Python server wrapper, so the same harness can drive
+the xhigh launchers with `serve_reason-xhigh.py`. For each arm it writes a temporary copy
 of the configuration under `logs/basalt-bench-rt/` (named `<config stem>-<arm>.json`) with
 only `route-tail-skip` changed (`off` removes the key) and `expert-profile-save` removed
 from both `engine` and the model entry, so a run never rewrites the learned placement and
 both arms start from the same profile. `route-tail-skip` is likewise removed from both
 places before a value is set, so `off` stays off when the base config carries a top-level
-value. It then starts `serve_reason-low.py` with the
+value. It then starts the wrapper given by `--wrapper` with the
 bundled venv and `--totals-file none`, waits for `/health` (`loaded`, `max_context`
 262144), sends one warm request, three coding prompts of 2048 tokens at the config's
 samplers, and three checked requests (eight Python expressions, `temperature 0`,
@@ -574,6 +651,9 @@ python -I basalt\bench\route_tail_skip.py --smoke --results logs\basalt-bench-rt
 python -I basalt\bench\route_tail_skip.py --needle-arms off,r7
 python -I basalt\bench\route_tail_skip.py --config basalt\qwen38-flash-next-nvfp4-dq6k-256k-reason-low.json ^
   --arms off,r7 --rounds 3 --results basalt\bench\results\route-tail-skip-nvfp4-dq6k-256k.json
+python -I basalt\bench\route_tail_skip.py --config basalt\qwen38-flash-next-nvfp4-dq6k-256k-reason-xhigh-opt.json ^
+  --wrapper basalt\serve_reason-xhigh.py --arms off --rounds 1 --needle-arms off ^
+  --results logs\basalt-bench-rt\xhigh-opt.json
 ```
 
 `--needle-arms` runs the long-context check instead: a fact in the middle of a
