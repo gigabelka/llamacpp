@@ -1,0 +1,1100 @@
+<title>Калькулятор Flash-Next</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{
+  --bg:#F7F6F3; --surface:#FFFFFF; --surface-2:#F1EFEA; --line:#E3DFD7; --line-soft:#EDEAE4;
+  --fg:#1A1D20; --fg-2:#5B636A; --fg-3:#858D94;
+  --accent:#B8401A; --accent-2:#D9541F; --accent-soft:rgba(184,64,26,.10); --accent-fg:#FFFFFF;
+  --series-1:#257de0; --series-2:#f47230; --neg:#ec4647; --pos:#0aac23; --ref:#6B737A;
+  --grid:#E7E4DE; --axis:#C2C2C2;
+  --good:#0aac23; --warn:#B07800; --bad:#C62F2F; --info:#257de0;
+  --seq-1:#cce3fd; --seq-2:#9dc8f7; --seq-3:#519ced; --seq-4:#257de0; --seq-5:#1757ac;
+  --good-text:#006c10; --warn-text:#8A5A00; --bad-text:#B3262A; --info-text:#1757AC;
+  --good-bg:rgba(10,172,35,.10); --warn-bg:rgba(176,120,0,.12); --bad-bg:rgba(198,47,47,.10); --info-bg:rgba(37,125,224,.10);
+  --shadow:0 1px 2px rgba(20,25,30,.06),0 10px 26px rgba(20,25,30,.06);
+  --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"Cascadia Mono",Consolas,"SF Mono",Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E1114; --surface:#151A1F; --surface-2:#1D242B; --line:#2A333C; --line-soft:#1C2329;
+  --fg:#E9ECEE; --fg-2:#A7B0B8; --fg-3:#7E8993;
+  --accent:#FF7A3D; --accent-2:#F2662B; --accent-soft:rgba(255,122,61,.14); --accent-fg:#0E1114;
+  --series-1:#338ced; --series-2:#e76624; --neg:#eb6263; --pos:#53c556; --ref:#9C9C9C;
+  --grid:#262E36; --axis:#474747;
+  --good:#53c556; --warn:#E9C341; --bad:#EB6263; --info:#6E9CC9;
+  --seq-1:#0e3d7e; --seq-2:#1757ac; --seq-3:#257de0; --seq-4:#519ced; --seq-5:#9dc8f7;
+  --good-text:#53c556; --warn-text:#E9C341; --bad-text:#EB6263; --info-text:#9CC3E8;
+  --good-bg:rgba(83,197,86,.14); --warn-bg:rgba(233,195,65,.14); --bad-bg:rgba(235,98,99,.14); --info-bg:rgba(110,156,201,.14);
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.25);
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0E1114; --surface:#151A1F; --surface-2:#1D242B; --line:#2A333C; --line-soft:#1C2329;
+  --fg:#E9ECEE; --fg-2:#A7B0B8; --fg-3:#7E8993;
+  --accent:#FF7A3D; --accent-2:#F2662B; --accent-soft:rgba(255,122,61,.14); --accent-fg:#0E1114;
+  --series-1:#338ced; --series-2:#e76624; --neg:#eb6263; --pos:#53c556; --ref:#9C9C9C;
+  --grid:#262E36; --axis:#474747;
+  --good:#53c556; --warn:#E9C341; --bad:#EB6263; --info:#6E9CC9;
+  --seq-1:#0e3d7e; --seq-2:#1757ac; --seq-3:#257de0; --seq-4:#519ced; --seq-5:#9dc8f7;
+  --good-text:#53c556; --warn-text:#E9C341; --bad-text:#EB6263; --info-text:#9CC3E8;
+  --good-bg:rgba(83,197,86,.14); --warn-bg:rgba(233,195,65,.14); --bad-bg:rgba(235,98,99,.14); --info-bg:rgba(110,156,201,.14);
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.25);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 14px/1.55 var(--sans);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 28px}
+h1,h2,h3,p{margin:0}
+h1{font:700 22px/1.15 var(--sans);letter-spacing:-.02em}
+h2{font:650 16px/1.25 var(--sans);letter-spacing:-.01em}
+h3{font:650 13px/1.3 var(--sans)}
+button,input,select{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+.page{max-width:1400px;margin:0 auto}
+.mono,.num,td,th,output{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.dim{color:var(--fg-2)} .faint{color:var(--fg-3)}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px;padding-block:20px 14px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;min-width:0;flex:1 1 320px}
+.mark{flex:none;width:38px;height:38px;border-radius:10px;background:linear-gradient(145deg,var(--accent-2),var(--accent));color:var(--accent-fg);
+  display:grid;place-items:center;font:800 14px/1 var(--sans);letter-spacing:.04em}
+.sub{color:var(--fg-2);font-size:12px;margin-top:2px}
+.badges{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:3px 9px;font-size:11.5px;color:var(--fg-2)}
+.chip.hot{border-color:var(--accent-soft);background:var(--accent-soft);color:var(--accent)}
+.tools{display:flex;flex-wrap:wrap;gap:6px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 10px;font-size:12.5px;color:var(--fg);box-shadow:0 1px 1px rgba(0,0,0,.03)}
+.btn:hover{border-color:var(--axis)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.btn.primary:hover{background:var(--accent-2)}
+.note{margin-block:14px;border:1px solid var(--line);border-left:3px solid var(--accent);background:var(--surface);border-radius:8px;padding:10px 12px;font-size:12.5px;color:var(--fg-2)}
+.note b{color:var(--fg)}
+.summary{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-block:16px}
+.metric{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 13px;box-shadow:var(--shadow);min-width:0}
+.metric .k{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-2)}
+.metric .v{display:flex;align-items:baseline;gap:5px;margin-top:6px;font:650 28px/1.05 var(--sans);letter-spacing:-.02em}
+.metric .v .u{font:500 12px/1 var(--mono);color:var(--fg-2);letter-spacing:0}
+.metric .s{font-size:12px;color:var(--fg-2);margin-top:5px;min-height:2.4em}
+.metric .r{font:500 11px/1 var(--mono);color:var(--fg-3);margin-top:4px}
+.metric.wide{grid-column:span 1}
+.gauge{position:relative;height:10px;margin-top:12px;border-radius:6px;background:var(--surface-2);border:1px solid var(--line-soft);overflow:hidden}
+.gauge-zone{position:absolute;left:35%;width:30%;top:0;bottom:0;background:var(--accent-soft)}
+.gauge-fill{position:absolute;left:0;top:0;bottom:0;background:var(--series-1);opacity:.75;border-radius:6px 0 0 6px}
+.gauge-mark{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--fg);border-radius:1px}
+.gaugelab{display:flex;justify-content:space-between;font-size:10.5px;color:var(--fg-3);margin-top:4px}
+.workspace{display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);gap:20px;align-items:start;margin-block:6px 18px}
+.panelbox{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);min-width:0}
+.controls{padding:6px 13px 13px}
+.group{border:0;border-top:1px solid var(--line-soft);margin:0;padding:12px 0 4px;min-width:0}
+.group:first-child{border-top:0}
+.group legend{font:650 12px/1.2 var(--sans);text-transform:uppercase;letter-spacing:.07em;color:var(--fg-2);padding:0;margin-bottom:8px}
+.ctl{padding:8px 0;border-top:1px dashed var(--line-soft)}
+.ctl:first-of-type{border-top:0}
+.ctl-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ctl-head label{font:550 13px/1.2 var(--mono)}
+.ctl-head output{font:600 12.5px/1.2 var(--mono);color:var(--accent);background:var(--accent-soft);border-radius:5px;padding:2px 6px;white-space:nowrap}
+.ctl-row{display:flex;align-items:center;gap:8px;margin-top:6px}
+input[type=range]{flex:1 1 auto;min-width:0;accent-color:var(--accent);height:22px}
+input[type=number]{flex:0 0 92px;width:92px;background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:3px 6px;font:12px var(--mono)}
+select{background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:5px 7px;font:12.5px var(--mono);max-width:100%}
+.switch{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font:12.5px var(--mono)}
+.switch input{accent-color:var(--accent);width:16px;height:16px}
+.help{font-size:11.5px;color:var(--fg-2);margin-top:5px;max-width:60ch}
+.conf{display:inline-block;margin-top:5px;font:500 10.5px/1.2 var(--mono);color:var(--fg-3);border:1px solid var(--line-soft);border-radius:4px;padding:2px 5px}
+details.adv{border-top:1px solid var(--line-soft);padding-top:10px}
+details.adv summary{cursor:pointer;font:650 12px/1.2 var(--sans);text-transform:uppercase;letter-spacing:.07em;color:var(--fg-2);list-style:none}
+details.adv summary::-webkit-details-marker{display:none}
+details.adv summary::before{content:"▸ ";color:var(--accent)}
+details.adv[open] summary::before{content:"▾ "}
+.analysis{padding:12px 14px 16px}
+.analysis-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.analysis-head label{font-size:12px;color:var(--fg-2)}
+.tabs{display:flex;flex-wrap:wrap;gap:4px}
+.tab{border:1px solid var(--line);background:var(--surface-2);border-radius:7px;padding:5px 9px;font-size:12px;color:var(--fg-2)}
+.tab[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.chart{min-width:0}
+.chart h3{margin-bottom:2px}
+.chart .sub{font-size:11.5px;color:var(--fg-2);margin-bottom:8px}
+.chart svg{display:block;width:100%;height:auto;max-width:640px;margin:0 auto;overflow:visible}
+#chart-radar svg{max-width:520px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;font-size:11.5px;color:var(--fg-2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:16px;height:3px;border-radius:2px;display:inline-block}
+.sw.dot{width:8px;height:8px;border-radius:50%}
+.viz-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:11.5px}
+.viz-table th,.viz-table td{text-align:left;padding:4px 7px;border-bottom:1px solid var(--line-soft);white-space:nowrap}
+.viz-table th{color:var(--fg-2);font-weight:600}
+.viz-table td:last-child,.viz-table th:last-child{text-align:right}
+.table-wrap{overflow-x:auto;max-width:100%;margin-top:10px}
+.data-table{width:100%;border-collapse:collapse;font-size:12px;min-width:560px}
+.data-table th,.data-table td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line-soft);white-space:nowrap}
+.data-table th{color:var(--fg-2);font-weight:600}
+.data-table td:last-child,.data-table th:last-child{text-align:right}
+.data-table tbody tr:hover{background:var(--surface-2)}
+.bars{display:grid;gap:4px;margin-top:6px}
+.bar-row{display:grid;grid-template-columns:minmax(84px,132px) minmax(0,1fr) 58px;gap:8px;align-items:center;min-width:0}
+.bar-row .lab{font-size:11.5px;color:var(--fg-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-track{position:relative;height:16px;background:var(--surface-2);border-radius:4px;overflow:hidden}
+.bar-zero{position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--axis)}
+.bar-fill{position:absolute;top:2px;bottom:2px;border-radius:4px;min-width:1px}
+.bar-val{font:11px var(--mono);color:var(--fg-2);text-align:right}
+.pairs{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:10px}
+.pair{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--surface-2);min-width:0}
+.pair h4{margin:0;font:650 12px/1.3 var(--sans)}
+.pair .verdict{font-size:11px;color:var(--fg-2);margin-top:2px}
+.heat{display:grid;gap:2px;margin-top:8px}
+.cell{position:relative;border-radius:3px;height:34px;display:grid;place-items:center;font:600 10.5px/1 var(--mono);color:#fff;cursor:default}
+.cell.cur{outline:2px solid var(--accent);outline-offset:1px}
+.cell.lite{color:#0B0B0B}
+.axis-note{font-size:10.5px;color:var(--fg-3);margin-top:5px}
+.warnings{list-style:none;padding:0;margin:0;display:grid;gap:7px}
+.warn{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:9px;align-items:start;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--surface);font-size:12.5px}
+.warn .ic{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:700 11px/1 var(--mono)}
+.warn.bad .ic{background:var(--bad-bg);color:var(--bad-text)} .warn.warn .ic{background:var(--warn-bg);color:var(--warn-text)}
+.warn.info .ic{background:var(--info-bg);color:var(--info-text)} .warn.good .ic{background:var(--good-bg);color:var(--good-text)}
+.warn .txt{min-width:0}.warn .sev{font:600 10px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+.warn.bad .sev{color:var(--bad-text)} .warn.warn .sev{color:var(--warn-text)} .warn.info .sev{color:var(--info-text)} .warn.good .sev{color:var(--good-text)}
+.warn .jump{border:1px solid var(--line);border-radius:5px;padding:2px 6px;font-size:10.5px;color:var(--fg-2)}
+.empty{color:var(--fg-2);font-size:12.5px;padding:8px 0}
+.block{margin-block:22px 0}
+.block-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:9px}
+.block-head .hint{font-size:12px;color:var(--fg-2)}
+.preset-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+.preset{border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:9px 10px;text-align:left;box-shadow:var(--shadow)}
+.preset:hover{border-color:var(--accent)}
+.preset b{display:block;font-size:12.5px}.preset span{display:block;font-size:11px;color:var(--fg-2);margin-top:2px}
+details.method{margin-top:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:0 12px}
+details.method summary{cursor:pointer;padding:10px 0;font:600 13px/1.3 var(--sans);color:var(--fg)}
+details.method .body{padding-bottom:12px;font-size:12.5px;color:var(--fg-2)}
+details.method .body p{margin:0 0 8px;max-width:80ch}
+details.method .body ul{margin:0 0 8px;padding-left:18px}
+details.method .body li{margin:3px 0}
+.anchors{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px 14px;margin:8px 0 12px;font-size:12px}
+.anchors div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dotted var(--line);padding:3px 0}
+.anchors b{font-family:var(--mono);font-weight:600;color:var(--fg)}
+.selftest-out{margin-top:10px}
+.st-pass{color:var(--good-text);font-weight:700}.st-fail{color:var(--bad-text);font-weight:700}
+.foot{margin-top:26px;padding-top:12px;border-top:1px solid var(--line);font-size:11.5px;color:var(--fg-3)}
+.tooltip{position:fixed;z-index:100;max-width:300px;pointer-events:none;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:11.5px;line-height:1.4;box-shadow:var(--shadow)}
+.tooltip b{font-family:var(--mono);font-weight:600}
+.paste{margin-top:10px}
+.paste textarea{width:100%;min-height:84px;background:var(--surface-2);border:1px solid var(--line);border-radius:7px;padding:8px;font:11.5px/1.45 var(--mono);color:var(--fg);resize:vertical}
+.msg{font-size:12px;color:var(--fg-2);margin-top:6px;min-height:1.2em}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (min-width:981px){
+  .workspace{height:calc(100vh - 24px);min-height:560px;align-items:stretch;margin-block:6px 18px}
+  .workspace > .panelbox{height:100%;max-height:100%;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+}
+@media (max-width:1100px){.summary{grid-template-columns:repeat(3,minmax(0,1fr))}.metric.wide{grid-column:span 1}}
+@media (max-width:980px){.workspace{grid-template-columns:1fr}}
+@media (max-width:700px){.summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.summary{grid-template-columns:1fr}.metric.wide{grid-column:span 1}.bar-row{grid-template-columns:minmax(74px,96px) minmax(0,1fr) 48px}.top{padding-block:16px 12px}.metric .v{font-size:26px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="page">
+<header class="top">
+  <div class="brand">
+    <span class="mark" aria-hidden="true">FX</span>
+    <div>
+      <h1>Калькулятор Flash-Next</h1>
+      <p class="sub">Basalt · Qwen3.8-Flash-Next · <b>только кодинг</b> · NVFP4-DQ6_K · 262144</p>
+    </div>
+  </div>
+  <div class="badges" aria-label="Стенд">
+    <span class="chip">2× RTX 5060 Ti 16 GB</span>
+    <span class="chip">Basalt 0.7.0</span>
+    <span class="chip hot">11 параметров + advanced</span>
+  </div>
+  <div class="tools">
+    <button class="btn" id="btn-theme" type="button">Тема</button>
+    <button class="btn" id="btn-reset" type="button">Сброс</button>
+    <button class="btn" id="btn-pin" type="button">Закрепить эталон</button>
+    <button class="btn" id="btn-unpin" type="button">Вернуть эталон</button>
+    <button class="btn" id="btn-copy" type="button">Скопировать состояние</button>
+    <button class="btn" id="btn-paste" type="button">Вставить состояние</button>
+    <button class="btn primary" id="btn-selftest" type="button">Проверить модель</button>
+  </div>
+</header>
+
+<div class="note" role="note">
+  <b>Это калькулятор направлений, а не предсказатель tok/s.</b> Он показывает, как параметры связаны между собой, и насколько уверенно это можно утверждать. Бейдж <b>измерено</b> — реальный замер на этом стенде; <b>выведено</b> — формула из документации; <b>эвристика</b> — модель, которую нельзя использовать как обещание. Диапазоны ниже — оценка неопределённости, не доверительные интервалы.
+</div>
+
+<section class="summary" aria-label="Сводка">
+  <article class="metric"><div class="k">Скорость decode</div><div class="v"><span id="v-speed">—</span><span class="u">tok/s</span></div><div class="s" id="s-speed">—</div><div class="r">±8% · короткий промпт</div></article>
+  <article class="metric"><div class="k">Время до ответа</div><div class="v"><span id="v-ttfa">—</span><span class="u">с</span></div><div class="s" id="s-ttfa">—</div><div class="r">±20% · thinking + prefill</div></article>
+  <article class="metric"><div class="k">Точность кода</div><div class="v"><span id="v-acc">—</span><span class="u">/100</span></div><div class="s" id="s-acc">—</div><div class="r">±6 · reference = 100</div></article>
+  <article class="metric"><div class="k">Стабильность</div><div class="v"><span id="v-stab">—</span><span class="u">/100</span></div><div class="s" id="s-stab">—</div><div class="r">±6 · риск = 100 − St</div></article>
+  <article class="metric"><div class="k">Повторяемость</div><div class="v"><span id="v-rep">—</span><span class="u">/100</span></div><div class="s" id="s-rep">—</div><div class="r">±12 · без seed</div></article>
+  <article class="metric wide"><div class="k">Ширина сэмплинга</div><div class="v"><span id="v-width">—</span><span class="u">/100</span></div><div class="s" id="s-width">—</div>
+    <div class="gauge" aria-hidden="true"><div class="gauge-zone"></div><div class="gauge-fill" id="gauge-fill" style="width:50%"></div><div class="gauge-mark" id="gauge-mark" style="left:50%"></div></div>
+    <div class="gaugelab"><span>узко</span><span>50 = reference</span><span>широко</span></div>
+  </article>
+</section>
+<div class="sr" id="aria-summary" aria-live="polite"></div>
+
+<div class="workspace">
+  <aside class="panelbox controls" aria-label="Параметры">
+    <div id="controls"></div>
+    <p class="help" style="margin-top:10px">Порядок стадий сэмплера фиксирован: <b class="mono">rep_pen → top_k → top_a → tfs → typical → top_p → temp</b>. Поэтому top-k и top-p работают как min(), а temperature сжимает уже выживший набор. Опциональные стадии серые: им нужен <span class="mono">--more-samplers</span> и top-k 1..64.</p>
+    <details class="paste" id="paste-box" hidden>
+      <summary class="sub" style="cursor:pointer">Состояние в JSON</summary>
+      <textarea id="state-text" spellcheck="false" aria-label="Состояние в JSON"></textarea>
+      <div style="display:flex;gap:8px;align-items:center;margin-top:6px"><button class="btn" id="btn-apply" type="button">Применить</button><span class="msg" id="paste-msg"></span></div>
+    </details>
+  </aside>
+
+  <section class="panelbox analysis" aria-label="Анализ">
+    <div class="analysis-head">
+      <div class="tabs" role="tablist" aria-label="Графики">
+        <button class="tab" role="tab" data-tab="radar" aria-selected="true">Радар</button>
+        <button class="tab" role="tab" data-tab="bars" aria-selected="false">Вклады</button>
+        <button class="tab" role="tab" data-tab="context" aria-selected="false">Контекст</button>
+        <button class="tab" role="tab" data-tab="map" aria-selected="false">Взаимодействия</button>
+      </div>
+      <label for="metric-select">Метрика для вкладов</label>
+      <select id="metric-select">
+        <option value="speed">скорость</option>
+        <option value="accuracy">точность</option>
+        <option value="stability">стабильность</option>
+        <option value="repeatability">повторяемость</option>
+      </select>
+    </div>
+    <div class="chart" id="p-radar" role="tabpanel" aria-label="Радар"><h3>Профиль конфигурации</h3><div class="sub">5 осей, 0–100. Синий — текущая, серый пунктир — закреплённый эталон.</div><div id="chart-radar"></div></div>
+    <div class="chart" id="p-bars" role="tabpanel" hidden aria-label="Вклады"><h3>Вклад факторов</h3><div class="sub" id="bars-sub">Относительно закреплённого эталона. Факторы перемножаются.</div><div id="chart-bars"></div></div>
+    <div class="chart" id="p-context" role="tabpanel" hidden aria-label="Контекст"><h3>Decode от длины контекста</h3><div class="sub">Линия модели, полоса ±8%, точки — реальные замеры opt-конфигурации.</div><div id="chart-context"></div></div>
+    <div class="chart" id="p-map" role="tabpanel" hidden aria-label="Взаимодействия"><h3>Карта взаимодействий</h3><div class="sub">У каждой пары своя метрика: T×top-p и T×reasoning — точность, контекст×слоты и vision×слоты — стабильность. Числа в клетках; цвет — величина.</div><div id="chart-map" class="pairs"></div></div>
+  </section>
+</div>
+
+<section class="block" aria-label="Предупреждения">
+  <div class="block-head"><h2>Предупреждения</h2><span class="hint">Срабатывают по текущему состоянию</span></div>
+  <ul class="warnings" id="warnings-list"></ul>
+</section>
+
+<section class="block" aria-label="Пресеты">
+  <div class="block-head"><h2>Пресеты</h2><span class="hint">Эталон — закреплённая конфигурация; по умолчанию это checkpoint default</span></div>
+  <div class="preset-grid" id="presets-grid"></div>
+  <div class="table-wrap"><table class="data-table" id="presets-table"><thead><tr><th>Пресет</th><th>decode</th><th>Δ decode</th><th>TTFA</th><th>точность</th><th>Δ точн.</th><th>стабильность</th><th>повторяемость</th><th>ширина</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section class="block" aria-label="Методика">
+  <h2>Методика и допущения</h2>
+  <details class="method"><summary>Якоря, формулы, что модель не знает</summary><div class="body" id="method-body"></div></details>
+</section>
+
+<section class="block" aria-label="Самопроверка">
+  <div class="block-head"><h2>Самопроверка модели</h2><span class="hint">Проверяет якоря и монотонности, не качество движка</span></div>
+  <div class="selftest-out" id="selftest-summary"></div>
+  <div class="table-wrap"><table class="data-table" id="selftest-table"><thead><tr><th>Проверка</th><th>Результат</th><th>Детали</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<footer class="foot">Офлайн, один файл, без внешних запросов. Стенд: 2× RTX 5060 Ti 16 GB, Basalt 0.7.0, NVFP4-DQ6_K, 262144. Замеры: 2026-12-06. Числа не переносятся на другое железо или пак.</footer>
+</div>
+
+<div class="tooltip" id="tooltip" hidden></div>
+<div id="diagnostics" hidden data-errors="0" data-overflow="none" data-nan="0" data-selftest=""></div>
+
+<script>
+/* ===== MODEL_START ===== */
+(function (global) {
+  "use strict";
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const finite = (v, d) => (typeof v === "number" && Number.isFinite(v) ? v : d);
+
+  const MODEL = {
+    version: "1.0.0",
+    calibrated: "2026-12-06",
+    stand: "2× RTX 5060 Ti 16 GB · Basalt 0.7.0 · NVFP4-DQ6_K · 262144",
+    anchors: {
+      short: 83.22, shortLabel: "короткий coding-промпт",
+      long: 63.7, longTokens: 198093,
+      slots4Short: 71.18, slots4Long: 59.7,
+      prefill: 2194.9, prefillLong: 2137.9,
+      ceiling1: 262144, ceiling4: 580608,
+      gpuSlots1: 3501, gpuSlots4: 3496, lent1: 1385, lent4: 3496,
+      free1: 988, free4: 990, ram1: 63.57, ram4: 59.85,
+      ramCopies1: 3191, ramCopies4: 1744,
+      slotVramGiB: 0.34, suffixMiB: 64, visionMiB: 869, visionBorrowGiB: 1.55
+    },
+    defaults: {
+      maxContext: 262144, maxRunning: 1, fitMaxTokens: true, vision: "dynamic",
+      reasoning: "xhigh", temperature: 0.6, topP: 0.8, topK: 20, minP: 0,
+      presence: 0, frequency: 0, repetition: 1.0, seed: null, lossy: false, relaxed: false,
+      promptTokens: 64, maxTokens: 32768, expectedTokens: 2048, clients: 1, image: false
+    },
+    baseline: { maxRunning: 4, temperature: 1.0, topP: 0.95 },
+    controls: [
+      { id: "scenario", title: "Сценарий запроса", items: [
+        { id: "promptTokens", label: "длина промпта", type: "range", min: 0, max: 262144, step: 1024, fmt: "int", unit: "ток.", help: "Сколько токенов в промпте: от этого зависит prefill и падение decode на длинном контексте.", conf: "сценарий" },
+        { id: "maxTokens", label: "max_tokens", type: "range", min: 256, max: 65536, step: 256, fmt: "int", unit: "ток.", help: "Потолок ответа; Claude Code шлёт 32768. answer-room auto резервирует часть под ответ.", conf: "сценарий" },
+        { id: "expectedTokens", label: "ожидаемый ответ", type: "range", min: 256, max: 8192, step: 128, fmt: "int", unit: "ток.", help: "Сколько токенов модель реально пишет вместе с thinking: от этого зависит TTFA.", conf: "сценарий" },
+        { id: "clients", label: "одновременных клиентов", type: "range", min: 1, max: 4, step: 1, fmt: "int", unit: "", help: "Больше клиентов, чем слотов, — очередь; TTFA умножается на Q/S.", conf: "сценарий" },
+        { id: "image", label: "есть изображение", type: "toggle", help: "Для кодинга почти всегда выключено; картинка заимствует кэш экспертов.", conf: "сценарий" }
+      ]},
+      { id: "context", title: "Контекст и слоты", items: [
+        { id: "maxContext", label: "max-context", type: "range", min: 32768, max: 262144, step: 1024, fmt: "tokens", unit: "ток.", help: "Окно. 262144 — обученный предел. На одном слоте elastic ceiling ровно 262144.", conf: "измерено" },
+        { id: "maxRunning", label: "max-running", type: "range", min: 1, max: 8, step: 1, fmt: "int", unit: "", help: "Слоты. Каждый лишний слот — ~0.11 GiB KV и 64 MiB host RAM; больше слотов — меньше кэш экспертов.", conf: "измерено/выведено" },
+        { id: "fitMaxTokens", label: "fit-max-tokens", type: "toggle", help: "Обрезать max_tokens по остатку контекста вместо ошибки 400.", conf: "выведено" }
+      ]},
+      { id: "reasoning", title: "Рассуждение", items: [
+        { id: "reasoning", label: "reasoning-effort", type: "select", options: [["none","none"],["low","low"],["medium","medium"],["xhigh","xhigh"]], help: "xhigh — самый глубокий уровень. high и max движок отображает в xhigh; числа не принимаются.", conf: "измерено/выведено" }
+      ]},
+      { id: "sampling", title: "Сэмплеры", items: [
+        { id: "temperature", label: "temperature", type: "range", min: 0, max: 2, step: 0.05, fmt: "dec2", unit: "", help: "0 — greedy: точность и повторяемость максимальны, разнообразие нулевое. 0.6 — кодинговый профиль.", conf: "0 измерено, кривая эвристика" },
+        { id: "topP", label: "top-p", type: "range", min: 0.1, max: 1, step: 0.01, fmt: "dec2", unit: "", help: "Ядро вероятностей. 1 — выключено; 0.8 — кодинговый профиль. Применяется после top-k, до temperature.", conf: "эвристика" },
+        { id: "topK", label: "top-k", type: "range", min: 1, max: 64, step: 1, fmt: "int", unit: "", help: "Оставить K самых вероятных. Обязателен для опциональных сэмплеров (1..64).", conf: "эвристика" },
+        { id: "minP", label: "min-p", type: "range", min: 0, max: 0.5, step: 0.01, fmt: "dec2", unit: "", help: "Порог относительно лидера. 0 — выключено; >0.05 при узком top-p сужает выбор дважды.", conf: "эвристика" },
+        { id: "presence", label: "presence-penalty", type: "range", min: 0, max: 1, step: 0.05, fmt: "dec2", unit: "", help: "Штраф за присутствие токена. Для кода 0: имена и скобки повторяются законно.", conf: "эвристика" },
+        { id: "frequency", label: "frequency-penalty", type: "range", min: 0, max: 1, step: 0.05, fmt: "dec2", unit: "", help: "Штраф по частоте. Для кода 0 по той же причине.", conf: "эвристика" },
+        { id: "repetition", label: "repetition-penalty", type: "range", min: 1, max: 1.3, step: 0.01, fmt: "dec2", unit: "", help: "1.0 — выключено. >1 калечит повторяющиеся идентификаторы и скобки.", conf: "эвристика" },
+        { id: "seed", label: "seed", type: "select", options: [["none","нет"],["1","1"],["2","2"],["42","42"]], help: "Фиксирует выбор. На Flash-Next повтор только для той же истории, того же порядка и по одному запросу.", conf: "выведено" }
+      ]},
+      { id: "vision", title: "Изображения", items: [
+        { id: "vision", label: "vision", type: "select", options: [["dynamic","dynamic"],["off","off"]], help: "dynamic держит 869 MiB pinned-памяти и до 1.55 GiB кэша на картинку; для текста не нужен.", conf: "измерено/выведено" }
+      ]},
+      { id: "advanced", title: "Advanced / lossy", collapsed: true, items: [
+        { id: "lossy", label: "route-tail-skip 7", type: "toggle", help: "Lossy: пропускает эксперта, которого нет ни на одной карте, если он последний в окне. +15% decode, но выход меняется.", conf: "замер +15%, lossy" },
+        { id: "relaxed", label: "relaxed-drafting 0.5", type: "toggle", help: "Lossy: принимает черновик с вероятностью ≥0.5. Меняет сэмплированный выход; greedy, JSON и tool-calls остаются точными.", conf: "эвристика, lossy" }
+      ]}
+    ],
+    factors: [
+      { id: "ctx", metric: "speed", label: "длина контекста", formula: "1 − 0.31·L/262144", anchor: "83.2 при L≈0; 63.7 при 198 093", confidence: "2 замера, форма эвристика" },
+      { id: "slots", metric: "speed", label: "слоты (A/B whole-config)", formula: "S=1→1.0; S=4→0.855 (короткий) / 0.937 (198k)", anchor: "71.18 vs 83.22; 59.7 vs 63.7", confidence: "замер A/B, смешано: слоты+пул+сэмплеры" },
+      { id: "vision", metric: "speed", label: "vision + изображение", formula: "1.0 текст; 0.85 картинка", anchor: "869 MiB pinned; до 1.55 GiB кэша", confidence: "память измерена, скорость эвристика" },
+      { id: "lossy", metric: "speed", label: "route-tail-skip 7", formula: "×1.15", anchor: "113.0 vs 98.1 t/s на этом паке", confidence: "замер, lossy" },
+      { id: "relaxed", metric: "speed", label: "relaxed-drafting 0.5", formula: "×1.05", anchor: "на IQ3_XXS +10–20% при P 0.5–0.2", confidence: "эвристика, lossy" },
+      { id: "width", metric: "accuracy", label: "ширина сэмплинга", formula: "W = (T/0.6)·min(P/0.8, ln(K+1)/ln21)·(1−1.2M)·overprune", anchor: "reference W=1 → 100; T=0/K=1 → 1", confidence: "reference 24/24, кривая эвристика" },
+      { id: "effort", metric: "accuracy", label: "reasoning-effort", formula: "none .82 / low .90 / medium .96 / xhigh 1.0", anchor: "xhigh 24/24", confidence: "xhigh измерен, остальное эвристика" },
+      { id: "penalties", metric: "accuracy", label: "штрафы", formula: "exp(−3(RP−1))·exp(−0.8PR)·exp(−0.5FP)", anchor: "порядок сэмплера: штрафы первыми", confidence: "эвристика" },
+      { id: "budget", metric: "accuracy", label: "бюджет ответа", formula: "0.70+0.30·min(1, room/need)", anchor: "answer-room auto = min(max(512, cap/4), cap/2)", confidence: "формула выведена, штраф эвристика" },
+      { id: "ctxAcc", metric: "accuracy", label: "контекст > 200k", formula: "1 − 0.03·(L−200000)/62144", anchor: "−3% на 262144", confidence: "эвристика" },
+      { id: "lossyAcc", metric: "accuracy", label: "route-tail-skip 7", formula: "×0.96", anchor: "флаг lossy", confidence: "эвристика, lossy" },
+      { id: "relaxedAcc", metric: "accuracy", label: "relaxed-drafting 0.5", formula: "×0.97", anchor: "флаг lossy", confidence: "эвристика, lossy" },
+      { id: "visionAcc", metric: "accuracy", label: "vision (текст)", formula: "1.0", anchor: "эмбеддинги бит-в-бит", confidence: "измерено для текста" },
+      { id: "slotsStab", metric: "stability", label: "слоты", formula: "1 / .98 / .95 / .91", anchor: "0.34 GiB за 3 слота", confidence: "VRAM измерен, риск эвристика" },
+      { id: "cap", metric: "stability", label: "потолок KV", formula: "ceiling = C·(1+0.405(S−1))", anchor: "262144 / 580608", confidence: "якоря замер, промежуток выведен" },
+      { id: "ctxStab", metric: "stability", label: "контекст и заполнение", formula: "(1−0.04C/262144)·(1−0.10L/C)", anchor: "1 слот: 988 MiB свободно", confidence: "эвристика" },
+      { id: "visionStab", metric: "stability", label: "vision", formula: "off 1.0; dynamic текст .98; картинка .88", anchor: "869 MiB + 1.55 GiB", confidence: "память измерена" },
+      { id: "fit", metric: "stability", label: "fit-max-tokens", formula: "1.0 / 0.75", anchor: "clamp вместо 400", confidence: "выведено" },
+      { id: "budgetStab", metric: "stability", label: "бюджет ответа", formula: "0.85+0.15·min(1, room/need)", anchor: "answer-room", confidence: "выведено" },
+      { id: "temp", metric: "repeatability", label: "temperature", formula: "exp(−0.9T)", anchor: "T=0 → 100", confidence: "T=0 измерен, кривая эвристика" },
+      { id: "widthRep", metric: "repeatability", label: "ширина выборки", formula: "1−0.10·ln W", anchor: "W=1 → 1", confidence: "эвристика" },
+      { id: "slotsRep", metric: "repeatability", label: "слоты", formula: "1 / .95 / .90 / .85", anchor: "порядок прихода запросов", confidence: "эвристика" },
+      { id: "visionRep", metric: "repeatability", label: "vision", formula: "текст .97; картинка .90", anchor: "placement меняет биты", confidence: "эвристика" },
+      { id: "ctxRep", metric: "repeatability", label: "заполнение контекста", formula: "1−0.08·L/C", anchor: "—", confidence: "эвристика" },
+      { id: "effortRep", metric: "repeatability", label: "reasoning-effort", formula: "none 1.05 / low 1.0 / medium .96 / xhigh .92", anchor: "xhigh длиннее", confidence: "эвристика" },
+      { id: "lossyRep", metric: "repeatability", label: "route-tail-skip 7", formula: "×0.94", anchor: "флаг lossy", confidence: "эвристика, lossy" },
+      { id: "relaxedRep", metric: "repeatability", label: "relaxed-drafting 0.5", formula: "×0.96", anchor: "флаг lossy", confidence: "эвристика, lossy" }
+    ],
+    presets: {
+      current: { label: "xhigh-opt", desc: "текущая конфигурация", state: {} },
+      checkpoint: { label: "checkpoint default", desc: "4 слота, T1.0 / P0.95", state: { maxRunning: 4, temperature: 1.0, topP: 0.95 } },
+      stability: { label: "стабильность", desc: "200k, vision off, T0.4", state: { maxContext: 200000, vision: "off", temperature: 0.4, topP: 0.9, maxRunning: 1 } },
+      accuracy: { label: "точность", desc: "greedy, xhigh, vision off", state: { temperature: 0, topP: 0.95, minP: 0, presence: 0, frequency: 0, repetition: 1.0, vision: "off", maxRunning: 1 } },
+      speed: { label: "скорость", desc: "lossy, 1 слот, T0.8", state: { lossy: true, relaxed: false, maxRunning: 1, temperature: 0.8, topP: 0.9 } }
+    },
+    limits: [
+      "Нет формулы, которая точно предсказывает tok/s: модель откалибрована по нескольким замерам и показывает направления.",
+      "A/B xhigh ↔ xhigh-opt менял слоты, пул чекпоинтов и сэмплеры одновременно; эффект слотов помечен «whole-config».",
+      "Один раунд на плечо; разброс в карточках — оценка неопределённости, не доверительный интервал.",
+      "Повторяемость на Flash-Next зависит от истории сессии и адаптивного размещения экспертов; seed помогает только при той же истории и порядке.",
+      "Числа сняты на 2× RTX 5060 Ti 16 GB, Basalt 0.7.0, NVFP4-DQ6_K, 262144; на другом железе или паке они другие.",
+      "Точность 100 — это верхняя точка относительного эталона (24/24 в проверке), а не вероятность правильного кода."
+    ]
+  };
+
+  const S4 = 0.855, S4L = 0.9375;
+  const EFFORT = {
+    none:   { mult: 0.25, acc: 0.82, rep: 1.05, need: 512,  label: "none" },
+    low:    { mult: 0.50, acc: 0.90, rep: 1.00, need: 512,  label: "low" },
+    medium: { mult: 0.80, acc: 0.96, rep: 0.96, need: 1024, label: "medium" },
+    xhigh:  { mult: 1.00, acc: 1.00, rep: 0.92, need: 2048, label: "xhigh" }
+  };
+  const META = {};
+  for (const f of MODEL.factors) META[f.id] = f;
+
+  function fac(id, value) {
+    const m = META[id] || { id, label: id, formula: "", anchor: "", confidence: "эвристика" };
+    return { id, label: m.label, formula: m.formula, anchor: m.anchor, confidence: m.confidence, value };
+  }
+  function normalizeReasoning(v) {
+    const s = String(v == null ? "xhigh" : v).toLowerCase();
+    if (s === "high" || s === "max" || s === "maximum") return "xhigh";
+    if (s === "off" || s === "disabled" || s === "false" || s === "no") return "none";
+    return ["none", "low", "medium", "xhigh"].includes(s) ? s : "xhigh";
+  }
+  function normalizeState(input) {
+    const x = input && typeof input === "object" ? input : {};
+    const d = MODEL.defaults;
+    const seedRaw = x.seed;
+    const seed = seedRaw == null || seedRaw === "none" || seedRaw === "" ? null
+      : (Number.isFinite(+seedRaw) ? Math.round(+seedRaw) : null);
+    return {
+      maxContext: clamp(Math.round(finite(x.maxContext, d.maxContext)), 32768, 262144),
+      maxRunning: clamp(Math.round(finite(x.maxRunning, d.maxRunning)), 1, 8),
+      fitMaxTokens: x.fitMaxTokens !== false,
+      vision: x.vision === "off" ? "off" : "dynamic",
+      reasoning: normalizeReasoning(x.reasoning == null ? d.reasoning : x.reasoning),
+      temperature: clamp(finite(x.temperature, d.temperature), 0, 2),
+      topP: clamp(finite(x.topP, d.topP), 0.1, 1),
+      topK: clamp(Math.round(finite(x.topK, d.topK)), 1, 64),
+      minP: clamp(finite(x.minP, d.minP), 0, 0.5),
+      presence: clamp(finite(x.presence, d.presence), 0, 1),
+      frequency: clamp(finite(x.frequency, d.frequency), 0, 1),
+      repetition: clamp(finite(x.repetition, d.repetition), 1, 1.3),
+      seed,
+      lossy: !!x.lossy,
+      relaxed: !!x.relaxed,
+      promptTokens: clamp(Math.round(finite(x.promptTokens, d.promptTokens)), 0, 262144),
+      maxTokens: clamp(Math.round(finite(x.maxTokens, d.maxTokens)), 256, 65536),
+      expectedTokens: clamp(Math.round(finite(x.expectedTokens, d.expectedTokens)), 256, 8192),
+      clients: clamp(Math.round(finite(x.clients, d.clients)), 1, 4),
+      image: !!x.image
+    };
+  }
+  function stepValue(n, table, floor) {
+    if (n <= table.length) return table[n - 1];
+    return Math.max(floor, table[table.length - 1] - 0.03 * (n - table.length));
+  }
+  function pwLog(x, points) {
+    const lx = Math.log10(Math.max(x, 1e-6));
+    if (lx <= Math.log10(points[0][0])) return points[0][1];
+    for (let i = 1; i < points.length; i++) {
+      const a = points[i - 1], b = points[i];
+      if (lx <= Math.log10(b[0])) {
+        const la = Math.log10(a[0]), lb = Math.log10(b[0]);
+        return a[1] + (b[1] - a[1]) * ((lx - la) / (lb - la));
+      }
+    }
+    return points[points.length - 1][1];
+  }
+  function speedAt(s, L) {
+    const fCtx = clamp(1 - 0.31 * L / 262144, 0.35, 1);
+    const s4 = S4 + (S4L - S4) * Math.min(1, L / 198093);
+    const fSlots = clamp(1 - (1 - s4) * (s.maxRunning - 1) / 3, 0.6, 1);
+    const fVision = (s.vision === "dynamic" && s.image) ? 0.85 : 1;
+    return 83.22 * fCtx * fSlots * fVision * (s.lossy ? 1.15 : 1) * (s.relaxed ? 1.05 : 1);
+  }
+  function derive(input) {
+    const s = normalizeState(input);
+    const em = EFFORT[s.reasoning];
+    const D = speedAt(s, s.promptTokens);
+    const fCtx = clamp(1 - 0.31 * s.promptTokens / 262144, 0.35, 1);
+    const s4 = S4 + (S4L - S4) * Math.min(1, s.promptTokens / 198093);
+    const fSlots = clamp(1 - (1 - s4) * (s.maxRunning - 1) / 3, 0.6, 1);
+    const fVisionSpeed = (s.vision === "dynamic" && s.image) ? 0.85 : 1;
+    const fLossySpeed = s.lossy ? 1.15 : 1;
+    const fRelaxedSpeed = s.relaxed ? 1.05 : 1;
+    const Nout = Math.min(s.maxTokens, s.expectedTokens * em.mult);
+    const queue = Math.max(1, s.clients / s.maxRunning);
+    const TTFA = (s.promptTokens / MODEL.anchors.prefill + Nout / D) * queue;
+
+    const supportP = s.topP / 0.8;
+    const supportK = Math.log(s.topK + 1) / Math.log(21);
+    const support = Math.min(supportP, supportK);
+    const overprune = 1 / (1 + 8 * Math.max(0, s.minP - 0.05) * Math.max(0, 0.9 - s.topP));
+    const greedy = s.temperature === 0 || s.topK <= 1;
+    let W = (s.temperature / 0.6) * support * Math.max(0.05, 1 - 1.2 * s.minP) * overprune;
+    if (greedy) W = 0;
+    const widthIndex = 100 * clamp(W / 2, 0, 1);
+    const limiter = (s.minP > 0.05 && overprune < 0.95) ? "min-p"
+      : (supportK < supportP ? "top-k" : (supportP < supportK ? "top-p" : "top-k = top-p"));
+    const fWidth = greedy ? 1 : pwLog(W, [[0.125, 0.72], [0.25, 0.86], [0.5, 0.96], [1, 1], [2, 0.94], [4, 0.84], [8, 0.65]]);
+    const fEffortAcc = em.acc;
+    const fPen = Math.exp(-3 * Math.max(0, s.repetition - 1)) * Math.exp(-0.8 * s.presence) * Math.exp(-0.5 * s.frequency);
+    const room = Math.min(Math.max(512, Math.floor(s.maxTokens / 4)), Math.floor(s.maxTokens / 2));
+    const need = em.need;
+    let fBudget = 0.70 + 0.30 * Math.min(1, room / need);
+    const truncated = s.expectedTokens * em.mult > s.maxTokens;
+    if (truncated) fBudget *= 0.85;
+    const fCtxAcc = 1 - 0.03 * Math.max(0, (s.promptTokens - 200000) / 62144);
+    const fLossyAcc = s.lossy ? 0.96 : 1;
+    const fRelaxedAcc = s.relaxed ? 0.97 : 1;
+    const fVisionAcc = (s.vision === "dynamic" && s.image) ? 0.98 : 1;
+    const A = clamp(100 * fWidth * fEffortAcc * fPen * fBudget * fCtxAcc * fLossyAcc * fRelaxedAcc * fVisionAcc, 0, 100);
+
+    const ceiling = s.maxContext * (1 + 0.405 * (s.maxRunning - 1));
+    const ratio = (s.clients * s.maxContext) / ceiling;
+    const fCap = ratio <= 1 ? 1 : clamp(0.55 + 0.45 / ratio, 0.55, 1);
+    const fSlotsStab = stepValue(s.maxRunning, [1, 0.98, 0.95, 0.91], 0.75);
+    const fCtxStab = (1 - 0.04 * s.maxContext / 262144) * (1 - 0.10 * Math.min(1, s.promptTokens / Math.max(1, s.maxContext)));
+    const fVisionStab = s.vision === "off" ? 1 : (s.image ? 0.88 : 0.98);
+    const fFitStab = (s.fitMaxTokens || s.promptTokens + s.maxTokens <= s.maxContext) ? 1 : 0.75;
+    const fBudgetStab = 0.85 + 0.15 * Math.min(1, room / need);
+    const St = clamp(100 * fSlotsStab * fCap * fCtxStab * fVisionStab * fFitStab * fBudgetStab, 0, 100);
+
+    const fSlotsRep = stepValue(s.maxRunning, [1, 0.95, 0.90, 0.85], 0.70);
+    const fVisionRep = s.vision === "off" ? 1 : (s.image ? 0.90 : 0.97);
+    const fCtxRep = 1 - 0.08 * Math.min(1, s.promptTokens / Math.max(1, s.maxContext));
+    const fEffortRep = em.rep;
+    const fLossyRep = s.lossy ? 0.94 : 1;
+    const fRelaxedRep = s.relaxed ? 0.96 : 1;
+    let R;
+    if (greedy) R = 100;
+    else {
+      const base = Math.exp(-0.9 * s.temperature)
+        * (1 - 0.10 * Math.max(0, Math.log(Math.max(W, 0.1))))
+        * fSlotsRep * fVisionRep * fCtxRep * fEffortRep * fLossyRep * fRelaxedRep;
+      R = s.seed === null ? Math.min(100 * base, 65) : Math.min(100 * base + 25, 95);
+    }
+
+    const speed = { value: D, low: D * 0.92, high: D * 1.08, factors: [
+      fac("ctx", fCtx), fac("slots", fSlots), fac("vision", fVisionSpeed), fac("lossy", fLossySpeed), fac("relaxed", fRelaxedSpeed)
+    ]};
+    const accuracy = { value: A, low: clamp(A - 6, 0, 100), high: clamp(A + 6, 0, 100), greedy, factors: [
+      fac("width", fWidth), fac("effort", fEffortAcc), fac("penalties", fPen), fac("budget", fBudget),
+      fac("ctxAcc", fCtxAcc), fac("lossyAcc", fLossyAcc), fac("relaxedAcc", fRelaxedAcc), fac("visionAcc", fVisionAcc)
+    ]};
+    const stability = { value: St, low: clamp(St - 6, 0, 100), high: clamp(St + 6, 0, 100), factors: [
+      fac("slotsStab", fSlotsStab), fac("cap", fCap), fac("ctxStab", fCtxStab), fac("visionStab", fVisionStab),
+      fac("fit", fFitStab), fac("budgetStab", fBudgetStab)
+    ]};
+    const repeatability = { value: R, low: clamp(R - 12, 0, 100), high: clamp(R + 12, 0, 100), cap: s.seed === null ? 65 : 95, factors: [
+      fac("temp", Math.exp(-0.9 * s.temperature)), fac("widthRep", 1 - 0.10 * Math.max(0, Math.log(Math.max(W, 0.1)))),
+      fac("slotsRep", fSlotsRep), fac("visionRep", fVisionRep), fac("ctxRep", fCtxRep),
+      fac("effortRep", fEffortRep), fac("lossyRep", fLossyRep), fac("relaxedRep", fRelaxedRep)
+    ]};
+    const width = { value: widthIndex, W, limiter, factors: [
+      fac("temp", s.temperature / 0.6), fac("width", support), fac("width", Math.max(0.05, 1 - 1.2 * s.minP)), fac("width", overprune)
+    ]};
+
+    const warnings = [];
+    const add = (id, sev, text, control) => warnings.push({ id, sev, text, control });
+    if (s.minP > 0.05 && s.topP < 0.9) add("overprune", "warn", "min-p " + s.minP.toFixed(2) + " при top-p " + s.topP.toFixed(2) + ": выбор сужается дважды, код теряет редкие идентификаторы.", "minP");
+    if (s.repetition > 1.0) add("rep", s.repetition > 1.05 ? "bad" : "warn", "repetition-penalty " + s.repetition.toFixed(2) + " применяется до top-k: на коде калечит повторяющиеся имена и скобки.", "repetition");
+    if (s.presence > 0.2 || s.frequency > 0.1) add("pen", "warn", "presence/frequency penalty на коде искажают повторяющиеся идентификаторы; для кодинга держите 0.", s.presence > 0.2 ? "presence" : "frequency");
+    if (s.maxRunning >= 3 && s.maxContext >= 200000) add("capacity", "warn", "max-running " + s.maxRunning + " при контексте " + Math.round(s.maxContext).toLocaleString("ru-RU") + ": агрегат ~" + Math.round(ceiling).toLocaleString("ru-RU") + " клеток, это " + (ceiling / s.maxContext).toFixed(2) + " полного контекста, а не " + s.maxRunning + ".", "maxRunning");
+    if (s.maxRunning >= 2 && s.maxContext > 131072) add("slotsmem", "info", "Лишние слоты стоят ~0.34 GiB VRAM за 3 слота и 64 MiB host RAM на suffix-draft; кэш экспертов сжимается.", "maxRunning");
+    if (s.maxRunning > 1 && s.clients === 1) add("idleslots", "info", "Клиентов 1, а слотов " + s.maxRunning + ": слоты не ускоряют один запрос, только занимают память.", "maxRunning");
+    if (s.vision === "dynamic" && s.image) add("vision", "info", "Изображение заимствует до 1.55 GiB кэша экспертов; энкодер держит 869 MiB pinned-памяти.", "vision");
+    if (s.reasoning === "xhigh" && s.maxTokens < 4096) add("room", "bad", "xhigh при max_tokens " + s.maxTokens + ": answer-room auto оставляет слишком мало на ответ, thinking съест бюджет.", "maxTokens");
+    if (truncated) add("truncate", "warn", "Ожидаемый ответ " + Math.round(s.expectedTokens * em.mult) + " токенов больше max_tokens " + s.maxTokens + ": ответ обрежется.", "maxTokens");
+    if (s.seed !== null) add("seed", "info", "seed " + s.seed + " повторяет только ту же историю, тот же порядок запросов и один запрос за раз.", "seed");
+    if (s.lossy) add("lossy", "warn", "route-tail-skip 7 — lossy: выход меняется. +15% decode не бесплатны.", "lossy");
+    if (s.relaxed) add("relaxed", "warn", "relaxed-drafting 0.5 — lossy: меняет сэмплированный выход.", "relaxed");
+    if (s.lossy && s.relaxed) add("doubleloss", "bad", "Два lossy-флага сразу: точность падает дважды.", "lossy");
+    if (s.temperature > 1.0) add("temp", "warn", "temperature > 1.0 расширяет распределение: точность и повторяемость падают.", "temperature");
+    if (s.topP < 0.5) add("narrow", "warn", "top-p " + s.topP.toFixed(2) + " слишком узко для кода: растёт риск потерять редкий, но нужный токен.", "topP");
+    if (s.topK < 5) add("k", "warn", "top-k " + s.topK + " почти greedy: разнообразие падает, а с ним и шанс найти нестандартное решение.", "topK");
+    if (s.maxContext > 262144) add("ctxbig", "bad", "max-context больше 262144: вне обученного окна, вероятен отказ 400.", "maxContext");
+    if (s.promptTokens > s.maxContext && !s.fitMaxTokens) add("prompt", "bad", "Промпт длиннее max-context, а fit-max-tokens выключен: запрос получит 400.", "fitMaxTokens");
+    if (s.promptTokens > s.maxContext && s.fitMaxTokens) add("promptfit", "info", "Промпт длиннее max-context: fit-max-tokens обрежет запрос.", "maxContext");
+    if (s.vision === "off" && s.image) add("noimg", "bad", "vision off, но в сценарии есть изображение: оно не будет прочитано.", "vision");
+    if (s.clients > s.maxRunning) add("queue", "info", "Клиентов " + s.clients + " больше слотов " + s.maxRunning + ": TTFA умножится на " + (s.clients / s.maxRunning).toFixed(2) + ".", "clients");
+    if (greedy && s.temperature === 0) add("greedy", "good", "temperature 0: greedy, точность и повторяемость максимальны, разнообразие нулевое.", "temperature");
+
+    return { state: s, speed, ttfa: { value: TTFA, low: TTFA * 0.8, high: TTFA * 1.2, tokens: Nout, queue }, accuracy, stability, repeatability, width,
+      capacity: { ceiling, ratio }, warnings };
+  }
+
+  function selfTest() {
+    const tests = [];
+    const t = (name, fn) => {
+      try { const r = fn(); tests.push({ name, pass: !!r[0], detail: String(r[1] == null ? "" : r[1]) }); }
+      catch (e) { tests.push({ name, pass: false, detail: String(e) }); }
+    };
+    const base = Object.assign({}, MODEL.defaults);
+    const near = (a, b, tol) => Math.abs(a - b) <= tol;
+    t("reference короткий: 83.22", () => { const v = derive(base).speed.value; return [near(v, 83.22, 0.5), v.toFixed(2)]; });
+    t("reference 198k: 63.7", () => { const v = derive(Object.assign({}, base, { promptTokens: 198093 })).speed.value; return [near(v, 63.7, 0.6), v.toFixed(2)]; });
+    t("4 слота короткий: 71.18", () => { const v = derive(Object.assign({}, base, { maxRunning: 4 })).speed.value; return [near(v, 71.18, 0.8), v.toFixed(2)]; });
+    t("4 слота 198k: 59.7", () => { const v = derive(Object.assign({}, base, { maxRunning: 4, promptTokens: 198093 })).speed.value; return [near(v, 59.7, 0.8), v.toFixed(2)]; });
+    t("reference accuracy = 100", () => { const v = derive(base).accuracy.value; return [near(v, 100, 0.1), v.toFixed(1)]; });
+    t("reference stability 90–98", () => { const v = derive(base).stability.value; return [v >= 90 && v <= 98, v.toFixed(1)]; });
+    t("reference repeatability 40–65", () => { const v = derive(base).repeatability.value; return [v >= 40 && v <= 65, v.toFixed(1)]; });
+    t("T=0: repeatability 100, width 0", () => { const d = derive(Object.assign({}, base, { temperature: 0 })); return [d.repeatability.value === 100 && d.width.value === 0, d.repeatability.value + " / " + d.width.value]; });
+    t("T=0 не меняет speed", () => { const a = derive(base).speed.value, b = derive(Object.assign({}, base, { temperature: 0 })).speed.value; return [near(a, b, 1e-9), a.toFixed(2) + " / " + b.toFixed(2)]; });
+    t("max-context вниз: stability выше", () => { const a = derive(base).stability.value, b = derive(Object.assign({}, base, { maxContext: 131072 })).stability.value; return [b > a, b.toFixed(1) + " > " + a.toFixed(1)]; });
+    t("1 слот ≥ 4 слота по speed", () => { const a = derive(base).speed.value, b = derive(Object.assign({}, base, { maxRunning: 4 })).speed.value, c = derive(Object.assign({}, base, { promptTokens: 198093 })).speed.value, d = derive(Object.assign({}, base, { promptTokens: 198093, maxRunning: 4 })).speed.value; return [a >= b && c >= d, a.toFixed(1) + "≥" + b.toFixed(1) + ", " + c.toFixed(1) + "≥" + d.toFixed(1)]; });
+    t("K=1: width 0, repeatability 100", () => { const d = derive(Object.assign({}, base, { topK: 1 })); return [d.width.value === 0 && d.repeatability.value === 100, d.width.value + " / " + d.repeatability.value]; });
+    t("4 слота × 4 клиента: ratio > 1 и warning", () => { const d = derive(Object.assign({}, base, { maxRunning: 4, clients: 4 })); return [d.capacity.ratio > 1 && d.warnings.some(w => w.id === "capacity"), d.capacity.ratio.toFixed(2)]; });
+    t("fit=false: stability ниже", () => { const a = derive(Object.assign({}, base, { promptTokens: 250000, maxTokens: 32768, fitMaxTokens: true })).stability.value; const b = derive(Object.assign({}, base, { promptTokens: 250000, maxTokens: 32768, fitMaxTokens: false })).stability.value; return [b < a, b.toFixed(1) + " < " + a.toFixed(1)]; });
+    t("vision текст: accuracy не меняется", () => { const a = derive(Object.assign({}, base, { vision: "dynamic" })).accuracy.value, b = derive(Object.assign({}, base, { vision: "off" })).accuracy.value; return [near(a, b, 1e-9), a.toFixed(2) + " / " + b.toFixed(2)]; });
+    t("lossy: +15% speed, accuracy ниже", () => { const a = derive(base), b = derive(Object.assign({}, base, { lossy: true })); return [near(b.speed.value / a.speed.value, 1.15, 0.01) && b.accuracy.value < a.accuracy.value, (b.speed.value / a.speed.value).toFixed(3)]; });
+    t("repetition 1.2: accuracy ниже", () => { const a = derive(base).accuracy.value, b = derive(Object.assign({}, base, { repetition: 1.2 })).accuracy.value; return [b < a, b.toFixed(1) + " < " + a.toFixed(1)]; });
+    t("min-p 0.2 + top-p 0.8: warning", () => { const d = derive(Object.assign({}, base, { minP: 0.2, topP: 0.8 })); return [d.warnings.some(w => w.id === "overprune"), d.warnings.map(w => w.id).join(",")]; });
+    t("high/max → xhigh", () => [normalizeReasoning("high") === "xhigh" && normalizeReasoning("max") === "xhigh", normalizeReasoning("high") + " / " + normalizeReasoning("max")]);
+    t("state JSON round-trip", () => { const s = normalizeState(base); const r = normalizeState(JSON.parse(JSON.stringify(s))); return [JSON.stringify(r) === JSON.stringify(s), "ok"]; });
+    return { pass: tests.every(x => x.pass), tests };
+  }
+
+  function serializeState(s) { return JSON.stringify(normalizeState(s)); }
+  function deserializeState(text) { return normalizeState(JSON.parse(text)); }
+
+  global.QwenCalcModel = { MODEL, derive, speedAt, selfTest, normalizeState, normalizeReasoning, serializeState, deserializeState };
+})(typeof window !== "undefined" ? window : globalThis);
+/* ===== MODEL_END ===== */
+</script>
+<script>
+(function () {
+  "use strict";
+  const M = window.QwenCalcModel;
+  if (!M) return;
+  const { MODEL, derive, speedAt, selfTest, normalizeState, serializeState, deserializeState } = M;
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
+  const nf1 = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 1 });
+  const nf0 = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 0 });
+  const nf2 = new Intl.NumberFormat("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const intf = new Intl.NumberFormat("ru-RU");
+  const METRIC_LABEL = { speed: "скорость", accuracy: "точность", stability: "стабильность", repeatability: "повторяемость" };
+
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+  const savedState = (() => { const raw = store.get("qwen-calc-state"); if (!raw) return null; try { return deserializeState(raw); } catch (e) { return null; } })();
+  const savedRef = (() => { const raw = store.get("qwen-calc-ref"); if (!raw) return null; try { return deserializeState(raw); } catch (e) { return null; } })();
+  const savedTheme = store.get("qwen-calc-theme");
+  if (savedTheme === "dark" || savedTheme === "light") document.documentElement.setAttribute("data-theme", savedTheme);
+
+  let state = savedState || normalizeState(MODEL.defaults);
+  let reference = savedRef || normalizeState(Object.assign({}, MODEL.defaults, MODEL.baseline));
+  let metric = "speed";
+  let errors = 0;
+
+  window.addEventListener("error", () => { errors++; diag(); });
+  window.addEventListener("unhandledrejection", () => { errors++; diag(); });
+  function diag() {
+    const el = $("#diagnostics");
+    if (!el) return;
+    el.dataset.errors = String(errors);
+    el.dataset.overflow = document.documentElement.scrollWidth > document.documentElement.clientWidth + 1 ? "some" : "none";
+    const txt = [$("#summary") && $("#summary").textContent, $("#warnings-list") && $("#warnings-list").textContent].join(" ");
+    el.dataset.nan = /NaN|undefined|Infinity/.test(txt) ? "1" : "0";
+    el.dataset.ref = String(reference.maxRunning) + "/" + derive(reference).speed.value.toFixed(1);
+    el.dataset.cur = String(state.maxRunning) + "/" + derive(state).speed.value.toFixed(1);
+    el.dataset.vw = String(document.documentElement.clientWidth);
+    el.dataset.sw = String(document.documentElement.scrollWidth);
+  }
+  function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+  function fmt(v, f) { if (f === "int") return intf.format(Math.round(v)); if (f === "tokens") return intf.format(Math.round(v)); if (f === "dec2") return nf2.format(v); return nf1.format(v); }
+  function pct(v) { return (v >= 0 ? "+" : "") + nf1.format(v) + "%"; }
+  function showTip(html, ev) {
+    const t = $("#tooltip");
+    t.innerHTML = html;
+    t.hidden = false;
+    const pad = 12, w = t.offsetWidth, h = t.offsetHeight;
+    let x = ev.clientX + pad, y = ev.clientY + pad;
+    if (x + w > window.innerWidth - 8) x = ev.clientX - w - pad;
+    if (y + h > window.innerHeight - 8) y = ev.clientY - h - pad;
+    t.style.left = Math.max(8, x) + "px"; t.style.top = Math.max(8, y) + "px";
+  }
+  function hideTip() { $("#tooltip").hidden = true; }
+  function bindTips(root) {
+    $$("[data-tip]", root).forEach(n => {
+      n.addEventListener("mouseenter", e => showTip(n.getAttribute("data-tip"), e));
+      n.addEventListener("mousemove", e => showTip(n.getAttribute("data-tip"), e));
+      n.addEventListener("mouseleave", hideTip);
+      n.addEventListener("focus", e => showTip(n.getAttribute("data-tip"), e));
+      n.addEventListener("blur", hideTip);
+    });
+  }
+
+  function buildControls() {
+    const host = $("#controls");
+    host.innerHTML = MODEL.controls.map(g => {
+      const items = g.items.map(it => {
+        const id = it.id;
+        if (it.type === "range") {
+          return `<div class="ctl" id="ctl-${id}"><div class="ctl-head"><label for="c-${id}">${esc(it.label)}</label><output id="o-${id}"></output></div>
+            <div class="ctl-row"><input type="range" id="c-${id}" min="${it.min}" max="${it.max}" step="${it.step}"><input type="number" id="n-${id}" min="${it.min}" max="${it.max}" step="${it.step}" inputmode="decimal" aria-label="${esc(it.label)} точно"></div>
+            <p class="help">${esc(it.help)}</p><span class="conf">${esc(it.conf)}</span></div>`;
+        }
+        if (it.type === "select") {
+          return `<div class="ctl" id="ctl-${id}"><div class="ctl-head"><label for="c-${id}">${esc(it.label)}</label><output id="o-${id}"></output></div>
+            <select id="c-${id}">${it.options.map(o => `<option value="${esc(o[0])}">${esc(o[1])}</option>`).join("")}</select>
+            <p class="help">${esc(it.help)}</p><span class="conf">${esc(it.conf)}</span></div>`;
+        }
+        return `<div class="ctl" id="ctl-${id}"><div class="ctl-head"><label for="c-${id}">${esc(it.label)}</label><output id="o-${id}"></output></div>
+          <label class="switch"><input type="checkbox" id="c-${id}"><span>${esc(it.label)}</span></label>
+          <p class="help">${esc(it.help)}</p><span class="conf">${esc(it.conf)}</span></div>`;
+      }).join("");
+      if (g.collapsed) return `<details class="adv" id="g-${g.id}"><summary>${esc(g.title)}</summary>${items}</details>`;
+      return `<fieldset class="group" id="g-${g.id}"><legend>${esc(g.title)}</legend>${items}</fieldset>`;
+    }).join("");
+  }
+  function outText(it, v) {
+    if (it.type === "toggle") return v ? "вкл" : "выкл";
+    if (it.type === "select") return v == null ? "нет" : String(v);
+    return fmt(v, it.fmt);
+  }
+  function syncControls() {
+    for (const g of MODEL.controls) for (const it of g.items) {
+      const r = $("#c-" + it.id), n = $("#n-" + it.id), o = $("#o-" + it.id);
+      const v = state[it.id];
+      if (r) {
+        if (it.type === "toggle") r.checked = !!v;
+        else if (it.type === "select") r.value = v == null ? "none" : String(v);
+        else r.value = v;
+      }
+      if (n) n.value = v;
+      if (o) o.textContent = outText(it, v);
+    }
+  }
+  function syncOutputs() {
+    for (const g of MODEL.controls) for (const it of g.items) {
+      const o = $("#o-" + it.id); if (o) o.textContent = outText(it, state[it.id]);
+      if (it.type === "range") {
+        const r = $("#c-" + it.id), n = $("#n-" + it.id);
+        if (r && document.activeElement !== r) r.value = state[it.id];
+        if (n && document.activeElement !== n) n.value = state[it.id];
+      }
+    }
+  }
+  function readControl(el) {
+    const id = el.id.slice(2);
+    if (el.type === "checkbox") return el.checked;
+    if (el.tagName === "SELECT") return id === "seed" ? (el.value === "none" ? null : el.value) : el.value;
+    return parseFloat(el.value);
+  }
+
+  function card(id, v, s, r) { $("#" + id).textContent = v; if (s != null) $("#s-" + id.slice(2)).textContent = s; if (r != null) $("#r-" + id.slice(2)).textContent = r; }
+  function renderSummary(d) {
+    const s = d.state;
+    $("#v-speed").textContent = nf1.format(d.speed.value);
+    const longOk = s.maxContext >= 198093;
+    const longV = longOk ? speedAt(s, 198093) : null;
+    $("#s-speed").textContent = (longOk ? "на 198k: " + nf1.format(longV) + " tok/s. " : "") + "prefill " + intf.format(Math.round(MODEL.anchors.prefill)) + " t/s.";
+    $("#v-ttfa").textContent = nf1.format(d.ttfa.value);
+    $("#s-ttfa").textContent = intf.format(Math.round(d.ttfa.tokens)) + " ток. ответа" + (d.ttfa.queue > 1 ? ", очередь ×" + nf2.format(d.ttfa.queue) : "") + ".";
+    $("#v-acc").textContent = nf0.format(d.accuracy.value);
+    $("#s-acc").textContent = d.accuracy.greedy ? "greedy: точный выбор." : "100 = закреплённый эталон, это не вероятность.";
+    $("#v-stab").textContent = nf0.format(d.stability.value);
+    $("#s-stab").textContent = "риск " + nf0.format(100 - d.stability.value) + " из 100.";
+    $("#v-rep").textContent = nf0.format(d.repeatability.value);
+    $("#s-rep").textContent = (s.seed === null ? "без seed, потолок " + d.repeatability.cap : "seed " + s.seed + ", потолок " + d.repeatability.cap) + ".";
+    $("#v-width").textContent = nf0.format(d.width.value);
+    $("#s-width").textContent = d.width.greedy ? "greedy: выбор один." : "ограничитель: " + d.width.limiter + ".";
+    $("#gauge-fill").style.width = d.width.value + "%";
+    $("#gauge-mark").style.left = d.width.value + "%";
+    $("#aria-summary").textContent = "Скорость " + nf1.format(d.speed.value) + " токенов в секунду, время до ответа " + nf1.format(d.ttfa.value) + " секунд, точность " + nf0.format(d.accuracy.value) + ", стабильность " + nf0.format(d.stability.value) + ", повторяемость " + nf0.format(d.repeatability.value) + ", ширина сэмплинга " + nf0.format(d.width.value) + ".";
+  }
+
+  function renderWarnings(d) {
+    const host = $("#warnings-list");
+    if (!d.warnings.length) { host.innerHTML = '<li class="empty">Предупреждений нет: параметры в рабочей зоне.</li>'; return; }
+    const order = { bad: 0, warn: 1, info: 2, good: 3 };
+    const list = d.warnings.slice().sort((a, b) => order[a.sev] - order[b.sev]);
+    host.innerHTML = list.map(w => `<li class="warn ${w.sev}"><span class="ic" aria-hidden="true">${w.sev === "bad" ? "!" : w.sev === "warn" ? "!" : w.sev === "good" ? "✓" : "i"}</span>
+      <span class="txt">${esc(w.text)}</span>
+      ${w.control ? `<button class="jump" type="button" data-go="${esc(w.control)}">к параметру</button>` : '<span class="sev">' + (w.sev === "bad" ? "критично" : w.sev === "warn" ? "внимание" : w.sev === "good" ? "ок" : "заметка") + "</span>"}</li>`).join("");
+    $$(".jump", host).forEach(b => b.addEventListener("click", () => {
+      const el = $("#ctl-" + b.getAttribute("data-go"));
+      if (!el) return;
+      el.scrollIntoView({ block: "center", behavior: "smooth" });
+      const r = $("input,select", el); if (r) r.focus();
+    }));
+  }
+
+  function polar(cx, cy, r, i, n) { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; }
+  function poly(pts) { return pts.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" "); }
+  function renderRadar(d) {
+    const ref = derive(reference);
+    const axes = [
+      { k: "скорость", v: clampN(d.speed.value, 0, 100), r: clampN(ref.speed.value, 0, 100), tip: "decode" },
+      { k: "TTFA", v: clampN(100 * (1 - d.ttfa.value / 180), 0, 100), r: clampN(100 * (1 - ref.ttfa.value / 180), 0, 100), tip: "время до ответа: меньше — лучше" },
+      { k: "точность", v: d.accuracy.value, r: ref.accuracy.value, tip: "relative score" },
+      { k: "стабильность", v: d.stability.value, r: ref.stability.value, tip: "100 − риск" },
+      { k: "повторяемость", v: d.repeatability.value, r: ref.repeatability.value, tip: "run-to-run" }
+    ];
+    const cx = 170, cy = 158, R = 112, n = axes.length;
+    const rings = [25, 50, 75, 100].map(q => poly(Array.from({ length: n }, (_, i) => polar(cx, cy, R * q / 100, i, n)))).map(p => `<polygon points="${p}" fill="none" stroke="var(--grid)" stroke-width="1"/>`).join("");
+    const spokes = Array.from({ length: n }, (_, i) => { const p = polar(cx, cy, R, i, n); return `<line x1="${cx}" y1="${cy}" x2="${p[0].toFixed(1)}" y2="${p[1].toFixed(1)}" stroke="var(--grid)"/>`; }).join("");
+    const labels = axes.map((a, i) => {
+      const p = polar(cx, cy, R + 24, i, n);
+      const anchor = Math.abs(p[0] - cx) < 6 ? "middle" : (p[0] > cx ? "start" : "end");
+      return `<text x="${p[0].toFixed(1)}" y="${p[1].toFixed(1)}" text-anchor="${anchor}" fill="var(--fg-2)" font-size="11" font-family="ui-sans-serif,system-ui">${a.k}</text>`;
+    }).join("");
+    const refPts = axes.map((a, i) => polar(cx, cy, R * a.r / 100, i, n));
+    const curPts = axes.map((a, i) => polar(cx, cy, R * a.v / 100, i, n));
+    const refPoly = `<polygon points="${poly(refPts)}" fill="none" stroke="var(--ref)" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+    const curPoly = `<polygon points="${poly(curPts)}" fill="var(--series-1)" fill-opacity=".16" stroke="var(--series-1)" stroke-width="2"/>`;
+    const hits = axes.map((a, i) => {
+      const p = curPts[i];
+      return `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="10" fill="transparent" tabindex="0" role="img" aria-label="${a.k}: ${nf1.format(a.v)} из 100" data-tip="<b>${a.k}</b><br>${a.tip}<br>текущая: <b>${nf1.format(a.v)}</b> · эталон: <b>${nf1.format(a.r)}</b>"/>`;
+    }).join("");
+    const svg = `<svg viewBox="0 0 340 310" role="img" aria-labelledby="radar-t radar-d"><title id="radar-t">Профиль конфигурации</title><desc id="radar-d">Пять осей: скорость, время до ответа, точность, стабильность, повторяемость. Синий — текущая, серый пунктир — эталон.</desc>${rings}${spokes}${labels}${refPoly}${curPoly}${hits}</svg>`;
+    const rows = (() => {
+      const actual = {
+        speed: [d.speed.value, ref.speed.value], ttfa: [d.ttfa.value, ref.ttfa.value],
+        accuracy: [d.accuracy.value, ref.accuracy.value], stability: [d.stability.value, ref.stability.value],
+        repeatability: [d.repeatability.value, ref.repeatability.value]
+      };
+      return ["speed", "ttfa", "accuracy", "stability", "repeatability"].map((k, i) =>
+        `<tr><th>${axes[i].k}</th><td>${nf1.format(actual[k][0])}</td><td>${nf1.format(actual[k][1])}</td></tr>`).join("");
+    })();
+    $("#chart-radar").innerHTML = svg + `<div class="legend"><span><span class="sw" style="background:var(--series-1)"></span>текущая</span><span><span class="sw" style="background:var(--ref)"></span>эталон</span></div>
+      <div class="table-wrap"><table class="viz-table"><thead><tr><th>Ось</th><th>текущая</th><th>эталон</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    bindTips($("#chart-radar"));
+  }
+  function clampN(v, a, b) { return Math.min(b, Math.max(a, v)); }
+
+  function renderBars(d) {
+    const ref = derive(reference);
+    const cur = d[metric];
+    const refM = ref[metric];
+    const curF = cur.factors, refF = {};
+    for (const f of refM.factors) refF[f.id] = f.value;
+    let items = curF.map(f => {
+      const b = refF[f.id] == null ? 1 : refF[f.id];
+      const p = b > 0 ? (f.value / b - 1) * 100 : (f.value - b) * 100;
+      return { id: f.id, label: f.label, conf: f.confidence, value: f.value, base: b, pct: p };
+    }).filter(x => Math.abs(x.pct) > 0.05);
+    items.sort((a, b) => Math.abs(b.pct) - Math.abs(a.pct));
+    const top = items.slice(0, 8);
+    const rest = items.slice(8);
+    if (rest.length) {
+      const prodC = rest.reduce((p, x) => p * x.value, 1);
+      const prodB = rest.reduce((p, x) => p * x.base, 1);
+      top.push({ id: "other", label: "прочее (" + rest.length + ")", conf: "эвристика", value: prodC, base: prodB, pct: prodB > 0 ? (prodC / prodB - 1) * 100 : 0 });
+    }
+    const maxAbs = Math.max(1, ...top.map(x => Math.abs(x.pct)));
+    const bars = top.length ? top.map(x => {
+      const w = Math.abs(x.pct) / maxAbs * 50;
+      const left = x.pct >= 0 ? 50 : 50 - w;
+      const color = x.id === "other" ? "var(--ref)" : (x.pct >= 0 ? "var(--series-1)" : "var(--neg)");
+      return `<div class="bar-row"><span class="lab" title="${esc(x.conf)}">${esc(x.label)}</span>
+        <div class="bar-track"><div class="bar-zero"></div><div class="bar-fill" style="left:${left}%;width:${w}%;background:${color}" data-tip="<b>${esc(x.label)}</b><br>сейчас ×${nf2.format(x.value)} · эталон ×${nf2.format(x.base)}<br>${esc(x.conf)}"></div></div>
+        <span class="bar-val">${pct(x.pct)}</span></div>`;
+    }).join("") : '<div class="empty">Текущая конфигурация совпадает с эталоном по этой метрике.</div>';
+    const curV = cur.value, refV = refM.value;
+    const total = `<div class="note" style="margin:10px 0 0">Итог: <b>${nf1.format(curV)}</b> против эталона <b>${nf1.format(refV)}</b> (${refV ? pct((curV / refV - 1) * 100) : "—"}).${metric === "repeatability" ? " У повторяемости отдельно действует потолок seed/истории." : ""}</div>`;
+    const rows = items.map(x => `<tr><th>${esc(x.label)}</th><td>×${nf2.format(x.value)}</td><td>×${nf2.format(x.base)}</td><td>${pct(x.pct)}</td></tr>`).join("");
+    $("#bars-sub").textContent = "Метрика: " + METRIC_LABEL[metric] + ". Относительно закреплённого эталона; факторы перемножаются.";
+    $("#chart-bars").innerHTML = `<div class="bars">${bars}</div>${total}
+      <div class="table-wrap"><table class="viz-table"><thead><tr><th>Фактор</th><th>сейчас</th><th>эталон</th><th>Δ</th></tr></thead><tbody>${rows || '<tr><td colspan="4">—</td></tr>'}</tbody></table></div>`;
+    bindTips($("#chart-bars"));
+  }
+
+  function renderContext(d) {
+    const s = d.state, maxC = s.maxContext, W = 620, H = 300, L = 52, R = 16, T = 18, B = 38;
+    const pw = W - L - R, ph = H - T - B;
+    const pts = []; const refPts = []; const bandTop = []; const bandBot = [];
+    const refState = normalizeState(Object.assign({}, s, { maxRunning: MODEL.baseline.maxRunning, lossy: false, relaxed: false }));
+    for (let i = 0; i <= 40; i++) {
+      const x = maxC * i / 40;
+      const v = speedAt(s, x), rv = speedAt(refState, x);
+      pts.push([x, v]); refPts.push([x, rv]); bandTop.push([x, v * 1.08]); bandBot.push([x, v * 0.92]);
+    }
+    const yMax = Math.max(100, Math.ceil(Math.max(...pts.map(p => p[1]), ...refPts.map(p => p[1])) / 20) * 20);
+    const px = x => L + (x / maxC) * pw, py = y => T + ph - (y / yMax) * ph;
+    const path = pts.map((p, i) => (i ? "L" : "M") + px(p[0]).toFixed(1) + " " + py(p[1]).toFixed(1)).join(" ");
+    const refPath = refPts.map((p, i) => (i ? "L" : "M") + px(p[0]).toFixed(1) + " " + py(p[1]).toFixed(1)).join(" ");
+    const band = bandTop.map((p, i) => (i ? "L" : "M") + px(p[0]).toFixed(1) + " " + py(p[1]).toFixed(1)).join(" ") + " " + bandBot.slice().reverse().map(p => "L" + px(p[0]).toFixed(1) + " " + py(p[1]).toFixed(1)).join(" ") + " Z";
+    const yTicks = [0, 20, 40, 60, 80, 100].filter(v => v <= yMax);
+    const grid = yTicks.map(v => `<line x1="${L}" x2="${W - R}" y1="${py(v).toFixed(1)}" y2="${py(v).toFixed(1)}" stroke="var(--grid)"/><text x="${L - 7}" y="${(py(v) + 3.5).toFixed(1)}" text-anchor="end" fill="var(--fg-3)" font-size="10" font-family="ui-monospace,Consolas">${v}</text>`).join("");
+    const xTicks = [0, 65536, 131072, 196608, 262144].filter(v => v <= maxC);
+    const xAxis = xTicks.map(v => `<text x="${px(v).toFixed(1)}" y="${H - 14}" text-anchor="middle" fill="var(--fg-3)" font-size="10" font-family="ui-monospace,Consolas">${v === 0 ? "0" : Math.round(v / 1024) + "k"}</text>`).join("");
+    const anchor0 = [px(0), py(MODEL.anchors.short)], anchor1 = [px(198093), py(MODEL.anchors.long)];
+    const anchors = (maxC >= 198093 ? `<circle cx="${anchor1[0].toFixed(1)}" cy="${anchor1[1].toFixed(1)}" r="4.5" fill="var(--surface)" stroke="var(--fg)" stroke-width="1.5" data-tip="<b>измерено</b><br>198 093 токена: <b>63.7 tok/s</b><br>prefill 2 194.9 t/s"/>` : "") +
+      `<circle cx="${anchor0[0].toFixed(1)}" cy="${anchor0[1].toFixed(1)}" r="4.5" fill="var(--surface)" stroke="var(--fg)" stroke-width="1.5" data-tip="<b>измерено</b><br>короткий промпт: <b>83.22 tok/s</b>"/>`;
+    const curX = px(s.promptTokens);
+    const svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="ctx-t ctx-d"><title id="ctx-t">Decode от длины контекста</title><desc id="ctx-d">Линия модели и полоса ±8 процентов; точки — измеренные якоря.</desc>${grid}${xAxis}
+      <path d="${band}" fill="var(--series-1)" fill-opacity=".10"/>
+      <path d="${refPath}" fill="none" stroke="var(--ref)" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <path d="${path}" fill="none" stroke="var(--series-1)" stroke-width="2"/>
+      <line x1="${curX.toFixed(1)}" x2="${curX.toFixed(1)}" y1="${T}" y2="${T + ph}" stroke="var(--accent)" stroke-width="1" stroke-dasharray="3 3"/>
+      <text x="${Math.min(W - R - 4, curX + 5).toFixed(1)}" y="${T + 12}" fill="var(--accent)" font-size="10" font-family="ui-monospace,Consolas">L=${intf.format(s.promptTokens)}</text>
+      ${anchors}
+      <rect x="${L}" y="${T}" width="${pw}" height="${ph}" fill="transparent" id="ctx-hit"/></svg>`;
+    const rows = [0, 32768, 65536, 131072, 196608, 262144].filter(v => v <= maxC).map(v => `<tr><th>${intf.format(v)}</th><td>${nf1.format(speedAt(s, v))}</td><td>${nf1.format(speedAt(refState, v))}</td></tr>`).join("");
+    $("#chart-context").innerHTML = svg + `<div class="legend"><span><span class="sw" style="background:var(--series-1)"></span>текущая</span><span><span class="sw" style="background:var(--ref)"></span>4 слота (эталон)</span><span><span class="sw dot" style="background:var(--fg)"></span>измерено</span></div>
+      <div class="table-wrap"><table class="viz-table"><thead><tr><th>L, ток.</th><th>текущая</th><th>4 слота</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    bindTips($("#chart-context"));
+    const hit = $("#ctx-hit");
+    if (hit) {
+      hit.addEventListener("pointermove", ev => {
+        const r = hit.getBoundingClientRect();
+        const frac = clampN((ev.clientX - r.left) / r.width, 0, 1);
+        const x = frac * maxC;
+        showTip("<b>" + intf.format(Math.round(x)) + " ток.</b><br>модель: <b>" + nf1.format(speedAt(s, x)) + " tok/s</b><br>4 слота: " + nf1.format(speedAt(refState, x)) + " tok/s", ev);
+      });
+      hit.addEventListener("pointerleave", hideTip);
+    }
+  }
+
+  function ramp(t) { const i = Math.min(4, Math.max(0, Math.floor(t * 4.999))); return "var(--seq-" + (i + 1) + ")"; }
+  function isDark() { const t = document.documentElement.getAttribute("data-theme"); if (t === "dark") return true; if (t === "light") return false; return matchMedia("(prefers-color-scheme: dark)").matches; }
+  function pairDefs(s) {
+    const hiS = Math.max(4, s.maxRunning), hiC = 262144;
+    return [
+      { id: "tp", title: "temperature × top-p", metric: "accuracy", a: "temperature", b: "topP", av: [0.2, s.temperature, 1.2], bv: [0.5, s.topP, 0.98] },
+      { id: "tr", title: "temperature × reasoning", metric: "accuracy", a: "temperature", b: "reasoning", av: [0.2, s.temperature, 1.2], bv: ["none", s.reasoning, "xhigh"] },
+      { id: "cs", title: "max-context × max-running", metric: "stability", a: "maxContext", b: "maxRunning", av: [131072, s.maxContext, hiC], bv: [1, s.maxRunning, hiS] },
+      { id: "vs", title: "vision × max-running", metric: "stability", a: "vision", b: "maxRunning", av: s.vision === "off" ? ["off", "dynamic"] : ["off", s.vision], bv: [1, s.maxRunning, hiS] },
+      { id: "kp", title: "top-k × top-p", metric: "accuracy", a: "topK", b: "topP", av: [5, s.topK, 64], bv: [0.5, s.topP, 0.98] },
+      { id: "rt", title: "repetition × temperature", metric: "accuracy", a: "repetition", b: "temperature", av: [1.0, s.repetition, 1.2], bv: [0.2, s.temperature, 1.2] },
+      { id: "rm", title: "reasoning × длина ответа", metric: "accuracy", a: "reasoning", b: "maxTokens", av: ["none", s.reasoning, "xhigh"], bv: [1024, s.maxTokens, 32768] }
+    ];
+  }
+  function uniqueLevels(v) { const out = []; for (const x of v) if (!out.some(y => String(y) === String(x))) out.push(x); return out; }
+  function renderMap(d) {
+    const dark = isDark();
+    const defs = pairDefs(d.state);
+    const host = $("#chart-map");
+    host.innerHTML = defs.map(def => {
+      const av = uniqueLevels(def.av), bv = uniqueLevels(def.bv);
+      const grid = av.map(a => bv.map(b => {
+        const st = Object.assign({}, d.state); st[def.a] = a; st[def.b] = b;
+        return derive(st)[def.metric].value;
+      }));
+      const flat = grid.flat();
+      let mn = Math.min(...flat), mx = Math.max(...flat);
+      if (!(mx > mn)) { mx = mn + 1; }
+      const cells = grid.map((row, i) => row.map((v, j) => {
+        const t = (v - mn) / (mx - mn);
+        const color = ramp(t);
+        const lite = !dark && t < 0.35;
+        const curA = String(av[i]) === String(def.av[1]), curB = String(bv[j]) === String(def.bv[1]);
+        return `<div class="cell${lite ? " lite" : ""}${curA && curB ? " cur" : ""}" style="background:${color}" data-tip="<b>${esc(def.a)} = ${esc(av[i])}</b><br><b>${esc(def.b)} = ${esc(bv[j])}</b><br>${METRIC_LABEL[def.metric]}: <b>${nf1.format(v)}</b>">${nf1.format(v)}</div>`;
+      }).join("")).join("");
+      const inter = (grid[0][0] + grid[grid.length - 1][bv.length - 1] - grid[0][bv.length - 1] - grid[grid.length - 1][0]) / (mx - mn);
+      const verdict = Math.abs(inter) < 0.08 ? "слабая связь" : (inter > 0 ? "синергия" : "конфликт");
+      const vclass = Math.abs(inter) < 0.08 ? "dim" : (inter > 0 ? "st-pass" : "st-fail");
+      return `<article class="pair"><h4>${esc(def.title)} <span class="chip" style="font-size:10px;padding:1px 6px">${METRIC_LABEL[def.metric]}</span></h4><div class="verdict"><span class="${vclass}">${verdict}</span> · ${esc(def.a)}: ${esc(av.join(" / "))} · ${esc(def.b)}: ${esc(bv.join(" / "))}</div>
+        <div class="heat" style="grid-template-columns:repeat(${bv.length},minmax(0,1fr))">${cells}</div>
+        <div class="axis-note">${METRIC_LABEL[def.metric]}: ${nf1.format(mn)}–${nf1.format(mx)}; цвет — величина.</div></article>`;
+    }).join("");
+    bindTips(host);
+  }
+
+  function renderPresets(d) {
+    const grid = $("#presets-grid");
+    grid.innerHTML = Object.entries(MODEL.presets).map(([id, p]) => `<button class="preset" type="button" data-preset="${id}"><b>${esc(p.label)}</b><span>${esc(p.desc)}</span></button>`).join("");
+    $$(".preset", grid).forEach(b => b.addEventListener("click", () => {
+      const id = b.getAttribute("data-preset");
+      state = normalizeState(Object.assign({}, MODEL.defaults, MODEL.presets[id].state));
+      syncControls(); render(); store.set("qwen-calc-state", serializeState(state));
+    }));
+    const refD = derive(reference);
+    const rows = Object.entries(MODEL.presets).map(([id, p]) => {
+      const st = normalizeState(Object.assign({}, MODEL.defaults, p.state));
+      const pd = derive(st);
+      const dd = (pd.speed.value / refD.speed.value - 1) * 100;
+      const da = pd.accuracy.value - refD.accuracy.value;
+      return `<tr><th>${esc(p.label)}</th><td>${nf1.format(pd.speed.value)}</td><td>${pct(dd)}</td><td>${nf1.format(pd.ttfa.value)} с</td><td>${nf0.format(pd.accuracy.value)}</td><td>${(da >= 0 ? "+" : "") + nf1.format(da)}</td><td>${nf0.format(pd.stability.value)}</td><td>${nf0.format(pd.repeatability.value)}</td><td>${nf0.format(pd.width.value)}</td></tr>`;
+    }).join("");
+    $("#presets-table tbody").innerHTML = rows;
+  }
+
+  function renderMethod() {
+    const anchors = [
+      ["83.22 tok/s", "короткий coding-промпт, 1 слот"],
+      ["63.7 tok/s", "198 093 токена, 1 слот"],
+      ["71.18 tok/s", "4 слота, T1.0/P0.95, короткий"],
+      ["59.7 tok/s", "4 слота, 198 093 токена"],
+      ["2 194.9 / 2 137.9 t/s", "prefill 198k: 1 / 4 слота"],
+      ["262 144 / 580 608", "elastic ceiling: 1 / 4 слота"],
+      ["3 501 / 3 496", "GPU-слотов: 1 / 4 слота"],
+      ["1 385 / 3 496", "слотов под KV: 1 / 4 слота"],
+      ["988 / 990 MiB", "VRAM свободно: 1 / 4 слота"],
+      ["63.57 / 59.85 GiB", "RAM-копия экспертов: 1 / 4 слота"],
+      ["3 191 / 1 744", "RAM-копий lendable-слотов: 1 / 4 слота"],
+      ["0.34 GiB · 3×64 MiB", "лишние 3 слота: VRAM · host RAM"],
+      ["869 MiB · 1.55 GiB", "vision dynamic: pinned · заимствование"]
+    ];
+    const rows = anchors.map(a => `<div><span>${esc(a[1])}</span><b>${esc(a[0])}</b></div>`).join("");
+    const factors = MODEL.factors.map(f => `<tr><th>${esc(f.label)}</th><td>${esc(f.metric)}</td><td class="mono">${esc(f.formula)}</td><td>${esc(f.anchor)}</td><td>${esc(f.confidence)}</td></tr>`).join("");
+    const limits = MODEL.limits.map(x => `<li>${esc(x)}</li>`).join("");
+    $("#method-body").innerHTML = `<p><b>Якоря.</b> Все числа — один стенд, ${esc(MODEL.stand)}, замеры 2026-12-06.</p><div class="anchors">${rows}</div>
+      <p><b>Формулы.</b> Итог = произведение факторов; вклад каждого линеен в логарифме. Ниже — полная таблица факторов.</p>
+      <div class="table-wrap"><table class="data-table"><thead><tr><th>Фактор</th><th>метрика</th><th>формула</th><th>якорь</th><th>уверенность</th></tr></thead><tbody>${factors}</tbody></table></div>
+      <p style="margin-top:12px"><b>Чего модель не знает.</b></p><ul>${limits}</ul>`;
+  }
+
+  function runSelfTest() {
+    const r = selfTest();
+    const sum = $("#selftest-summary");
+    sum.innerHTML = `<span class="${r.pass ? "st-pass" : "st-fail"}">${r.pass ? "Все проверки пройдены" : "Есть провалы"}</span> · ${r.tests.filter(t => t.pass).length} из ${r.tests.length}`;
+    $("#selftest-table tbody").innerHTML = r.tests.map(t => `<tr><th>${esc(t.name)}</th><td class="${t.pass ? "st-pass" : "st-fail"}">${t.pass ? "pass" : "fail"}</td><td class="mono">${esc(t.detail)}</td></tr>`).join("");
+    document.body.dataset.selftest = r.pass ? "pass" : "fail";
+    const d = $("#diagnostics"); if (d) d.dataset.selftest = r.pass ? "pass" : "fail";
+    return r;
+  }
+
+  function render() {
+    const d = derive(state);
+    renderSummary(d);
+    renderWarnings(d);
+    renderRadar(d);
+    renderBars(d);
+    renderContext(d);
+    renderMap(d);
+    renderPresets(d);
+    syncOutputs();
+    diag();
+  }
+
+  function setTab(name) {
+    $$(".tab").forEach(b => b.setAttribute("aria-selected", String(b.getAttribute("data-tab") === name)));
+    ["radar", "bars", "context", "map"].forEach(k => { const p = $("#p-" + k); if (p) p.hidden = k !== name; });
+  }
+
+  buildControls();
+  renderMethod();
+  syncControls();
+  setTab("radar");
+  const qtab = new URLSearchParams(location.search).get("tab");
+  if (["radar", "bars", "context", "map"].includes(qtab)) setTab(qtab);
+  render();
+
+  $("#controls").addEventListener("input", e => {
+    const el = e.target;
+    if (!el.id || el.id.slice(0, 2) !== "c-") return;
+    if (el.type === "number") return;
+    state = normalizeState(Object.assign({}, state, { [el.id.slice(2)]: readControl(el) }));
+    render();
+  });
+  $("#controls").addEventListener("change", e => {
+    const el = e.target;
+    if (!el.id || el.id.slice(0, 2) !== "c-") return;
+    state = normalizeState(Object.assign({}, state, { [el.id.slice(2)]: readControl(el) }));
+    if (el.type === "number") syncControls();
+    render();
+  });
+  $("#metric-select").addEventListener("change", e => { metric = e.target.value; render(); });
+  $$(".tab").forEach(b => b.addEventListener("click", () => setTab(b.getAttribute("data-tab"))));
+  $("#btn-selftest").addEventListener("click", runSelfTest);
+  $("#btn-reset").addEventListener("click", () => { state = normalizeState(MODEL.defaults); syncControls(); render(); store.set("qwen-calc-state", serializeState(state)); });
+  $("#btn-pin").addEventListener("click", () => { reference = normalizeState(state); store.set("qwen-calc-ref", serializeState(reference)); render(); });
+  $("#btn-unpin").addEventListener("click", () => { reference = normalizeState(Object.assign({}, MODEL.defaults, MODEL.baseline)); store.set("qwen-calc-ref", serializeState(reference)); render(); });
+  $("#btn-theme").addEventListener("click", () => {
+    const next = isDark() ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    store.set("qwen-calc-theme", next);
+    render();
+  });
+  $("#btn-copy").addEventListener("click", () => {
+    const text = serializeState(state);
+    const done = () => { $("#paste-msg").textContent = "Состояние скопировано."; };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(() => fallback(text));
+    } else fallback(text);
+    function fallback(t) {
+      $("#paste-box").hidden = false; $("#paste-box").open = true;
+      const ta = $("#state-text"); ta.value = t; ta.focus(); ta.select();
+      $("#paste-msg").textContent = "Скопируйте текст из поля вручную.";
+    }
+  });
+  $("#btn-paste").addEventListener("click", () => {
+    const box = $("#paste-box"); box.hidden = !box.hidden; if (!box.hidden) { box.open = true; $("#state-text").value = serializeState(state); $("#state-text").focus(); }
+  });
+  $("#btn-apply").addEventListener("click", () => {
+    try { state = deserializeState($("#state-text").value); syncControls(); render(); store.set("qwen-calc-state", serializeState(state)); $("#paste-msg").textContent = "Применено."; }
+    catch (e) { $("#paste-msg").textContent = "Не JSON или неверные поля."; }
+  });
+  window.addEventListener("resize", () => { clearTimeout(window.__calcR); window.__calcR = setTimeout(render, 150); });
+  const qs = new URLSearchParams(location.search);
+  const qtheme = qs.get("theme");
+  if (qtheme === "dark" || qtheme === "light") document.documentElement.setAttribute("data-theme", qtheme);
+  if (qs.get("selftest") === "1" || location.hash === "#selftest") runSelfTest();
+})();
+</script>

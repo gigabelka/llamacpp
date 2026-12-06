@@ -28,7 +28,8 @@ NVLink/P2P), Windows 11 x64.
 │   ├── BAT_NOTES.md
 │   └── CC-Switch.md
 ├── basalt/              # Basalt (форк Strata): 9 конфигов, IQ3_XXS, IQ4_XS (200k/256k, reason low), NVFP4-DQ6_K 256k (reason low/medium/xhigh, xhigh-opt на 1 слот), Qwen4-35B-A3B NVFP4 500k (reason xhigh)
-│   └── BAT_NOTES.md
+│   ├── BAT_NOTES.md
+│   └── qwen38-flash-next-config-calculator.html  # офлайн-калькулятор конфигурации
 └── logs/                # логи движков, в .gitignore
 ```
 
@@ -40,7 +41,7 @@ NVLink/P2P), Windows 11 x64.
 | `vllm/` | vLLM 0.30 в WSL2 | 4 конфига NVFP4: unsloth Qwen3.8-27B, ukisai Swift 1.5 | 1234 | `vllm/BAT_NOTES.md` |
 | `gittensor/` | vLLM 0.30 в WSL2 | 3 конфига на локальном `Qwen3.8-27B-NVFP4-RTX5090` | 1234 | `gittensor/BAT_NOTES.md`, `gittensor/CC-Switch.md` |
 | `strata/` | Strata Terminal 0.1.69 | 2 конфига Qwen3.8-Flash-Next IQ3_S | 8080 | `strata/README.md`, `strata/BAT_NOTES.md`, `strata/CC-Switch.md` |
-| `basalt/` | Basalt 0.7.0 | 9 конфигов: Qwen3.8-Flash-Next IQ3_XXS, IQ4_XS 200k/256k, IQ4_XS 256k reason low, NVFP4-DQ6_K 256k reason low, medium, xhigh и xhigh-opt (1 слот, сэмплеры 0.6/0.8); Qwen4-35B-A3B NVFP4 500k reason xhigh (peer 0,1) | 8080 | `basalt/BAT_NOTES.md` |
+| `basalt/` | Basalt 0.7.0 | 9 конфигов: Qwen3.8-Flash-Next IQ3_XXS, IQ4_XS 200k/256k, IQ4_XS 256k reason low, NVFP4-DQ6_K 256k reason low, medium, xhigh и xhigh-opt (1 слот, сэмплеры 0.6/0.8); Qwen4-35B-A3B NVFP4 500k reason xhigh (peer 0,1); плюс офлайн-калькулятор конфигурации | 8080 | `basalt/BAT_NOTES.md` |
 
 ## Важно
 
