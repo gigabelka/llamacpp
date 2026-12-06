@@ -1,20 +1,24 @@
 # Basalt — notes on the scripts
 
 Basalt is its own local inference engine (a Strata fork, basalt.jgulfo.com), not llama.cpp,
-vLLM or Strata. It is unpacked **outside this repo** at `C:\Basalt\basalt-v0.6.2-windows-x64\`
+vLLM or Strata. It is unpacked **outside this repo** at `C:\Basalt\basalt-v0.7.0-windows-x64\`
 (engine in `bin\`, Python frontend in `serve\`, docs in `docs\`, `.venv` at the archive top,
-copied from the 0.6.0 install, CUDA 13 runtime DLLs beside the exe). The directory keeps the
-release's name, but since 2026-12-04 its `bin\`, `serve\`, `data\`, `docs\` and `tools\` are a
-**source build of the upstream `main` branch** (commit `59183ab50d`, 2026-12-04) placed over
-the 0.6.2 archive, because `max-running` and `stall-seconds` exist only there (see the NVFP4
-section). This install is a copy of `C:\Basalt\basalt-v0.0.0-windows-x64`, which holds the same build.
-On 2026-12-04 the release rollback copies (`bin-release`, `serve-release`, `data-release`,
-`docs-release`, `tools-release`, `requirements-release.txt`) and everything not needed at
-runtime (`serve\tests`, all of `tools\` except `tokenizer.py`, `model_file.py` and
-`migrations\config_v1_to_v2.py`, `docs\community`, `docs\img`, `docs\assets`) were deleted
-from this install, freeing about 863 MB. Untouched copies remain in
-`C:\Basalt\basalt-v0.0.0-windows-x64`; restoring the release means copying them back from
-there (if that folder is gone, the 0.6.2 archive has to be downloaded again). Three model packs are
+CUDA 13 runtime DLLs beside the exe). The directory holds the **0.7.0 release archive**
+(`basalt-v0.7.0-windows-x64.zip`, 113,618,484 bytes, SHA-256
+`b4df2485bdccb6a2c565d3b26e8a21a1f8f4ea3056ed4acd764a41fa07deb8b2` verified, installed
+2026-12-06) with no source build overlaid: `max-running` and `stall-seconds` are release
+features in 0.7.0 (the stall defaults to 60 s), so the NVFP4 launchers no longer need a `main`
+build. The archive ships no Python environment and no CUDA libraries, so its `.venv` is a copy
+of the 0.6.2 install's (Python 3.13.0; the 0.7.0 `requirements.txt` resolves to the same
+pinned versions) and the six CUDA 13 DLLs in `bin\` are copied from the 0.6.2 install. The
+`.basalt` format and the config stay version 2; 0.7.0 removes `--batch`, `--slots` and the
+config's `parallel` (none of the configs here uses them), and its packaging already leaves out
+`serve\tests`, `docs\img`, `docs\community`, `docs\assets` and all `tools\` but `tokenizer.py`,
+`model_file.py` and `migrations\config_v1_to_v2.py`, so nothing was deleted from this install.
+The new Qwen4-35B-A3B pack is optional and not downloaded. The previous
+`C:\Basalt\basalt-v0.6.2-windows-x64\` (the 0.6.2 archive with the upstream `main` build
+`59183ab50d` placed over it on 2026-12-04) and `C:\Basalt\basalt-v0.6.0-windows-x64\` remain
+unchanged for rollback; the launchers target 0.7.0 only. Three model packs are
 fully downloaded under `C:\Basalt\models\`: `Qwen3.8-FN-UD-IQ3_XXS.basalt` (81.59 GB),
 `Qwen3.8-FN-UD-IQ4_XS.basalt`
 (97,645,345,884 bytes, 90.94 GiB, SHA-256 verified) and `Qwen3.8-FN-NVFP4-DQ6_K.basalt`
@@ -140,7 +144,7 @@ of this configuration are recorded yet; add only real numbers to this section.
 
 ## basalt/serve_reason-no.py
 
-Runs the Basalt Python server (the main-branch build in the install, see the page top) from
+Runs the Basalt Python server (the 0.7.0 build in the install, see the page top) from
 its installation directory using the bundled venv, with the same `modelfile.cache_root` as
 the other wrapper (engine logs and
 conversation caches under `logs/basalt/<hash>/` in the repository), and replaces
@@ -151,7 +155,7 @@ client sends. The JSON's `reasoning-effort` sets the server default.
 ## basalt/serve_reason-low.py
 
 The reason-low twin of `serve_reason-no.py`: it runs the Basalt Python server (the
-main-branch build in the install, see the page top) from the installation directory with
+0.7.0 build in the install, see the page top) from the installation directory with
 the bundled venv, sets the same
 `modelfile.cache_root` (engine logs and conversation caches under
 `logs/basalt/<hash>/` in the repository), and replaces `server.Service` before
@@ -247,15 +251,14 @@ UD-Q4_K_XL base pack. It is 131,681,979,197 bytes (122.64 GiB) and its sections 
 trained context. The pack's own sampling defaults (temperature 1.0, top-p 0.95, top-k 20)
 are the JSON's, so they are repeated only to keep the file self-describing.
 
-**This launcher needs the main-branch build, not the 0.6.2 release.** The JSON uses
-`max-running` (the pool's concurrency limit) and `stall-seconds` (the stall timeout), which
-0.6.2 lacks: a model-entry key the engine has no flag for stops the start
-(`--max-running is not an engine flag`). Upstream `main` at `59183ab50d` has both
-(`src/program/cli/arguments.cpp` parses them; `src/models/qwen4exp/adapter.cpp::pool_slots`
-returns the batch-slot count for peer + int8 + 262144), and that build has been placed over
-the 0.6.2 install since 2026-12-04 (see the page top). The 0.6.2 equivalent of
-`max-running` is `parallel`; the key stays `max-running` because the config targets the main
-build, and renaming it would change the entry's meaning (a KV pool, not elastic slots).
+**This launcher needs 0.7.0, not 0.6.2.** The JSON uses `max-running` (the slots the KV pool
+may open) and `stall-seconds` (the stall timeout), which 0.6.2 lacks: a model-entry key the
+engine has no flag for stopped the start (`--max-running is not an engine flag`). Both are
+release features in 0.7.0 (`src/program/cli/arguments.cpp` parses them; `--stall-seconds`
+defaults to 60 and this config sets 120; `--max-running` caps the slots at up to 64), and the
+0.7.0 install has been the active one since 2026-12-06 (see the page top). The 0.6.2
+equivalent of `max-running` was `parallel`; the key stays `max-running` because the config
+targets 0.7.0.
 
 Cards are `gpu 0,1` with `gpu-mode peer`, so **GPU 0 is the main card**, unlike the
 `1,0` of the other Basalt launchers. The KV is `int8` (required for more than one slot on
@@ -286,7 +289,7 @@ cuda0=13.3GiB cuda1=0.0GiB ram=55.7GiB`, `kv 0.8/15.1GiB cuda0 elastic slots=4`,
 `expert-profile-save` is the absolute `C:/Basalt/models/qwen38-nvfp4-learned.prof`, so the
 learned profile lands in `C:\Basalt\models\qwen38-nvfp4-learned.prof`, not in this
 repository. A relative engine path would resolve from the install root — the `.bat` does
-`cd /d "C:\Basalt\basalt-v0.6.2-windows-x64"` — which no longer holds the models.
+`cd /d "C:\Basalt\basalt-v0.7.0-windows-x64"` — which does not hold the models either.
 
 Token totals go to `logs/basalt/coding-reason-low-nvfp4-dq6k-256k.totals.json`. Four slots
 are still not load-tested: the 2026-12-04 run only started the server and checked `/health`.
@@ -310,7 +313,7 @@ time: the harness starts and stops its own engine, so the launcher must be stopp
 
 ## basalt/serve_reason-medium.py
 
-The `medium` twin of `serve_reason-low.py`: it runs the Basalt Python server (the main-branch
+The `medium` twin of `serve_reason-low.py`: it runs the Basalt Python server (the 0.7.0
 build in the install, see the page top) from the installation directory with the bundled venv,
 sets the same `modelfile.cache_root` (engine logs and conversation caches under
 `logs/basalt/<hash>/` in the repository), and replaces `server.Service` before `server.main()`.
@@ -337,8 +340,8 @@ the NVFP4 256K reason-low launcher with only the effort level and the totals fil
 `checkpoint-pool-mib 4096`, `stall-seconds 120`, the same sampling defaults
 (temperature 1.0, top-p 0.95, top-k 20, min-p 0, presence 0, repetition 1.0) and the same
 absolute `expert-profile-save`. `route-tail-skip 7` mirrors the reason-low configuration's
-current value. Like that launcher it needs the main-branch build (`max-running`,
-`stall-seconds`); the 0.6.2 release rejects the config.
+current value. Like that launcher it needs 0.7.0, where `max-running` and `stall-seconds` are
+release features; the 0.6.2 release rejects the config.
 
 The alias stays `qwen3.8-fn-nvfp4`, so a client configured for that ID keeps working across
 the low and medium launchers; the active level is a property of the launch, not of the model
@@ -353,7 +356,7 @@ recorded yet; add only real numbers to this section.
 
 ## basalt/serve_reason-xhigh.py
 
-The `xhigh` twin of `serve_reason-low.py`: it runs the Basalt Python server (the main-branch
+The `xhigh` twin of `serve_reason-low.py`: it runs the Basalt Python server (the 0.7.0
 build in the install, see the page top) from the installation directory with the bundled venv,
 sets the same `modelfile.cache_root` (engine logs and conversation caches under
 `logs/basalt/<hash>/` in the repository), and replaces `server.Service` before `server.main()`.
@@ -379,8 +382,8 @@ trained context, int8 KV, `gpu 0,1` with `gpu-mode peer` (GPU 0 is the main card
 `checkpoint-pool-mib 4096`, `stall-seconds 120`, the same sampling defaults
 (temperature 1.0, top-p 0.95, top-k 20, min-p 0, presence 0, repetition 1.0) and the same
 absolute `expert-profile-save`. `route-tail-skip 7` mirrors the reason-low configuration's
-current value. Like that launcher it needs the main-branch build (`max-running`,
-`stall-seconds`); the 0.6.2 release rejects the config.
+current value. Like that launcher it needs 0.7.0, where `max-running` and `stall-seconds` are
+release features; the 0.6.2 release rejects the config.
 
 The alias stays `qwen3.8-fn-nvfp4`, so a client configured for that ID keeps working across
 the low, medium and xhigh launchers; the active level is a property of the launch, not of the
@@ -390,10 +393,21 @@ Only the effort and the totals path differ from the reason-low JSON, so the star
 and elastic ceiling are expected to match that run (`elastic KV: about 584704 cells fit in the
 4 sessions`, see above). The engine log is shared with the other NVFP4 launchers,
 `logs/basalt/aefd5d98dc650ed4/engine.log`. Token totals go to
-`logs/basalt/coding-reason-xhigh-nvfp4-dq6k-256k.totals.json`. No run of this launcher is
-recorded yet; add only real numbers to this section. The engine's `answer-room auto` (see the
-IQ4_XS reason-low section) applies here unchanged, since neither the JSON nor the wrapper sets
-`reasoning-budget-tokens`.
+`logs/basalt/coding-reason-xhigh-nvfp4-dq6k-256k.totals.json`.
+
+Run 2026-12-06 on engine 0.7.0 (the binary reports `v0.7.0`): `/props` `build_info` is
+`basalt 0.7.0`, `/health` reports `loaded: true` at `max_context 262144`, and the engine log
+says `session is up (engine 0.7.0)`. The start loaded 68.4 GiB in 41.5 s —
+`cuda0=13.5GiB cuda1=0.0GiB ram=54.9GiB` — with `kv 0.8/15.1GiB cuda0 elastic slots=4` and
+`slots 4 × up to 262144 ctx, others queue`. Unlike 0.6.2/main, the console announces the
+config's `max-running=4` and `stall-seconds=120`. It also prints `warning: prompt split: off
+(CUDA1's weights: dense_i8: the pack has no  section)`; what that warning means on this pack
+is not established yet. One 59-token prompt answered `finish=stop` with 29 completion tokens
+at 63.9 t/s, acceptance 79 %, `hit=54.8% pcie=32.1%`; after the stop both cards were empty and
+port 8080 was free.
+
+The engine's `answer-room auto` (see the IQ4_XS reason-low section) applies here unchanged,
+since neither the JSON nor the wrapper sets `reasoning-budget-tokens`.
 
 ## basalt/download-progress.ps1
 

@@ -29,7 +29,7 @@ from urllib.error import URLError
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[2]
-INSTALL = Path(r"C:\Basalt\basalt-v0.6.2-windows-x64")
+INSTALL = Path(r"C:\Basalt\basalt-v0.7.0-windows-x64")
 VENV_PY = INSTALL / ".venv" / "Scripts" / "python.exe"
 DEFAULT_CONFIG = ROOT / "basalt" / "qwen38-flash-next-iq4xs-256k-reason-low.json"
 CONFIG = DEFAULT_CONFIG
