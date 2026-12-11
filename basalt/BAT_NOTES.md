@@ -632,66 +632,66 @@ padding to the window width); it is cut to the window width so it never wraps.
 
 ## basalt/qwen38-flash-next-config-calculator.html
 
-A single-file, offline, Russian-language HTML calculator for the coding configuration in
-`qwen38-flash-next-nvfp4-dq6k-256k-reason-xhigh-opt.json`. It shows how the parameters trade
-speed, time to answer, code accuracy, stability and repeatability, and it makes the pairwise
-interactions visible. It is a heuristic model with pinned measured anchors, not a predictor:
-the A/B that supplied the slot factor changed slots, checkpoint pool and samplers together,
-and it was one round per arm. The page says so in its disclaimer, in the per-factor confidence
-badges, and in the methodology table.
+An offline, single-file calculator for Qwen3.8-Flash-Next NVFP4-DQ6_K on the two-card
+bench. Open the HTML directly in a browser. Basalt 0.7.3 supplies the rules and the settings
+reference; the numeric anchors are historical Basalt 0.7.0 measurements from 2026-12-06. It
+does not call the engine, generate a launch config, or predict exact performance.
 
-Layout: a summary of six cards (decode, TTFA, accuracy, stability, repeatability, sampling
-width), a controls column (scenario, context and slots, reasoning, samplers, vision, a
-collapsed advanced/lossy section), and four analysis tabs. Radar compares the current state
-with the pinned reference; the contribution bars show each multiplicative factor against that
-reference; the context curve is the decode model with the measured 83.22 t/s and 63.7 t/s
-anchors; the interaction map is seven small 3x3 heatmaps, each with its own relevant metric
-(temperature x top-p and temperature x reasoning are accuracy, context x slots and vision x
-slots are stability, and so on). The 20 built-in self-tests check the anchors, key
-monotonicities, warning rules, factor coverage and JSON round-trip.
+- **Request scenario** describes the workload: tokens after the chat template (including media),
+  reused prefix, requested output cap, estimated thinking and visible tokens, simultaneous
+  arrivals, image and output mode. The warm-prefix scenario records actual assumed reuse, not
+  just a repeated substring. Choosing a scenario does not change model settings.
+- **Configuration profile** changes server/engine settings without changing the workload.
+  The calculator starts at xhigh-opt. The initial reference is the historical xhigh arm
+  (four slots, T1.0/P0.95 and a 4096 MiB checkpoint pool), not Basalt's defaults. New profiles
+  are candidates: quick edit, seeded A/B, four clients, long session and structured output.
+  Profile and reference rows are always evaluated on the same active scenario. Pinning keeps
+  settings, not a second workload. Old state JSON still loads; `expectedTokens` is split into
+  estimated thinking and answer tokens on import. State JSON is not the engine's config format.
+- **Request timeline** separates admission, queue, fresh prefill, TTFT, TTFA (first visible
+  token or start of a tool call) and completion. The last of a wave of simultaneous arrivals
+  waits for each preceding wave to finish; this is a heuristic, not a simulation of batching.
+  Image encoding, time to restore a prefix, API buffering and total throughput are not
+  predicted. The context margin is eight tokens, `fit-max-tokens` clamps generation rather
+  than prompt length, and `answer-room` uses the effective cap. Thinking closure cost depends
+  on the tokenizer and is estimated. A refused request has no answer metrics.
+- **Dependencies** is a searchable offline reference, filterable by stage and criterion. It
+  checks one modeled change at a time; it also lists documented flags that are qualitative,
+  unmodeled, or not applicable on Flash-Next/Windows. The five radar axes are decode, TTFA,
+  relative code accuracy, stability and repeatability; real units and missing values are in
+  the table. There is no code score for JSON, tools, images or flags with unmodeled impact on
+  output. Greedy is not a quality or cross-run identity guarantee; the sampled seed comparison
+  assumes the same history and order, one request at a time. Route-tail-skip's measured speed
+  gain was specific to its experiment and is not included in predicted decode.
 
-On desktop the workspace is one viewport tall (`height: calc(100vh - 24px)`, minimum 560 px);
-the controls column and the analysis column each scroll inside their own pane, so the scenario
-and the profile stay on screen together while the lower controls are adjusted. At 980 px and
-below the page stacks and scrolls normally. The CDP check asserts that both pane tops sit at
-the viewport top after `scrollIntoView` and that scrolling the controls to 500 px leaves the
-profile's top at 0.
+The 0.7.0 A/B anchors were 83.22 and 63.7 tok/s for xhigh-opt at short and 198,093-token
+prompts, and 71.18 and 59.7 for xhigh. The arms changed slots, checkpoint pool, prefill
+settings and samplers together; the model cannot isolate the effect of one of those settings.
+The 24/24 result was a small Python-expression check at temperature 0, not a general coding
+benchmark. The index is not a probability. To recalibrate on 0.7.3, repeat on the same hardware,
+pack, prompt and session history, changing one variable at a time. Measure cold and warm runs
+separately. Record per-stream and total decode tok/s, TTFT/TTFA, failures and truncation,
+repeated-output agreement and actual code/schema/tool-argument checks.
 
-Defaults are the xhigh-opt configuration. The pinned reference starts as the checkpoint
-default (4 slots, T1.0/P0.95; the 4096 MiB checkpoint pool is a note, not a model input). The
-model's speed anchors are 83.22 (short, 1 slot), 63.7 (198,093 tokens, 1 slot), 71.18 (4 slots,
-short) and 59.7 (4 slots, 198,093); the capacity anchor is the measured 262,144 / 580,608-cell
-elastic ceiling. Everything else is derived or heuristic, as labelled.
+On desktop the controls and analysis panes scroll independently; at 980 px and below they
+stack. Query parameters `?theme=light|dark` and `?tab=radar|bars|context|map|deps` select a
+view. `#selftest` or `?selftest=1` runs the self-test on load. Local state is optional and guarded;
+use the copy/paste UI to carry state between browsers.
 
-The page is a document fragment on purpose: no `<!doctype>`, `<html>`, `<head>` or `<body>`,
-so the Artifact wrapper can supply its skeleton. Browsers still open the file directly from
-`file://` by creating the missing elements. It has no external scripts, stylesheets, fonts or
-network calls. The `?theme=light|dark` and `?tab=radar|bars|context|map` query parameters make
-screenshots deterministic, and `#selftest` or `?selftest=1` runs the self-test on load. State
-and the pinned reference live in `localStorage` (wrapped in try/catch); the toolbar also copies
-and pastes the state as JSON, because the artifact link's hash only carries plain names.
-
-Verification, from the repository root:
+Verification from the repository root:
 
 ```
 node basalt\bench\verify-calculator.mjs
+node basalt\bench\verify-calculator.mjs "C:/Basalt/basalt-v0.7.3-windows-x64/docs"
 node basalt\bench\verify-calculator-cdp.mjs
 powershell -ExecutionPolicy Bypass -File basalt\bench\verify-calculator.ps1
 ```
 
-`verify-calculator.mjs` extracts the `MODEL_START..MODEL_END` block, runs the 20 self-tests and
-136 checks in all (10,000 random states, monotonicities, factor metadata and control coverage,
-warning rules, round-trip, no external assets, 40-120 KB size). `verify-calculator-cdp.mjs`
-drives headless Chrome/Edge over CDP with real 1440 and 360 px viewports, captures screenshots
-and asserts `clientWidth`, no horizontal overflow, `data-errors=0`, `data-nan=0`, six cards,
-and the two-pane workspace (both pane tops, the controls' internal scroll, and the profile
-staying at the top after the controls scroll). The `verify-calculator.ps1` wrapper runs both.
-Screenshots and the CDP profile go to `logs/calc-verify/` (gitignored). The file is about 92 KB.
-
-The page's numbers are not CI: the ±8% speed band, ±6 accuracy/stability and ±12 repeatability
-are stated uncertainty. Repeatability is capped at 65 without a seed and 95 with one because
-adaptive expert placement and the session history change the last bits; a seed only repeats
-the same history, the same request order and one request at a time.
+The second command additionally checks coverage against the local 0.7.3 docs. The Node model
+check extracts `MODEL_START..MODEL_END`; the Chrome/Edge CDP check exercises scenarios, profiles,
+search/filter, keyboard navigation, disabled/invalid results and the two-pane layout at 1440
+and 360 px without external page requests. CDP profiles and screenshots stay in the gitignored
+`logs/calc-verify/` directory. No Basalt server is needed for either check.
 
 ## basalt/bench/route_tail_skip.py
 

@@ -59,50 +59,60 @@ const d1 = derive({ ...base, maxRunning: 1 }).speed.value;
 const d4 = derive({ ...base, maxRunning: 4 }).speed.value;
 check("slots up -> speed down", d1 >= d4, `${d1.toFixed(1)} >= ${d4.toFixed(1)}`);
 check("K=1 -> width 0", derive({ ...base, topK: 1 }).width.value === 0, derive({ ...base, topK: 1 }).width.value);
-check("T=0 -> repeatability 100", derive({ ...base, temperature: 0 }).repeatability.value === 100, derive({ ...base, temperature: 0 }).repeatability.value);
-check("seed raises repeatability", derive({ ...base, seed: 1 }).repeatability.value >= derive(base).repeatability.value, `${derive({ ...base, seed: 1 }).repeatability.value} >= ${derive(base).repeatability.value}`);
-check("fit=false lowers stability", derive({ ...base, promptTokens: 250000, maxTokens: 32768, fitMaxTokens: false }).stability.value < derive({ ...base, promptTokens: 250000, maxTokens: 32768, fitMaxTokens: true }).stability.value, "fit penalty");
+const d = fields => derive({ ...base, ...fields });
+const hasWarning = (fields,id) => d(fields).warnings.some(w => w.id === id);
+const val = (fields,key) => M.metricValue(d(fields),key);
+check("greedy is not a guarantee", d({ temperature: 0 }).width.greedy && d({ temperature: 0 }).repeatability.value < 100);
+check("seed: same history, serial only", d({ seed: 1 }).repeatability.seedEligible && !d({ seed: 1, clients: 4 }).repeatability.seedEligible);
+check("fit disabled rejects instead of scoring", d({ promptTokens: 250000, fitMaxTokens: false }).budget.error === "context_overflow" && val({ promptTokens: 250000, fitMaxTokens: false },"speed") === null);
+check("fit clamps output, not prompt", d({ promptTokens: 250000 }).budget.cap === 12136 && d({ promptTokens: 250000 }).state.promptTokens === 250000);
+check("slack: 0 or 1 token left", d({ promptTokens: 262136 }).budget.error === "context_no_room" && d({ promptTokens: 262135 }).budget.cap === 1);
+check("max_tokens 0 / -1 uses all room independently of fit", [0,-1].every(maxTokens => d({ promptTokens: 262135, maxTokens, fitMaxTokens: false }).budget.cap === 1));
+check("answer-room auto below 32 / at 32", d({ maxTokens: 31 }).budget.reserve === 0 && d({ maxTokens: 32 }).budget.reserve === 16);
+check("answer-room auto / explicit / disabled", d({ maxTokens: 8192 }).budget.reserve === 2048 && d({ maxTokens: 8192, answerRoom: 1024 }).budget.reserve === 1024 && d({ maxTokens: 8192, answerRoom: 0 }).budget.reserve === 0);
+check("effective cap drives reserve", d({ promptTokens: 261112, maxTokens: 8192 }).budget.reserve === 512);
+check("thinking closes within reserve", d({ maxTokens: 1024 }).budget.thinking === 496 && d({ maxTokens: 1024 }).budget.close === 16 && d({ maxTokens: 1024 }).budget.answer === 512);
+check("explicit thinking budget is smaller", d({ reasoningBudget: 32 }).budget.thinking === 32 && d({ reasoningBudget: 32 }).budget.close > 0);
+check("TTFT < TTFA < completion when thinking and multi-token output", (() => { const { ttft, ttfa, done } = d({}).timing; return ttft < ttfa && ttfa < done; })());
+check("no thinking does not reduce answer", d({ reasoning: "none" }).budget.answer === base.answerTokens && d({ reasoning: "none" }).timing.ttfa === d({ reasoning: "none" }).timing.ttft);
+check("all reused still takes context", d({ promptTokens: 8192, prefixTokens: 8192 }).timing.prefill === 0 && d({ promptTokens: 8192, prefixTokens: 8192 }).budget.room === 253944);
+check("cold or cache off reads full input", [{}, { prefixTokens: 8192, promptCache: 0 }].every(fields => d({ promptTokens: 8192, ...fields }).timing.fresh === 8192));
+check("one / four clients, one / four slots", d({}).timing.queue === 0 && d({ clients: 4 }).timing.waves === 4 && d({ clients: 4, maxRunning: 4 }).timing.queue === 0);
+check("KV pressure is not an admission error", hasWarning({ promptTokens: 198093, maxRunning: 4, clients: 4 },"capacity") && !d({ promptTokens: 198093, maxRunning: 4, clients: 4 }).budget.error);
+check("no vision / no grammar", d({ image: true, vision: "off" }).budget.error === "noimg" && d({ format: "json", grammar: false }).budget.error === "nojson");
+check("not code-accuracy for JSON / tools / image", [{format:"json"},{format:"tools"},{image:true}].every(fields => val(fields,"accuracy") === null));
+check("relaxed-drafting conditional", d({ relaxed: true }).relaxed && [{ temperature: 0 },{ topK: 1 },{ format: "json" },{ format: "tools" },{ logitBias: true }].every(fields => !d({ relaxed: true, ...fields }).relaxed));
+check("warning overprune", hasWarning({ minP: 0.2, topP: 0.8 }, "overprune"));
+check("warning thinking limited", hasWarning({ maxTokens: 1024 }, "room"));
+check("warning lossy", hasWarning({ lossy: true }, "lossy"));
+check("warning truncated answer", hasWarning({ answerTokens: 8192, maxTokens: 1024 }, "truncate"));
 
-// 4. Warnings
-const wr = (s, id) => derive({ ...base, ...s }).warnings.some(w => w.id === id);
-check("warning overprune", wr({ minP: 0.2, topP: 0.8 }, "overprune"), "");
-check("warning capacity", wr({ maxRunning: 4, clients: 4 }, "capacity"), "");
-check("warning room", wr({ reasoning: "xhigh", maxTokens: 1024 }, "room"), "");
-check("warning lossy", wr({ lossy: true }, "lossy"), "");
-check("warning truncate", wr({ expectedTokens: 8192, maxTokens: 1024 }, "truncate"), "");
-
-// 5. Factor metadata and control coverage
+// 5. Factor metadata and dependency catalog coverage
 for (const f of MODEL.factors) {
   check("factor meta " + f.id, !!f.confidence && !!f.formula && !!f.anchor, f.confidence || "missing");
 }
-const factorIds = new Set(MODEL.factors.map(f => f.id));
-const coverage = {
-  maxContext: ["ctx", "ctxStab", "ctxRep", "cap"],
-  maxRunning: ["slots", "slotsStab", "slotsRep", "cap"],
-  fitMaxTokens: ["fit"],
-  vision: ["vision", "visionStab", "visionAcc", "visionRep"],
-  reasoning: ["effort", "effortRep", "budget", "budgetStab"],
-  temperature: ["width", "temp"],
-  topP: ["width", "widthRep"],
-  topK: ["width", "widthRep"],
-  minP: ["width", "widthRep"],
-  presence: ["penalties"],
-  frequency: ["penalties"],
-  repetition: ["penalties"],
-  lossy: ["lossy", "lossyAcc", "lossyRep"],
-  relaxed: ["relaxed", "relaxedAcc", "relaxedRep"],
-  promptTokens: ["ctx", "ctxAcc", "ctxStab", "ctxRep"],
-  maxTokens: ["budget", "budgetStab"],
-  expectedTokens: ["budget"],
-  clients: ["cap"],
-  image: ["vision", "visionStab", "visionAcc", "visionRep"]
-};
+const catalog = M.dependencyCatalog();
+const byName = new Map(catalog.map(e => [e.name,e]));
+check("catalog unique and all rows mark five criteria", byName.size === catalog.length && catalog.every(e => e.effects.length === 5 && e.effects.every(x => x in M.EFFECT) && e.phase in M.PHASES));
 for (const g of MODEL.controls) for (const it of g.items) {
-  const ids = coverage[it.id];
-  if (it.id === "seed") continue;
-  check("control covered " + it.id, Array.isArray(ids) && ids.length > 0 && ids.every(id => factorIds.has(id)), ids ? ids.join(",") : "no map");
-  if (ids) for (const id of ids) check("mapped factor " + id, factorIds.has(id), "");
+  check("control covered " + it.id, catalog.some(e => e.control === it.id && e.help && e.confidence));
 }
+const cfg = JSON.parse(readFileSync(resolve(here,"..","qwen38-flash-next-nvfp4-dq6k-256k-reason-xhigh-opt.json"),"utf8"));
+for (const k of ["version", ...Object.keys(cfg.models[0]), ...Object.keys(cfg.engine), ...Object.keys(cfg.server)]) {
+  check("xhigh-opt key documented: " + k, byName.has(k));
+}
+// Optional comparison to the exact local engine docs rather than a second checked-in flag list.
+if (process.argv[2]) for (const file of ["index","sampling"]) {
+  const lines = readFileSync(resolve(process.argv[2],"configuration",file+".md"),"utf8").split(/\r?\n/);
+  const names = lines.filter(l => l.startsWith("| `")).flatMap(l => [...l.split("|")[1].matchAll(/`([a-z][a-z0-9_-]+)`/g)].map(m=>m[1]));
+  const missing = [...new Set(names)].filter(k => !byName.has(k));
+  check(`0.7.3 ${file} table coverage`, !missing.length, missing.join(", "));
+}
+const scenario = M.applyScenario("warm",base), profile = M.applyProfile("quick",scenario);
+check("switching profile keeps the whole scenario", profile.prefixTokens === scenario.prefixTokens && profile.promptTokens === scenario.promptTokens && profile.reasoning === "none");
+check("switching workload keeps profile fields", M.applyScenario("image",profile).reasoning === "none" && M.applyScenario("image",profile).vision === "off");
+check("all profiles and reference use same scenario", Object.keys(MODEL.presets).every(id => M.applyProfile(id,scenario).prefixTokens === scenario.prefixTokens) && M.withScenario(MODEL.baseline,scenario).promptTokens === scenario.promptTokens);
+check("legacy state migrates expectedTokens", (() => { const s = M.deserializeState('{"expectedTokens":2048,"maxRunning":4,"image":true}'); return s.answerTokens === 512 && s.thinkingTokens === 1536 && s.maxRunning === 4 && s.image; })());
 
 // 6. Random states: finite, in range, no throw
 let seed = 123456789;
@@ -128,14 +138,20 @@ for (let i = 0; i < 10000; i++) {
     relaxed: rnd() > 0.5,
     promptTokens: Math.floor(rnd() * 262144),
     maxTokens: 256 + Math.floor(rnd() * (65536 - 256)),
-    expectedTokens: 256 + Math.floor(rnd() * (8192 - 256)),
+    prefixTokens: Math.floor(rnd() * 262144),
+    answerTokens: 1 + Math.floor(rnd() * 8192),
+    thinkingTokens: Math.floor(rnd() * 32768),
+    format: pick(["text","json","tools"]),
+    answerRoom: rnd() > 0.5 ? null : Math.floor(rnd() * 8192),
+    reasoningBudget: Math.floor(rnd() * 32768),
     clients: 1 + Math.floor(rnd() * 4),
     image: rnd() > 0.5
   };
   try {
     const d = derive(s);
     const vals = [d.speed.value, d.ttfa.value, d.accuracy.value, d.stability.value, d.repeatability.value, d.width.value];
-    if (!vals.every(Number.isFinite)) throw new Error("non-finite outcome");
+    if (!vals.every(v => v === null || Number.isFinite(v))) throw new Error("non-finite outcome");
+    if (d.budget.error && M.CRITERIA.some(k => M.metricValue(d,k) !== null)) throw new Error("refused score");
     if (d.speed.value < 0 || d.ttfa.value < 0) throw new Error("negative speed/ttfa");
     for (const v of [d.accuracy.value, d.stability.value, d.repeatability.value, d.width.value]) {
       if (v < 0 || v > 100) throw new Error("outcome out of 0..100: " + v);
@@ -158,7 +174,7 @@ check("no external stylesheet", !/<link[^>]+rel=["']stylesheet/i.test(html), "")
 check("no fetch/XHR", !/\bfetch\s*\(|XMLHttpRequest/.test(html), "");
 check("no http(s) asset refs", !/(?:src|href)=["']https?:/i.test(html), "");
 const kb = Buffer.byteLength(html, "utf8") / 1024;
-check("file size 40-120 KB", kb >= 40 && kb <= 120, kb.toFixed(1) + " KB");
+check("single file < 224 KB (including offline reference)", kb < 224, kb.toFixed(1) + " KB");
 
 // Report
 const width = Math.max(...rows.map(r => r.name.length), 12);

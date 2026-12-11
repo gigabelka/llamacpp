@@ -195,6 +195,21 @@ details.method .body li{margin:3px 0}
 @media (max-width:700px){.summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.summary{grid-template-columns:1fr}.metric.wide{grid-column:span 1}.bar-row{grid-template-columns:minmax(74px,96px) minmax(0,1fr) 48px}.top{padding-block:16px 12px}.metric .v{font-size:26px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.scenario-menu,.dep-filters{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:10px 0}
+.scenario-menu label,.dep-filters label{display:grid;gap:3px;min-width:0;font-size:12px;color:var(--fg-2)}
+.scenario-menu select,.dep-filters select,.dep-filters input{min-width:0;max-width:100%;font:inherit;background:var(--surface-2);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:5px}
+.dep-filters label:first-child{flex:1 1 190px}.deps .data-table{min-width:900px}.deps td,.deps th{font-family:var(--sans);white-space:normal;vertical-align:top;overflow-wrap:anywhere}.deps td:last-child,.deps th:last-child{text-align:left}.deps th[scope=row]{min-width:130px}.deps td:nth-child(2){min-width:230px}.deps small{display:block;color:var(--fg-2);margin-top:4px}.dep-page{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}.timing{margin-bottom:10px}
+.timing .viz-table th{width:37%}.timing .viz-table th,.timing .viz-table td,#chart-bars > div .viz-table th,#chart-bars > div .viz-table td{white-space:normal;overflow-wrap:anywhere;vertical-align:top}
+@media (max-width:640px){
+  .deps .data-table,.deps tbody,.deps tr{display:block;min-width:0}
+  .deps thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .deps tbody tr{padding:7px 0;border-bottom:1px solid var(--line);margin-bottom:5px}
+  .deps th[scope=row],.deps td:nth-child(2){min-width:0}
+  .deps th[scope=row],.deps td{display:block;border:0;padding:4px 6px}
+  .deps td[data-k]{display:grid;grid-template-columns:8.7em minmax(0,1fr);gap:8px}
+  .deps td[data-k]::before{content:attr(data-k);font-weight:600;color:var(--fg-2)}
+}
+.table-wrap:focus-visible,.dep-filters :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style>
 
 <div class="page">
@@ -203,13 +218,13 @@ details.method .body li{margin:3px 0}
     <span class="mark" aria-hidden="true">FX</span>
     <div>
       <h1>Калькулятор Flash-Next</h1>
-      <p class="sub">Basalt · Qwen3.8-Flash-Next · <b>только кодинг</b> · NVFP4-DQ6_K · 262144</p>
+      <p class="sub">Basalt · Qwen3.8-Flash-Next · <b>сценарии и профили</b> · NVFP4-DQ6_K · 262144</p>
     </div>
   </div>
   <div class="badges" aria-label="Стенд">
     <span class="chip">2× RTX 5060 Ti 16 GB</span>
-    <span class="chip">Basalt 0.7.0</span>
-    <span class="chip hot">11 параметров + advanced</span>
+    <span class="chip">Правила 0.7.3</span>
+    <span class="chip hot">Якоря 0.7.0</span>
   </div>
   <div class="tools">
     <button class="btn" id="btn-theme" type="button">Тема</button>
@@ -223,26 +238,27 @@ details.method .body li{margin:3px 0}
 </header>
 
 <div class="note" role="note">
-  <b>Это калькулятор направлений, а не предсказатель tok/s.</b> Он показывает, как параметры связаны между собой, и насколько уверенно это можно утверждать. Бейдж <b>измерено</b> — реальный замер на этом стенде; <b>выведено</b> — формула из документации; <b>эвристика</b> — модель, которую нельзя использовать как обещание. Диапазоны ниже — оценка неопределённости, не доверительные интервалы.
+  <b>Это калькулятор направлений, а не предсказатель tok/s.</b> Он показывает, как параметры связаны между собой, и насколько уверенно это можно утверждать. Бейдж <b>измерено</b> — исторический замер на этом стенде (не новый тест 0.7.3); <b>выведено</b> — формула из документации; <b>эвристика</b> — модель, которую нельзя использовать как обещание. Диапазоны ниже — оценка неопределённости, не доверительные интервалы.
 </div>
 
 <section class="summary" aria-label="Сводка">
-  <article class="metric"><div class="k">Скорость decode</div><div class="v"><span id="v-speed">—</span><span class="u">tok/s</span></div><div class="s" id="s-speed">—</div><div class="r">±8% · короткий промпт</div></article>
-  <article class="metric"><div class="k">Время до ответа</div><div class="v"><span id="v-ttfa">—</span><span class="u">с</span></div><div class="s" id="s-ttfa">—</div><div class="r">±20% · thinking + prefill</div></article>
-  <article class="metric"><div class="k">Точность кода</div><div class="v"><span id="v-acc">—</span><span class="u">/100</span></div><div class="s" id="s-acc">—</div><div class="r">±6 · reference = 100</div></article>
-  <article class="metric"><div class="k">Стабильность</div><div class="v"><span id="v-stab">—</span><span class="u">/100</span></div><div class="s" id="s-stab">—</div><div class="r">±6 · риск = 100 − St</div></article>
-  <article class="metric"><div class="k">Повторяемость</div><div class="v"><span id="v-rep">—</span><span class="u">/100</span></div><div class="s" id="s-rep">—</div><div class="r">±12 · без seed</div></article>
+  <article class="metric"><div class="k">Скорость decode</div><div class="v"><span id="v-speed">—</span><span class="u">tok/s</span></div><div class="s" id="s-speed">—</div><div class="r">на один поток · эвристика</div></article>
+  <article class="metric"><div class="k">До видимой части</div><div class="v"><span id="v-ttfa">—</span><span class="u">с</span></div><div class="s" id="s-ttfa">—</div><div class="r">TTFA · до видимой части</div></article>
+  <article class="metric"><div class="k">Точность кода</div><div class="v"><span id="v-acc">—</span><span class="u">/100</span></div><div class="s" id="s-acc">—</div><div class="r">индекс для кода, не процент</div></article>
+  <article class="metric"><div class="k">Стабильность</div><div class="v"><span id="v-stab">—</span><span class="u">/100</span></div><div class="s" id="s-stab">—</div><div class="r">эвристика ресурсов и выхода</div></article>
+  <article class="metric"><div class="k">Повторяемость</div><div class="v"><span id="v-rep">—</span><span class="u">/100</span></div><div class="s" id="s-rep">—</div><div class="r">индекс, не доля совпадений</div></article>
   <article class="metric wide"><div class="k">Ширина сэмплинга</div><div class="v"><span id="v-width">—</span><span class="u">/100</span></div><div class="s" id="s-width">—</div>
     <div class="gauge" aria-hidden="true"><div class="gauge-zone"></div><div class="gauge-fill" id="gauge-fill" style="width:50%"></div><div class="gauge-mark" id="gauge-mark" style="left:50%"></div></div>
-    <div class="gaugelab"><span>узко</span><span>50 = reference</span><span>широко</span></div>
+    <div class="gaugelab"><span>узко</span><span>50 = база 0.6/0.8/20</span><span>широко</span></div>
   </article>
 </section>
 <div class="sr" id="aria-summary" aria-live="polite"></div>
 
 <div class="workspace">
   <aside class="panelbox controls" aria-label="Параметры">
+    <div class="scenario-menu"><label for="scenario-select">Шаблон нагрузки<select id="scenario-select"></select></label></div>
     <div id="controls"></div>
-    <p class="help" style="margin-top:10px">Порядок стадий сэмплера фиксирован: <b class="mono">rep_pen → top_k → top_a → tfs → typical → top_p → temp</b>. Поэтому top-k и top-p работают как min(), а temperature сжимает уже выживший набор. Опциональные стадии серые: им нужен <span class="mono">--more-samplers</span> и top-k 1..64.</p>
+    <p class="help" style="margin-top:10px">Порядок стадий сэмплера фиксирован: <b class="mono">rep_pen → top_k → top_a → tfs → typical → top_p → temp</b>. Ширина выборки моделируется упрощённо, это не симулятор логитов. Для опциональных стадий нужны <span class="mono">--more-samplers</span> и top-k 1..64.</p>
     <details class="paste" id="paste-box" hidden>
       <summary class="sub" style="cursor:pointer">Состояние в JSON</summary>
       <textarea id="state-text" spellcheck="false" aria-label="Состояние в JSON"></textarea>
@@ -257,19 +273,32 @@ details.method .body li{margin:3px 0}
         <button class="tab" role="tab" data-tab="bars" aria-selected="false">Вклады</button>
         <button class="tab" role="tab" data-tab="context" aria-selected="false">Контекст</button>
         <button class="tab" role="tab" data-tab="map" aria-selected="false">Взаимодействия</button>
+        <button class="tab" role="tab" data-tab="deps" aria-selected="false">Зависимости</button>
       </div>
       <label for="metric-select">Метрика для вкладов</label>
       <select id="metric-select">
         <option value="speed">скорость</option>
+        <option value="ttfa">TTFA — по этапам</option>
         <option value="accuracy">точность</option>
         <option value="stability">стабильность</option>
         <option value="repeatability">повторяемость</option>
       </select>
     </div>
-    <div class="chart" id="p-radar" role="tabpanel" aria-label="Радар"><h3>Профиль конфигурации</h3><div class="sub">5 осей, 0–100. Синий — текущая, серый пунктир — закреплённый эталон.</div><div id="chart-radar"></div></div>
+    <div class="chart" id="p-radar" role="tabpanel" aria-label="Радар"><h3>Профиль конфигурации</h3><div class="sub">5 осей, 0–100. Сплошная — текущая, пунктир — эталон. Обе на одном сценарии. Нормировки и исходные значения — под радаром.</div><div id="chart-radar"></div><h3>Этапы запроса</h3><div id="timing-radar" class="timing"></div></div>
     <div class="chart" id="p-bars" role="tabpanel" hidden aria-label="Вклады"><h3>Вклад факторов</h3><div class="sub" id="bars-sub">Относительно закреплённого эталона. Факторы перемножаются.</div><div id="chart-bars"></div></div>
     <div class="chart" id="p-context" role="tabpanel" hidden aria-label="Контекст"><h3>Decode от длины контекста</h3><div class="sub">Линия модели, полоса ±8%, точки — реальные замеры opt-конфигурации.</div><div id="chart-context"></div></div>
     <div class="chart" id="p-map" role="tabpanel" hidden aria-label="Взаимодействия"><h3>Карта взаимодействий</h3><div class="sub">У каждой пары своя метрика: T×top-p и T×reasoning — точность, контекст×слоты и vision×слоты — стабильность. Числа в клетках; цвет — величина.</div><div id="chart-map" class="pairs"></div></div>
+    <div class="chart deps" id="p-deps" role="tabpanel" hidden aria-label="Зависимости">
+      <h3>Какие настройки на что влияют</h3>
+      <p class="sub">Справочник Basalt 0.7.3. Для полей калькулятора показана замена текущего значения на эталонное или указанное контрольное. «Нет оценки» не означает «не влияет». Часть справочных описаний — выдержки из документации.</p>
+      <div class="dep-filters">
+        <label for="dep-search">Найти настройку<input id="dep-search" type="search" placeholder="Например: kv, budget, кэш"></label>
+        <label for="dep-phase">Этап<select id="dep-phase"><option value="">Все</option></select></label>
+        <label for="dep-metric">Критерий<select id="dep-metric"><option value="">Все</option></select></label>
+      </div>
+      <div class="table-wrap" role="region" tabindex="0" aria-label="Таблица влияния настроек"><table class="data-table" role="table"><thead role="rowgroup"><tr role="row"><th>Настройка</th><th>Механизм и условия</th><th>Decode</th><th>TTFA</th><th>Точность</th><th>Стабильность</th><th>Повторяемость</th></tr></thead><tbody id="dep-rows" role="rowgroup"></tbody></table></div>
+      <div class="dep-page"><button id="dep-prev" class="btn" type="button">Назад</button><button id="dep-next" class="btn" type="button">Далее</button><span id="dep-count" class="sub" aria-live="polite"></span></div>
+    </div>
   </section>
 </div>
 
@@ -278,10 +307,11 @@ details.method .body li{margin:3px 0}
   <ul class="warnings" id="warnings-list"></ul>
 </section>
 
-<section class="block" aria-label="Пресеты">
-  <div class="block-head"><h2>Пресеты</h2><span class="hint">Эталон — закреплённая конфигурация; по умолчанию это checkpoint default</span></div>
+<section class="block" aria-label="Профили конфигурации">
+  <div class="block-head"><h2>Профили конфигурации</h2><span class="hint">Профиль — набор настроек движка и сервера; нагрузка не меняется.</span></div>
+  <p class="sub">Сравнение на текущем сценарии. Эталон по умолчанию — исторический checkpoint default. Скопированное состояние — формат калькулятора, не JSON для запуска Basalt.</p>
   <div class="preset-grid" id="presets-grid"></div>
-  <div class="table-wrap"><table class="data-table" id="presets-table"><thead><tr><th>Пресет</th><th>decode</th><th>Δ decode</th><th>TTFA</th><th>точность</th><th>Δ точн.</th><th>стабильность</th><th>повторяемость</th><th>ширина</th></tr></thead><tbody></tbody></table></div>
+  <div class="table-wrap"><table class="data-table" id="presets-table"><thead><tr><th>Профиль</th><th>decode</th><th>Δ decode</th><th>TTFA</th><th>точность</th><th>Δ точн.</th><th>стабильность</th><th>повторяемость</th><th>ширина</th></tr></thead><tbody></tbody></table></div>
 </section>
 
 <section class="block" aria-label="Методика">
@@ -295,7 +325,7 @@ details.method .body li{margin:3px 0}
   <div class="table-wrap"><table class="data-table" id="selftest-table"><thead><tr><th>Проверка</th><th>Результат</th><th>Детали</th></tr></thead><tbody></tbody></table></div>
 </section>
 
-<footer class="foot">Офлайн, один файл, без внешних запросов. Стенд: 2× RTX 5060 Ti 16 GB, Basalt 0.7.0, NVFP4-DQ6_K, 262144. Замеры: 2026-12-06. Числа не переносятся на другое железо или пак.</footer>
+<footer class="foot">Офлайн, один файл, без внешних запросов. Правила: Basalt 0.7.3. Исторический стенд: 2× RTX 5060 Ti 16 GB, Basalt 0.7.0, NVFP4-DQ6_K, 262144. Замеры: 2026-12-06. Числа не переносятся на другое железо или пак.</footer>
 </div>
 
 <div class="tooltip" id="tooltip" hidden></div>
@@ -308,8 +338,286 @@ details.method .body li{margin:3px 0}
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const finite = (v, d) => (typeof v === "number" && Number.isFinite(v) ? v : d);
 
+  const BASALT_DOC = [
+    ["model","server","configuration/index.md","The `.basalt` file: weights, tokenizer, chat template, drafter, vision projector and default sampling."],
+    ["alias","server","configuration/index.md","The model name the API reports."],
+    ["host","server","configuration/index.md","Listen address. `0.0.0.0` serves the network; never without `api-key`."],
+    ["port","server","configuration/index.md","TCP port."],
+    ["api-key","server","configuration/index.md","Require this key on `/v1/*` (`Authorization: Bearer` or `x-api-key`). Command line only."],
+    ["api-key-file","server","configuration/index.md","Read that key from the first line of this file, which keeps it out of the process list. Not with `api-key`. Command line only."],
+    ["allowed-host","server","configuration/index.md","Also answer to this `Host` name; `\"*\"` turns the check off."],
+    ["cors-origin","server","configuration/index.md","Let web pages from this origin call `/v1/*`."],
+    ["fit-max-tokens","server","configuration/index.md","Clamp `max_tokens` to the remaining context instead of a 400."],
+    ["open","server","configuration/index.md","Open the web page when ready."],
+    ["lazy","server","configuration/index.md","Start unloaded; load on the first request. Drops a sidecar encoder."],
+    ["idle-unload","server","configuration/index.md","Unload after this long idle. Frees VRAM for other programs."],
+    ["idle-sleep","server","configuration/index.md","Sleep after this long idle: VRAM freed, RAM kept, wake in seconds. Linux only. [running](../running.md#sleep---idle-sleep)"],
+    ["model-cache-mib","server","configuration/index.md","Park a model the router switches away from in RAM, up to this many MiB over all parked models (least recently used out first), so switching back is a RAM copy and not an SSD load. Several models and Linux only. [models](models.md#parking-models-in-ram)"],
+    ["min-free-vram-mib","server","configuration/index.md","Load an unloaded model only when this much VRAM is free; else 503."],
+    ["grammar","server","configuration/index.md","Hold tool calls and JSON formats (`json_object`, `json_schema`) to their schema inside the engine. Without it, other JSON formats are refused with 400."],
+    ["script-filter","server","configuration/index.md","Suppress cross-lingual script leakage (CJK, Hangul, Kana, Cyrillic, Thai, Arabic, Hebrew, Devanagari) in `--serve` without touching the unhit hot path (hits incur one masked redraw): `auto` applies a `-10` logit penalty on scripts absent from the system/last user turn with adaptive unlock; `ban-cjk` hard-bans (`-inf`) CJK/Hangul even on Chinese/Korean prompts. Overridable per request via `script_filter`."],
+    ["max-payload-mib","server","configuration/index.md","Largest request body the server reads; a bigger one gets a 413."],
+    ["health-loading","server","configuration/index.md","The answer of `GET /health` while a model loads (the start-up load, a swap, a wake): `200` answers 200 with `\"loaded\": false` and the load's percent; `503` answers 503 with the same fields plus `progress` (0..1) and `message`, for a proxy in front that takes any 200 as ready."],
+    ["debug","server","configuration/index.md","One log line per request, and the raw model text."],
+    ["request-lines","server","configuration/index.md","Echo the per-request summary on stdout."],
+    ["gbnf-grammar","server","configuration/index.md","`on`: a request on any generation API may hold its text to its own `grammar` (GBNF) or `grammar_schema` (a JSON schema); off: such a request gets a 400. The grammar of tools and response formats is `grammar`'s either way. [sampling](sampling.md#the-optional-samplers-and-raw-grammars)"],
+    ["more-samplers","server","configuration/index.md","`on`: a request may set `tfs`, `typical`, `top_a`, `xtc_*`, `dynatemp_*` and `smoothing_*` (they need `top_k` 1 to 64); off: such a request gets a 400. [sampling](sampling.md#the-optional-samplers-and-raw-grammars)"],
+    ["session-headers","server","configuration/index.md","HTTP headers read first for a request's session id, before the built-in list (`x-opencode-session-id`, `x-session-id`, `x-claude-code-session-id` and others); the request body's `session_id` comes last. The id picks the slot that keeps the conversation."],
+    ["force-call-on-reopen","server","configuration/index.md","For a model that thinks in blocks: when tools are offered and it opens a second thinking block before saying anything or calling a tool, close the block and force a call, as `tool_choice` `required` would. Off: the model decides."],
+    ["temperature","server","configuration/index.md","Default for a request that leaves the field out. See [sampling](sampling.md)."],
+    ["top-p","server","configuration/index.md","Default for a request that leaves the field out. See [sampling](sampling.md)."],
+    ["top-k","server","configuration/index.md","Default for a request that leaves the field out. See [sampling](sampling.md)."],
+    ["min-p","server","configuration/index.md","Default for a request that leaves the field out. See [sampling](sampling.md)."],
+    ["presence-penalty","server","configuration/index.md","Default for a request that leaves the field out. See [sampling](sampling.md)."],
+    ["frequency-penalty","server","configuration/index.md","Default for a request that leaves the field out. See [sampling](sampling.md)."],
+    ["repetition-penalty","server","configuration/index.md","Default for a request that leaves the field out. See [sampling](sampling.md)."],
+    ["penalty-last-n","server","configuration/index.md","Default for a request that leaves the field out. See [sampling](sampling.md)."],
+    ["seed","server","configuration/index.md","Default for a request that leaves the field out. See [sampling](sampling.md)."],
+    ["tfs","server","configuration/index.md","Default for a request that leaves the field out; needs `more-samplers` `on` when it switches the sampler on. Ranges: [sampling](sampling.md)."],
+    ["typical","server","configuration/index.md","Default for a request that leaves the field out; needs `more-samplers` `on` when it switches the sampler on. Ranges: [sampling](sampling.md)."],
+    ["top-a","server","configuration/index.md","Default for a request that leaves the field out; needs `more-samplers` `on` when it switches the sampler on. Ranges: [sampling](sampling.md)."],
+    ["xtc-threshold","server","configuration/index.md","Default for a request that leaves the field out; needs `more-samplers` `on` when it switches the sampler on. Ranges: [sampling](sampling.md)."],
+    ["xtc-probability","server","configuration/index.md","Default for a request that leaves the field out; needs `more-samplers` `on` when it switches the sampler on. Ranges: [sampling](sampling.md)."],
+    ["dynatemp-min","server","configuration/index.md","Default for a request that leaves the field out; needs `more-samplers` `on` when it switches the sampler on. Ranges: [sampling](sampling.md)."],
+    ["dynatemp-max","server","configuration/index.md","Default for a request that leaves the field out; needs `more-samplers` `on` when it switches the sampler on. Ranges: [sampling](sampling.md)."],
+    ["dynatemp-exponent","server","configuration/index.md","Default for a request that leaves the field out; needs `more-samplers` `on` when it switches the sampler on. Ranges: [sampling](sampling.md)."],
+    ["smoothing-factor","server","configuration/index.md","Default for a request that leaves the field out; needs `more-samplers` `on` when it switches the sampler on. Ranges: [sampling](sampling.md)."],
+    ["smoothing-curve","server","configuration/index.md","Default for a request that leaves the field out; needs `more-samplers` `on` when it switches the sampler on. Ranges: [sampling](sampling.md)."],
+    ["reasoning-effort","server","configuration/index.md","Reasoning effort for requests that name no effort, thinking switch or budget. See [sampling](sampling.md)."],
+    ["reasoning-budget-tokens","server","configuration/index.md","Thinking budget for requests that name none. A request's own value wins."],
+    ["thinking-loop-tokens","server","configuration/index.md","End thinking when one token repeats this many times in a row; `0` turns it off."],
+    ["thinking-max-codeblocks","server","configuration/index.md","End thinking once it completes this many fenced code blocks (` ``` `); `0` turns it off (e.g. `6` to `8`)."],
+    ["answer-room","server","configuration/index.md","Output tokens kept for closing the thinking and the answer: `auto`, or a fixed number (`0`: none). See [sampling](sampling.md#thinking)."],
+    ["config","server","configuration/index.md","The config file. Command line only."],
+    ["totals-file","server","configuration/index.md","File that keeps the request and token counts across restarts. `none` or `off`: not kept. With no config file and no `totals-file`, the counts are not kept either."],
+    ["totals-reset","server","configuration/index.md","Start the totals fresh: the current file moves to `.prev.json`."],
+    ["cost-in","server","configuration/index.md","Price of a million input and output tokens, for the dollar figure in the totals."],
+    ["cost-out","server","configuration/index.md","Price of a million input and output tokens, for the dollar figure in the totals."],
+    ["cost-cache-write","server","configuration/index.md","Price of a million new (written) and reused (cache-hit) input tokens. A price given on the command line wins over the one saved in the totals file; `POST /api/pricing` changes them while the server runs."],
+    ["cost-cache-hit","server","configuration/index.md","Price of a million new (written) and reused (cache-hit) input tokens. A price given on the command line wins over the one saved in the totals file; `POST /api/pricing` changes them while the server runs."],
+    ["mock-engine","server","configuration/index.md","Run a scripted engine instead of a model, for clients and tests; `model` is not needed."],
+    ["script","server","configuration/index.md","The mock engine's answers, in turn; the last one repeats."],
+    ["tokenizer","server","configuration/index.md","The mock engine's tokenizer (a byte tokenizer if absent)."],
+    ["gpu","load","configuration/gpus.md","Cards, numbered as `nvidia-smi`. The first is the main card; `all` is every visible card in order. Unset with more cards visible: one warning at start. [GPUs](gpus.md)"],
+    ["gpu-mode","load","configuration/gpus.md","What the cards do together. Required when `gpu` names two or more cards, an error with one. [GPUs](gpus.md#modes)"],
+    ["gpu-share","load","configuration/gpus.md","Relative shares, one positive number per card in the order of `gpu`. [GPUs](gpus.md#shares)"],
+    ["peer-reserve-mib","load","configuration/gpus.md","VRAM the second card keeps free after its experts and prompt buffers. Raise it when the start says the peer's buffers do not fit. [GPUs](gpus.md#two-16-gb-cards)"],
+    ["max-context","context","configuration/index.md","Longest context. Every slot reaches it. The KV cache grows with it."],
+    ["kv","context","configuration/index.md","KV storage. Qwen3.8-27B: `int8` takes about half of `fp16`'s memory per position, `nvfp4` about a quarter, on one card and not with `kv-resident` ([guide](../models/qwen38-27b.md#memory)). Flash-Next and Qwen4-35B-A3B: `int8` halves VRAM (recommended for Qwen4-35B-A3B; `fp16`, `int8` and `nvfp4` are the measured values, [guide](../models/qwen4-35b-a3b.md#memory-and-cards)); `nvfp4` is 4-bit after rotation (E2M1 codes with an E4M3 scale per 16 values), about half of `int8`'s memory, and shares windows resident or streamed; `q4_0` is 4-bit after rotation; `k8v4` keeps K int8 and V 4-bit (816 bytes per cell against `int8`'s 1,056); `k8v5` rotates both sides and packs K as Q8_0 and V as Q5_1 (Flash-Next 928 bytes per cell, 45.3% of fp16; Qwen3.8-27B 29 KiB per position against `int8`'s 33; Qwen3.6-35B-A3B 9.1 KiB against 10.3); `k8v4` does not run with `kv-resident`, and `k8v5` keeps every cell on one card. DeepSeek: `fp8` rounds as the model's reference (FP8 window rows, FP4 compressed rows and index keys, 920 bytes per position); `fp16` keeps the unrounded values (3,200 bytes per position). Inkling 2 Mini: `fp8` halves the full-attention caches (E4M3, unit scale), `int8` stores signed 8-bit codes with an fp16 scale per 64 channels (18 KiB per position), and `nvfp4` stores E2M1 codes with an E4M3 scale per 16 channels on the 8 full-attention visits (10 KiB per position; fixed sliding-window rings stay FP8; [guide](../models/inkling2.md#memory)). ERNIE-5.5-Flash: `fp8` stores compressed HCA rows (128:1), FP8 MLA-DSA latent rows and MXFP4 indexer keys (~4.5 KB per position vs. ~8.7 KB in `fp16`; [guide](../models/ernie55.md#memory)). A model refuses the other's values."],
+    ["kv-resident","context","configuration/index.md","Qwen3.8-Flash-Next, Qwen4-35B-A3B and Qwen3.8-27B. Keep N cells of KV in VRAM and the rest in pinned RAM. Flash-Next and Qwen4-35B-A3B: each slot streams its own K/V this way; `int8`, `k8v5`, `q4_0` and `nvfp4` slots share batch windows, and the output is bitwise the resident cache's. Qwen3.8-27B: each attention layer keeps its first N positions on the card and every decoded token reads the rest over the bus, so decode slows with each one ([guide](../models/qwen38-27b.md#memory)); output is unchanged."],
+    ["rope-scaling","context","configuration/index.md","Flash-Next and Qwen3.8-27B. Extend past the trained length (Qwen3.8-27B: `--max-context` up to 262,144 x `rope-scale`). Fixed for the run, and it changes every position's rotation, short prompts too ([precision](../precision/qwen38-27b.md#context-past-262144))."],
+    ["rope-scale","context","configuration/index.md","Flash-Next and Qwen3.8-27B. Factor for `linear` and `yarn`."],
+    ["rope-freq-base","context","configuration/index.md","Flash-Next and Qwen3.8-27B. Raw RoPE values. Leave at 0 unless you know them."],
+    ["rope-freq-scale","context","configuration/index.md","Flash-Next and Qwen3.8-27B. Raw RoPE values. Leave at 0 unless you know them."],
+    ["yarn-orig-ctx","context","configuration/index.md","Flash-Next and Qwen3.8-27B. YaRN parameters, as in llama.cpp."],
+    ["yarn-ext-factor","context","configuration/index.md","Flash-Next and Qwen3.8-27B. YaRN parameters, as in llama.cpp."],
+    ["yarn-attn-factor","context","configuration/index.md","Flash-Next and Qwen3.8-27B. YaRN parameters, as in llama.cpp."],
+    ["yarn-beta-fast","context","configuration/index.md","Flash-Next and Qwen3.8-27B. YaRN parameters, as in llama.cpp."],
+    ["yarn-beta-slow","context","configuration/index.md","Flash-Next and Qwen3.8-27B. YaRN parameters, as in llama.cpp."],
+    ["vram-reserve-mib","experts","configuration/index.md","VRAM kept free on the main card for graphs, scratch and the head. Flash-Next and Qwen4-35B-A3B count what they load after the expert cache (the windows' buffers and graphs, what the first requests allocate) beside it, so that much is free once the engine is ready and between requests, and only a request's scratch comes out of it. A value given means the same on every model and is kept, 0 included. The one exception is a floor the model needs (128 MiB on Linux, 256 on Windows and WSL2, which a driver pages below; GLM's late-loading room can set it higher): a smaller value is raised to it, and the start log's `VRAM reserve` line says so. Inkling-2-Mini sizes its spill and sessions against the asked reserve and refuses a load that cannot meet it."],
+    ["resident-experts","experts","configuration/index.md","Flash-Next only. Keep experts the GPU does not hold in page-locked RAM. Falls back to a file mapping when RAM is short."],
+    ["resident-budget-gib","experts","configuration/index.md","At most N GiB of experts in RAM, hottest first."],
+    ["mmap-experts","experts","configuration/index.md","Flash-Next only. Use a file mapping instead of the RAM copy. The first rounds after a restart run slower while pages fault in, so drop them from benchmarks."],
+    ["shared-expert-arena","experts","configuration/index.md","Flash-Next only. One shared file for the resident arena across processes (put it on `/dev/shm`)."],
+    ["expert-profile","experts","configuration/index.md","Which experts start in VRAM."],
+    ["expert-profile-save","experts","configuration/adaptive.md","Flash-Next only. Save the learned placement on exit and periodically; a start places from it. Needs the adaptive tier."],
+    ["expert-profile-save-every","experts","configuration/index.md","Flash-Next only. Save period."],
+    ["resident-cpu-experts","experts","configuration/index.md","Flash-Next only. With `mmap-experts`: keep RAM-resident experts in ordinary RAM."],
+    ["vram-elastic","experts","configuration/index.md","Flash-Next only. Hold the expert cache in segments so `POST /v1/vram` can lend VRAM between requests ([queued while a request runs](../running.md#lending-vram-post-v1vram))."],
+    ["vram-segment-mib","experts","configuration/index.md","Flash-Next only. Segment size for `vram-elastic`."],
+    ["ple-io","experts","configuration/index.md","Qwen4-35B-A3B, DeepSeek and Hy4-flash (the models with an n-gram table). `direct`: rows are read from the SSD in 4 KiB reads, so the table takes no RAM of its own; `ram`: the whole table is locked in RAM at start (in transparent huge pages where the system gives them), which reads its rows faster and takes the RAM. A rotational disk needs `ram`. On Linux the GPU driver holds the lock, so the process's locked-memory limit (`ulimit -l`, systemd `LimitMEMLOCK`) does not cap it."],
+    ["ple-row-cache","experts","configuration/index.md","Qwen4-35B-A3B. Bounded cache of fetched n-gram rows, 90 bytes each."],
+    ["ple-inflight","experts","configuration/index.md","Qwen4-35B-A3B. Outstanding SSD reads of the n-gram table with `ple-io direct`."],
+    ["expert-cache","experts","configuration/index.md","Expert blobs kept in VRAM. `auto` takes what fits after weights, session and reserve. A count is honoured exactly or the start is refused with a one-line message (what fits, the free VRAM, the reserve); it is never trimmed."],
+    ["ram-reserve-mib","experts","configuration/index.md","RAM left free for the rest of the system. The expert tiers take what is above it after the engine's own host buffers, and the serving RAM guard holds it. `0` keeps nothing and turns the guard off. [memory floors](../running.md#memory-floors)"],
+    ["adapt-every","experts","configuration/adaptive.md","Flash-Next only. An adaptive round every N windows. [adaptive](adaptive.md)"],
+    ["adapt-swaps","experts","configuration/adaptive.md","Flash-Next only. Most experts one round swaps into the main GPU. [adaptive](adaptive.md)"],
+    ["peer-adapt-swaps","experts","configuration/adaptive.md","Flash-Next only. Most experts one round swaps into the peer card."],
+    ["adapt-decay","experts","configuration/adaptive.md","Flash-Next only. Factor applied to routing counts after each round. [adaptive](adaptive.md)"],
+    ["prefill","prefill","configuration/index.md","Flash-Next only. Prompt chunk size."],
+    ["prefill-cpu-share","prefill","configuration/index.md","Flash-Next only. Share of streamed prompt experts the CPU computes. Fixed, so output is the same run to run."],
+    ["short-read","prefill","configuration/index.md","Flash-Next only. A fresh part of at most N tokens is read through decode windows."],
+    ["no-prompt-skip","prefill","configuration/index.md","DeepSeek only. Run every row through every layer. Slower; the same math. [precision](../precision/deepseek41.md#prompt-skip)"],
+    ["spec","decode","configuration/index.md","Verify windows of at most N tokens (Qwen3.8-27B: up to 16). `0` or `1` turns it off."],
+    ["drafter","decode","configuration/index.md","A pack with both an MTP and a DFlash 2 block drafter (Qwen4-35B-A3B): which one drafts. `dflash2` does not run with a layer split."],
+    ["draft-vocab","decode","configuration/index.md","Inkling 2 Mini only. The token list the DFlash 2 drafter scores; `none` scores the whole vocabulary."],
+    ["draft-experts","decode","configuration/index.md","DeepSeek only. Experts each drafter stage keeps (`0` = all 128)."],
+    ["suffix-draft","decode","configuration/index.md","Flash-Next and Qwen3.8-27B. Prompt lookup: fill a window from an earlier repeat of at least N tokens. Its index takes host RAM by `max-context`: 64 MiB per slot at 262,144 tokens."],
+    ["mtp-max-t","decode","configuration/index.md","Flash-Next only. Caps the MTP's own windows."],
+    ["mtp-window","decode","configuration/index.md","Qwen3.8-Flash-Next and Qwen4-35B-A3B. The MTP drafter attends to the last N cells."],
+    ["relaxed-drafting","decode","configuration/index.md","Flash-Next only. **Changes output.** Under sampling, keeps a draft the model gives probability P or more. Greedy, `logit_bias`, JSON and tool calls stay exact. [precision](../precision/qwen38-flash-next.md#relaxed-drafting)"],
+    ["route-tail-skip","decode","configuration/index.md","Flash-Next only. **Changes output.** Skips experts no GPU holds when they rank R or lower in every window entry. Needs the device MoE tail. [precision](../precision/qwen38-flash-next.md#lossy-routing-flags)"],
+    ["route-prior","decode","configuration/index.md","Flash-Next only. **Changes output.** Adds LAMBDA to held experts' router logits. Needs the device MoE tail. [precision](../precision/qwen38-flash-next.md#lossy-routing-flags)"],
+    ["max-running","slots","configuration/index.md","The most requests that run at once, vLLM's `max_num_seqs` (running.md). 1 given is the same as leaving it out, on every model. The batch windows and the slots' shared buffers are sized for it at start, so more slots reserve more memory. Slots come from the model's KV pool, made beside one conversation of the whole `max-context`, on one card or several: a card that cannot hold them all beside it gets fewer (the start log says how many), never a smaller context. GLM and ERNIE run one slot and refuse it."],
+    ["kv-pool","slots","configuration/index.md","A model with a KV pool backs every slot's cells from one pool as its conversation grows; off (`--no-kv-pool`): each of `max-running` slots holds its own KV for the whole `max-context`, fixed at start (the engine's `--kv-pool off`). Off takes `max-running` 2 or more (one slot's pool already grows with its conversation); DeepSeek refuses it."],
+    ["stall-seconds","slots","configuration/index.md","End the engine when a served request's heartbeat (a token, a prompt chunk, a verify window) stops for this long, so the server starts it again instead of a stuck kernel holding the GPU. Raise it on a pack whose prompt layers read experts from the SSD: such a layer can take longer than a decode step, and at the default it is ended mid-read (#1076)."],
+    ["prompt-cache","cache","configuration/index.md","Conversation checkpoints a conversation keeps, about 118 MB of RAM each on Flash-Next. `0` reads every prompt from the start."],
+    ["checkpoint-pool-mib","cache","configuration/index.md","Page-locked RAM the checkpoints of every slot share, held from start (never more than the slots can hold). The pool is capped by the host RAM the load leaves; Flash-Next holds one conversation's checkpoints before its RAM copy, so the slots never take RAM from the experts. Past it the least recently used checkpoint leaves. An asked pool below two checkpoints stops the start; one that the RAM cap leaves below two is turned off with a warning, and the start goes on without a pool."],
+    ["prompt-cache-every","cache","configuration/index.md","Flash-Next only. Also checkpoint every N freshly read tokens (RAM only)."],
+    ["prompt-cache-root","cache","configuration/index.md","Checkpoint the end of the system prompt when it is at least this long."],
+    ["turn-token","cache","configuration/index.md","The token that opens a chat turn; checkpoints go at the last one."],
+    ["tail-role-token","cache","configuration/index.md","A short trailing turn that opens with this token keeps the checkpoint in front of it."],
+    ["conversation-cache-mib","cache","configuration/index.md","RAM budget for parked conversations, not counting the idle slots' own (below), held page-locked while they stay parked."],
+    ["conversation-cache-prefault-mib","cache","configuration/index.md","Optional background preparation of host buffers for Qwen4 conversation parking. The ready and in-flight buffers share the RAM cache budget when enabled."],
+    ["conversation-cache-slots","cache","configuration/index.md","Most parked conversations, not counting the idle slots' own."],
+    ["conversation-cache-min-free-mib","cache","configuration/index.md","Physical RAM kept free when parking."],
+    ["conversation-cache-min-tokens","cache","configuration/index.md","Park only conversations of at least this many tokens."],
+    ["conversation-cache-eviction","cache","configuration/index.md","Which parked conversation leaves the RAM cache first under pressure: the oldest, or the one whose reuse saves the least prompt reading per MiB kept."],
+    ["conversation-cache-disk-mib","cache","configuration/index.md","Disk budget for parked conversations. [running](../running.md#conversations-on-disk---conversation-cache-disk-mib)"],
+    ["conversation-cache-disk-queue-mib","cache","configuration/index.md","Most RAM the conversations on their way to the disk hold at one time; a conversation larger than this is not stored. [running](../running.md#conversations-on-disk---conversation-cache-disk-mib)"],
+    ["conversation-cache-disk-min-tokens","cache","configuration/index.md","Store on disk only conversations of at least this many tokens; RAM parking is unchanged."],
+    ["conversation-cache-dir","cache","configuration/index.md","Another folder for the disk tier."],
+    ["vision","media","configuration/index.md","Image input. A GPU number runs a sidecar on that card (a slice of its expert cache). `cpu` is slow. Needs a model with a vision projector. 32 MiB and 64 megapixels per image. [running](../running.md#vision---vision)"],
+    ["vision-exe","media","configuration/index.md","The sidecar encoder executable of a GPU-number or `cpu` `vision`. Default: `basalt-vision` (with the engine's suffix, `.exe` on Windows) beside the engine binary."],
+    ["image-url-host","media","configuration/image-sources.md","Разрешённые удалённые HTTP(S) источники изображений; влияет на допуск, не качество принятой картинки."],
+    ["image-dir","media","configuration/image-sources.md","Разрешённые каталоги удалённых файлов; влияет на допуск, не на декодирование."],
+    ["image-remote-only","media","configuration/image-sources.md","Применяет ограничения удалённых источников и к локальным запросам."],
+    ["video-max-tokens","media","configuration/index.md","The most image tokens one video takes over all its frames. Video needs `vision` and FFmpeg 6, 7, 8 or 9 on the machine. [running](../running.md#video)"],
+    ["control-vector","control","configuration/index.md","Flash-Next only. A vector at scale 1."],
+    ["control-vector-scaled","control","configuration/index.md","Flash-Next only. Vectors with their scales."],
+    ["control-vector-layer-range","control","configuration/index.md","Flash-Next only. Layers it applies to, inclusive."],
+    ["cvec-mode","control","configuration/index.md","Flash-Next only. `add`: h += s v. `project`: h -= s (h.v) v."],
+    ["cvec-dir","control","configuration/index.md","Flash-Next only. Each layer's own direction, or layer L's everywhere."],
+    ["top_p","sampling","configuration/sampling.md","Keep the smallest set reaching this probability. `1` is off."],
+    ["top_k","sampling","configuration/sampling.md","Keep the K likeliest tokens. `0` or `-1` is off."],
+    ["min_p","sampling","configuration/sampling.md","Drop tokens below `min_p` times the top token's probability."],
+    ["repetition_penalty","sampling","configuration/sampling.md","Multiplicative penalty on tokens in the window. `1` is off."],
+    ["presence_penalty","sampling","configuration/sampling.md","Flat, and count-based, penalties. `0` is off."],
+    ["frequency_penalty","sampling","configuration/sampling.md","Flat, and count-based, penalties. `0` is off."],
+    ["penalty_last_n","sampling","configuration/sampling.md","Window for the penalties (default 64)."],
+    ["relaxed_drafting","sampling","configuration/sampling.md","This request's relaxed-drafting threshold. `false` or `0` forces exact sampling."],
+    ["top_a","sampling","configuration/sampling.md","Keep tokens with p >= `top_a` * p_max². `0` is off. Needs `top_k` 1..64."],
+    ["xtc_probability","sampling","configuration/sampling.md","XTC (llama.cpp's): with chance `xtc_probability`, drop the top tokens at or above `xtc_threshold` and keep the tail - an anti-repetition cut drawn from its own random stream, so toggling it does not shift the picks. Needs `top_k` 1..64."],
+    ["xtc_threshold","sampling","configuration/sampling.md","XTC (llama.cpp's): with chance `xtc_probability`, drop the top tokens at or above `xtc_threshold` and keep the tail - an anti-repetition cut drawn from its own random stream, so toggling it does not shift the picks. Needs `top_k` 1..64."],
+    ["dynatemp_min","sampling","configuration/sampling.md","Koboldcpp's dynamic temperature: the temperature becomes `min + (max - min) * (the surviving list's normalized entropy)^exponent`. Off while min = max (the default). Needs `top_k` 1..64."],
+    ["dynatemp_max","sampling","configuration/sampling.md","Koboldcpp's dynamic temperature: the temperature becomes `min + (max - min) * (the surviving list's normalized entropy)^exponent`. Off while min = max (the default). Needs `top_k` 1..64."],
+    ["dynatemp_exponent","sampling","configuration/sampling.md","Koboldcpp's dynamic temperature: the temperature becomes `min + (max - min) * (the surviving list's normalized entropy)^exponent`. Off while min = max (the default). Needs `top_k` 1..64."],
+    ["smoothing_factor","sampling","configuration/sampling.md","Koboldcpp's smoothing: the divided logits reshape to `-(k*sf*(l-h)²) + (s*sf*(l-h)³) + h`, h their maximum, k = (3-curve)/2, s = (curve-1)/2. `smoothing_factor` 0 is off (the default); curve 1 is the linear-cubic default shape. Needs `top_k` 1..64."],
+    ["smoothing_curve","sampling","configuration/sampling.md","Koboldcpp's smoothing: the divided logits reshape to `-(k*sf*(l-h)²) + (s*sf*(l-h)³) + h`, h their maximum, k = (3-curve)/2, s = (curve-1)/2. `smoothing_factor` 0 is off (the default); curve 1 is the linear-cubic default shape. Needs `top_k` 1..64."],
+    ["thinking_temperature","sampling","configuration/sampling.md","The temperature of the reply's thinking block; `temperature` applies from the `</think>` tag on, and a request that sets this without `temperature` answers greedily. `0` is greedy thinking. The tag is read as one added token or as the ordinary tokens that spell it."],
+    ["mirostat","sampling","configuration/sampling.md","Not supported: mirostat's state spans the reply, which the speculative decode windows cannot follow. A request with `mirostat` > 0 is a 400."],
+    ["samplers_order","sampling","configuration/sampling.md","Only the default `rep_pen, top_k, top_a, tfs, typical, top_p, temp` is accepted (the engine's chain is fixed); anything else is a 400."],
+    ["tokens","diagnostic","configuration/diagnostics.md","The prompt as token ids."],
+    ["tokens-file","diagnostic","configuration/diagnostics.md","The prompt as token ids."],
+    ["max-new","diagnostic","configuration/diagnostics.md","Tokens to generate."],
+    ["greedy","diagnostic","configuration/diagnostics.md","Argmax decoding."],
+    ["stop-eos","diagnostic","configuration/diagnostics.md","Stop at an end-of-turn token."],
+    ["eos-ids","diagnostic","configuration/diagnostics.md","The end-of-turn tokens."],
+    ["image","diagnostic","configuration/diagnostics.md","A picture for the one-shot prompt: its embedding block goes before the prompt token at index N (every `--image` needs an `--image-at`; they rise and stay inside the prompt). `--image-pad-id` is the prompt token that stands for a picture's rows (`--serve`; default the pack's)."],
+    ["image-at","diagnostic","configuration/diagnostics.md","A picture for the one-shot prompt: its embedding block goes before the prompt token at index N (every `--image` needs an `--image-at`; they rise and stay inside the prompt). `--image-pad-id` is the prompt token that stands for a picture's rows (`--serve`; default the pack's)."],
+    ["image-pad-id","diagnostic","configuration/diagnostics.md","A picture for the one-shot prompt: its embedding block goes before the prompt token at index N (every `--image` needs an `--image-at`; they rise and stay inside the prompt). `--image-pad-id` is the prompt token that stands for a picture's rows (`--serve`; default the pack's)."],
+    ["vision-external","diagnostic","configuration/diagnostics.md","The server takes images whose embeddings come from `basalt-vision --model FILE` (the server's `vision` with a GPU number starts it)."],
+    ["list-flags","diagnostic","configuration/diagnostics.md","Print the flags this build accepts and exit, touching no GPU; the server asks for them to check a config."],
+    ["gpu-plan","diagnostic","configuration/diagnostics.md","Print the `--gpu`, `--gpu-mode` and `--gpu-share` choice as JSON and exit."],
+    ["stats","diagnostic","configuration/diagnostics.md","Per-token wall time, host phases and the pool's breakdown."],
+    ["no-pool","diagnostic","configuration/diagnostics.md","Skip the CPU expert pool: the GPU-only floor."],
+    ["no-capture","diagnostic","configuration/diagnostics.md","Run layers directly, not as graphs. Needs `--no-pool`."],
+    ["stage-timing","diagnostic","configuration/diagnostics.md","Per-stage shares by kernel count. Needs `--no-capture`."],
+    ["graph-only","diagnostic","configuration/diagnostics.md","Time the per-layer `pre` graphs only."],
+    ["gpu-only-full","diagnostic","configuration/diagnostics.md","Replay every graph and the head, no pool: the per-token GPU floor. Not with `gpu-mode split`."],
+    ["gpu-stages","diagnostic","configuration/diagnostics.md","Time each layer's three graphs, print, exit. Not with `gpu-mode split`."],
+    ["profile","diagnostic","configuration/diagnostics.md","GPU stage times per request. Not for A/B timing."],
+    ["wait-stats","diagnostic","configuration/diagnostics.md","Host wait times in the decode loop."],
+    ["gap-warnings","diagnostic","configuration/diagnostics.md","A warning line per decode gap over N ms (default 50), naming its cause; `all` drops the per-slot limit; at most 1000 lines an hour, then one capped line. `basalt serve --debug` turns it on."],
+    ["trace-ring","diagnostic","configuration/diagnostics.md","Flight recorder: keeps the last S s of trace events in RAM (default 10, at most 60), dumped to a JSON file by `POST /v1/trace`; the dumps open in [ui.perfetto.dev](https://ui.perfetto.dev). `basalt serve --debug` turns it on."],
+    ["trace-dir","diagnostic","configuration/diagnostics.md","Where the trace dumps go (default `basalt-traces`)."],
+    ["trace-gap-ms","diagnostic","configuration/diagnostics.md","A decode gap of MS ms or more dumps the flight recorder on its own too, at most once a minute."],
+    ["decode-timing","diagnostic","configuration/diagnostics.md","Qwen4: decode windows, host phases and adaptive swap bytes."],
+    ["draft-log","diagnostic","configuration/diagnostics.md","One line per verify window (width, accepted, time)."],
+    ["reproducible","diagnostic","configuration/diagnostics.md","Decisions that otherwise follow measured times use fixed costs: the draft policy prices a window by its size's prior shape, batch rounds take their fixed rules, the adaptive tier takes each step at a fixed round (waiting for its copies), the prompt split keeps its first cut, and the expert split plans with the link rate the driver reports (generation and width, not probed) and the pool's prior cost. Greedy requests replayed one at a time from the same start then repeat their text and expert placement; concurrent requests repeat only when they are admitted at the same windows. The elastic KV plans its expert-cache cuts from the free VRAM after startup checkpoint reservation (rounded to 32 MiB). If that query fails, it uses live room; otherwise only live room more than 256 MiB below the plan overrides it. Both fallbacks warn. It changes which path computes an expert (GPU or CPU), not the arithmetic of either. `qwen4exp` packs (Flash-Next, Qwen4-MoE) have all of these; other models the draft policy and batch rounds. For benchmarks. Config: `\"reproducible\": true` under `engine`."],
+    ["dump-residual","diagnostic","configuration/diagnostics.md","Write residual or head inputs as f32, for bisecting."],
+    ["dump-mixed","diagnostic","configuration/diagnostics.md","Write residual or head inputs as f32, for bisecting."],
+    ["dump-final-r","diagnostic","configuration/diagnostics.md","Write residual or head inputs as f32, for bisecting."],
+    ["dump-routing","diagnostic","configuration/diagnostics.md","Routed expert ids and weights per layer and position."],
+    ["spec-oracle","diagnostic","configuration/diagnostics.md","With `--spec N` on a pack without a drafter: draft from an expected continuation. The verify exactness test."],
+    ["prefill-until","diagnostic","configuration/diagnostics.md","Batch the first P prompt positions; run the rest teacher-forced."],
+    ["spec-corrupt","diagnostic","configuration/diagnostics.md","Replace every Nth draft with a wrong token, to test rejection."],
+    ["diag-batch-check","diagnostic","configuration/diagnostics.md","With N sessions (2 or more: `--max-running N`) and a prompt: every session's windows alone from a fresh start against the same windows in company from a fresh start, bitwise. A control pass then runs the company pass again and must match it ([batched decoding](../architecture/batching.md)). On Qwen4-35B-A3B with a two-card split and the pipeline on, two more passes run. The staged pass must match the company pass bitwise. The overlapped pass must match each session's window run alone (measured on Qwen4-35B-A3B only)."],
+    ["diag-gpu-check","diagnostic","configuration/diagnostics.md","With `--tokens-file`, `--max-new N` and two or more cards: the prompt and N greedy steps, each step's logits recorded (`--diag-gpu-trace FILE`) or compared with a reference run's (`--diag-gpu-ref FILE`, which feeds the reference's picks so every step sees the same context): bitwise steps, greedy identity, KLD (mean and worst step), top-1 ([several GPUs](../architecture/multi-gpu.md))."],
+    ["diag-gpu-cut","diagnostic","configuration/diagnostics.md","With `gpu-mode split`: the first layer of the second card, in place of the cut the shares make. One flag for every model."],
+    ["diag-gpu-same","diagnostic","configuration/diagnostics.md","Flash-Next with `gpu-mode split` and `--diag-gpu-cut L`: both stages of the split on GPU 0, the split's reference."],
+    ["diag-main-card-bits","diagnostic","configuration/diagnostics.md","Flash-Next: the other cards' stages run the main card's cuBLAS algorithms and plan by its SM count, so a peer's prompt stages and a split are bitwise against the main card (and `--diag-gpu-same`). A normal run lets each card use its own, which costs nothing and keeps the BF16 KLD level; the flag costs a little prefill speed."],
+    ["diag-fixed-experts","diagnostic","configuration/diagnostics.md","Flash-Next: a prompt's experts all run on the GPU and a window's verifiers see none in VRAM, so the CPU pool computes every window row; two placements of the same experts (a split and its `--diag-gpu-same` reference) then compute the same rows."],
+    ["diag-dump","diagnostic","configuration/diagnostics.md","DeepSeek and Inkling 2 Mini: write the drafter's block dumps into DIR (Inkling 2 Mini: `dspark.bin`, the screened picks against the exact head's)."],
+    ["diag-logits","diagnostic","configuration/diagnostics.md","Write each decoded row's logits (f32) to FILE: the prompt's last token and, with `--diag-serial-prompt`, every prompt token; with more than one row a window, no drafting."],
+    ["diag-serial-prompt","diagnostic","configuration/diagnostics.md","Run the prompt one token a step through the decode path."],
+    ["diag-rows","diagnostic","configuration/diagnostics.md","Hy4-flash and ERNIE-5.5-Flash: read the prompt in windows of exactly N rows."],
+    ["diag-tree-verify","diagnostic","configuration/diagnostics.md","Qwen3.8-27B: also run each plain verify window as a chain-shaped tree window and compare the two."],
+    ["diag-teacher","diagnostic","configuration/diagnostics.md","DeepSeek with `--spec-oracle`: teacher-forces the file's tokens and counts differing picks."],
+    ["diag-tier-frozen","diagnostic","configuration/diagnostics.md","Expert tier: no bus fetches and no promotions, so which experts run on the card never changes after load. A repeatability knob for reproducing or bisecting a run, not a way to fit more or go faster. One flag for every model."],
+    ["diag-drafter-gpu","diagnostic","configuration/diagnostics.md","DeepSeek: the card the drafter runs on."],
+    ["force-zero-doorbell","diagnostic","configuration/diagnostics.md","Scheduling test on a card that cannot hold every expert. The output is wrong by design."],
+    ["ple-delay-us","diagnostic","configuration/diagnostics.md","Fault injection: each n-gram row read completes no earlier than U microseconds. Settings of the table's reads (`ple-io`, `ple-row-cache`, `ple-inflight`) are in [configuration](index.md#expert-cache-and-memory)."],
+    ["diag-tier-ram","diagnostic","configuration/diagnostics.md","Hold N experts per layer in the RAM tier, and at most N per layer in the VRAM tier, whatever fits. For reproducing and bisecting placements."],
+    ["diag-tier-vram","diagnostic","configuration/diagnostics.md","Hold N experts per layer in the RAM tier, and at most N per layer in the VRAM tier, whatever fits. For reproducing and bisecting placements."],
+    ["quality","diagnostic","configuration/diagnostics.md","Run the quality suite against a stored BF16 `.safetensors` reference. [quality suite](../precision/quality-suite.md)"],
+    ["smoke","diagnostic","configuration/diagnostics.md","Quality suite: deterministic smoke slice (every 20th conversation shorter than 5,000 tokens)."],
+    ["quality-top","diagnostic","configuration/diagnostics.md","Quality suite: top-K ids written per row (`score_top=K`, 1..256)."],
+    ["quality-role","diagnostic","configuration/diagnostics.md","Quality suite: rows to score (`assistant`, `other`, or `all`)."],
+    ["quality-max-context","diagnostic","configuration/diagnostics.md","Quality suite: `--max-context N` for the engine (unless overridden after `--`) and skip longer conversations."],
+    ["quality-boot","diagnostic","configuration/diagnostics.md","Quality suite: conversation-level bootstrap resamples (fixed seed 0)."],
+    ["kld","diagnostic","configuration/diagnostics.md","Run the wikitext PPL/KLD/top-1 gate through decode. [wikitext KLD](../precision/quality.md#wikitext-kld)"],
+    ["kld-base","diagnostic","configuration/diagnostics.md","The llama.cpp KL-divergence base for `--kld`."],
+    ["kld-t","diagnostic","configuration/diagnostics.md","Tokens per verify window in `--kld`."],
+    ["ppl-base","diagnostic","configuration/diagnostics.md","Base file for `ppl=` requests (wikitext KLD), and where `ppl=` and `score=` requests write rows."],
+    ["ppl-out","diagnostic","configuration/diagnostics.md","Base file for `ppl=` requests (wikitext KLD), and where `ppl=` and `score=` requests write rows."],
+    ["ppl","diagnostic","configuration/diagnostics.md","Wikitext KLD gate: score chunk K; window width T."],
+    ["ppl_t","diagnostic","configuration/diagnostics.md","Wikitext KLD gate: score chunk K; window width T."],
+    ["score","diagnostic","configuration/diagnostics.md","Teacher-force the request's own ids and write the rows from position N to `--ppl-out` with their K likeliest ids (0: the whole row). [quality suite](../precision/quality-suite.md)"],
+    ["score_top","diagnostic","configuration/diagnostics.md","Teacher-force the request's own ids and write the rows from position N to `--ppl-out` with their K likeliest ids (0: the whole row). [quality suite](../precision/quality-suite.md)"],
+    ["set","diagnostic","configuration/diagnostics.md","Replace or add engine arguments (repeatable)."],
+    ["engine","diagnostic","configuration/diagnostics.md","Binary and fixtures."],
+    ["fixtures","diagnostic","configuration/diagnostics.md","Binary and fixtures."],
+    ["json","diagnostic","configuration/diagnostics.md","Output format."],
+    ["power-label","diagnostic","configuration/diagnostics.md","The power limit to print."],
+    ["logs","diagnostic","configuration/diagnostics.md","Logs, window stats, command printing."],
+    ["no-windows","diagnostic","configuration/diagnostics.md","Logs, window stats, command printing."],
+    ["print-command","diagnostic","configuration/diagnostics.md","Logs, window stats, command printing."],
+    ["hardware","diagnostic","configuration/diagnostics.md","Measure CPU, RAM and each GPU's link, then exit."],
+    ["community","diagnostic","configuration/diagnostics.md","The community preset and its row, which names the model ([community runs](../community.md))."],
+    ["submitter","diagnostic","configuration/diagnostics.md","The community preset and its row, which names the model ([community runs](../community.md))."],
+    ["community-dir","diagnostic","configuration/diagnostics.md","The community preset and its row, which names the model ([community runs](../community.md))."],
+    ["vram","diagnostic","configuration/diagnostics.md","VRAM to plan within."],
+    ["dense","diagnostic","configuration/diagnostics.md","Bytes of dense weights, embedding and workspace."],
+    ["embd","diagnostic","configuration/diagnostics.md","Bytes of dense weights, embedding and workspace."],
+    ["workspace","diagnostic","configuration/diagnostics.md","Bytes of dense weights, embedding and workspace."],
+    ["state","diagnostic","configuration/diagnostics.md","Bytes of non-evictable state."],
+    ["pool","diagnostic","configuration/diagnostics.md","Set the expert budget directly."],
+    ["version","server","configuration/index.md","Версия схемы JSON; не версия движка и не параметр генерации."],
+    ["peer-exclusive","experts","configuration/index.md","При нехватке RAM не дублирует на хосте экспертов второго GPU. Auto зависит от свободной RAM и размещения."],
+    ["resident","experts","configuration/index.md","Автоматический объём RAM для нерезидентных экспертов; явный resident-budget-gib имеет приоритет."],
+    ["pool-affinity","experts","configuration/index.md","Привязка потоков пула; в auto зависит от платформы."],
+    ["pool-workers","experts","configuration/index.md","Число CPU-воркеров, auto по физическим ядрам. Проверять prefill и обмен экспертов."],
+    ["max_tokens","maxout","configuration/sampling.md","Потолок thinking и выхода; 0 или −1 — остаток окна."],
+    ["max_completion_tokens","maxout","configuration/sampling.md","Альтернативное поле потолка генерации для Chat Completions."],
+    ["stop","maxout","configuration/sampling.md","Останавливает вывод на заданной последовательности; влияет на фактическую длину ответа."],
+    ["logit_bias","sampling","configuration/sampling.md","Меняет логиты заданных токенов; relaxed-drafting не действует."],
+    ["enable_thinking","maxout","configuration/sampling.md","Запрос может включить или выключить thinking; проектный wrapper принудительно задаёт свой режим."],
+    ["reasoning_effort","maxout","configuration/sampling.md","Уровень со стороны запроса; правило приоритетов в sampling.md, wrapper может его переопределить."],
+    ["reasoning_budget_tokens","maxout","configuration/sampling.md","Явный бюджет запроса заменяет серверный; неположительный явный бюджет отключает ограничение answer-room."],
+    ["thinking_budget_tokens","maxout","configuration/sampling.md","Альтернативное поле бюджета, уступает reasoning_budget_tokens."],
+    ["reasoning_budget","maxout","configuration/sampling.md","0 — thinking off, −1 — без лимита, положительное значение задаёт бюджет и уровень, если нет явного уровня."],
+    ["thinking.budget_tokens","maxout","configuration/sampling.md","Бюджет Anthropic Messages; уступает остальным явным ключам бюджета."],
+    ["chat_template_kwargs.reasoning_effort","maxout","configuration/sampling.md","Приоритет над reasoning_effort, если ничто не отключает thinking."],
+    ["chat_template_kwargs.preserve_reasoning","prefill","configuration/sampling.md","Возвращает thinking прошлых ходов в промпт; меняет его длину и содержание."],
+    ["return_progress","diagnostic","configuration/sampling.md","Стримит total/cache/processed/time_ms при чтении промпта; источник данных о префиксе, не ускоритель."],
+    ["logprobs","diagnostic","configuration/sampling.md","Диагностика вероятностей, не меняет токены; у вычисления есть небольшая цена."],
+    ["top_logprobs","diagnostic","configuration/sampling.md","Число альтернатив с вероятностями (0–20) в Chat Completions."],
+    ["response_format","request","configuration/sampling.md","JSON или JSON Schema; зависит от grammar. Валидность формата не гарантирует правильный ответ."],
+    ["tools","request","configuration/models.md","Объявления инструментов входят в шаблон; исполнение вызова за пределами модели."],
+    ["tool_choice","request","configuration/index.md#allowed-tools-in-responses-requests","Определяет доступность и обязательность вызова; в Responses можно дать подмножество разрешённых инструментов."],
+    ["grammar_schema","request","configuration/sampling.md","Пользовательская JSON Schema вместо response_format; требует gbnf-grammar, несовместима с tools."],
+    ["request.grammar","request","configuration/sampling.md","Пользовательская GBNF вместо response_format; требует gbnf-grammar, несовместима с tools."],
+    ["session_id","cache","running.md#session-affinity","Помогает выбрать слот с историей; не гарантирует попадание в кэш."],
+    ["document","media","configuration/documents.md","PDF/текст разворачиваются в промпт; изображения страниц требуют vision. Могут вырасти prefill и длина контекста."],
+    ["media-cache","media","architecture/serving.md","Диагностический кэш эмбеддингов при dynamic vision; экономит повторное кодирование без подмены токенов."],
+    ["answer_now","maxout","configuration/sampling.md#answer-now","Клиент может завершить thinking; задержка зависит от текущего окна декодирования."],
+    ["POST /sleep","load","running.md#external-gpu-ownership-post-sleep-and-post-wake","Приостановка для внешнего владельца GPU; не параметры содержания ответа."],
+    ["POST /v1/vram","experts","running.md#lending-vram-post-v1vram","Может изменить объём GPU-кэша между запросами при vram-elastic; не ускоритель по умолчанию."]
+  ];
+
   const MODEL = {
-    version: "1.0.0",
+    version: "2.0.0",
     calibrated: "2026-12-06",
     stand: "2× RTX 5060 Ti 16 GB · Basalt 0.7.0 · NVFP4-DQ6_K · 262144",
     anchors: {
@@ -327,29 +635,37 @@ details.method .body li{margin:3px 0}
       maxContext: 262144, maxRunning: 1, fitMaxTokens: true, vision: "dynamic",
       reasoning: "xhigh", temperature: 0.6, topP: 0.8, topK: 20, minP: 0,
       presence: 0, frequency: 0, repetition: 1.0, seed: null, lossy: false, relaxed: false,
-      promptTokens: 64, maxTokens: 32768, expectedTokens: 2048, clients: 1, image: false
+      promptTokens: 64, prefixTokens: 0, maxTokens: 32768, answerTokens: 512, thinkingTokens: 1536,
+      clients: 1, image: false, format: "text", logitBias: false,
+      answerRoom: null, reasoningBudget: 0, grammar: true, promptCache: 6, checkpointPool: 2048
     },
-    baseline: { maxRunning: 4, temperature: 1.0, topP: 0.95 },
+    baseline: { maxRunning: 4, temperature: 1.0, topP: 0.95, checkpointPool: 4096 },
     controls: [
       { id: "scenario", title: "Сценарий запроса", items: [
-        { id: "promptTokens", label: "длина промпта", type: "range", min: 0, max: 262144, step: 1024, fmt: "int", unit: "ток.", help: "Сколько токенов в промпте: от этого зависит prefill и падение decode на длинном контексте.", conf: "сценарий" },
-        { id: "maxTokens", label: "max_tokens", type: "range", min: 256, max: 65536, step: 256, fmt: "int", unit: "ток.", help: "Потолок ответа; Claude Code шлёт 32768. answer-room auto резервирует часть под ответ.", conf: "сценарий" },
-        { id: "expectedTokens", label: "ожидаемый ответ", type: "range", min: 256, max: 8192, step: 128, fmt: "int", unit: "ток.", help: "Сколько токенов модель реально пишет вместе с thinking: от этого зависит TTFA.", conf: "сценарий" },
-        { id: "clients", label: "одновременных клиентов", type: "range", min: 1, max: 4, step: 1, fmt: "int", unit: "", help: "Больше клиентов, чем слотов, — очередь; TTFA умножается на Q/S.", conf: "сценарий" },
-        { id: "image", label: "есть изображение", type: "toggle", help: "Для кодинга почти всегда выключено; картинка заимствует кэш экспертов.", conf: "сценарий" }
+        { id: "promptTokens", label: "полный промпт", type: "range", min: 0, max: 262144, step: 1, fmt: "int", unit: "ток.", help: "Включая системный промпт, историю, шаблон и токены изображения. Учитывается весь при проверке окна.", conf: "сценарий" },
+        { id: "prefixTokens", label: "переиспользованный префикс", type: "range", min: 0, max: 262144, step: 1, fmt: "int", unit: "ток.", help: "Сколько токенов фактически взято из кэша, а не только совпало в тексте. Экономит prefill, но не контекст.", conf: "сценарий" },
+        { id: "maxTokens", label: "max_tokens", type: "range", min: -1, max: 262144, step: 1, fmt: "int", unit: "ток.", help: "Потолок генерации: thinking и видимый выход. 0 и −1 — весь остаток контекста.", conf: "правило 0.7.3" },
+        { id: "answerTokens", label: "ожидаемый видимый выход", type: "range", min: 1, max: 32768, step: 1, fmt: "int", unit: "ток.", help: "Текст ответа или токены вызова. Не сокращается от выключения thinking.", conf: "сценарий" },
+        { id: "thinkingTokens", label: "ожидаемый thinking", type: "range", min: 0, max: 65536, step: 1, fmt: "int", unit: "ток.", help: "Оценка для xhigh. Для low/medium калькулятор масштабирует только эту часть эвристически.", conf: "сценарий" },
+        { id: "clients", label: "одновременно прибывшие клиенты", type: "range", min: 1, max: 64, step: 1, fmt: "int", unit: "", help: "Показываем ожидание последнего клиента при равных запросах, без симуляции батчинга.", conf: "сценарий" },
+        { id: "format", label: "режим генерации", type: "select", options: [["text","свободный текст / код"],["json","JSON или JSON Schema"],["tools","вызов инструментов"]], help: "Определяет применимость grammar и relaxed-drafting. Оценка точности для кода не подходит для JSON и вызовов.", conf: "сценарий" },
+        { id: "image", label: "есть изображение", type: "toggle", help: "Нужно vision. Токены изображения включаются в полный промпт; время энкодера отдельно не оценивается.", conf: "сценарий" },
+        { id: "logitBias", label: "задан logit_bias", type: "toggle", help: "Учитывается как условие отключения relaxed-drafting. Значения смещений калькулятор не моделирует.", conf: "правило 0.7.3" }
       ]},
       { id: "context", title: "Контекст и слоты", items: [
-        { id: "maxContext", label: "max-context", type: "range", min: 32768, max: 262144, step: 1024, fmt: "tokens", unit: "ток.", help: "Окно. 262144 — обученный предел. На одном слоте elastic ceiling ровно 262144.", conf: "измерено" },
+        { id: "maxContext", label: "max-context", type: "range", min: 8192, max: 262144, step: 1024, fmt: "tokens", unit: "ток.", help: "Окно. 262144 — обученный предел. На одном слоте elastic ceiling ровно 262144.", conf: "измерено" },
         { id: "maxRunning", label: "max-running", type: "range", min: 1, max: 8, step: 1, fmt: "int", unit: "", help: "Слоты. Каждый лишний слот — ~0.11 GiB KV и 64 MiB host RAM; больше слотов — меньше кэш экспертов.", conf: "измерено/выведено" },
-        { id: "fitMaxTokens", label: "fit-max-tokens", type: "toggle", help: "Обрезать max_tokens по остатку контекста вместо ошибки 400.", conf: "выведено" }
+        { id: "fitMaxTokens", label: "fit-max-tokens", type: "toggle", help: "Уменьшить потолок генерации до остатка. Сам промпт не обрезается.", conf: "выведено" }
       ]},
       { id: "reasoning", title: "Рассуждение", items: [
-        { id: "reasoning", label: "reasoning-effort", type: "select", options: [["none","none"],["low","low"],["medium","medium"],["xhigh","xhigh"]], help: "xhigh — самый глубокий уровень. high и max движок отображает в xhigh; числа не принимаются.", conf: "измерено/выведено" }
+        { id: "reasoning", label: "reasoning-effort", type: "select", options: [["none","none"],["low","low"],["medium","medium"],["xhigh","xhigh"]], help: "xhigh — самый глубокий уровень. high и max движок отображает в xhigh; числа не принимаются.", conf: "измерено/выведено" },
+        { id: "reasoningBudget", label: "reasoning-budget-tokens", type: "range", min: 0, max: 65536, step: 1, fmt: "int", unit: "ток.", help: "Серверный бюджет thinking. 0 — отдельный лимит не задан; бюджет запроса может его переопределить.", conf: "правило 0.7.3" },
+        { id: "answerRoom", label: "answer-room", type: "autoNumber", min: 0, max: 262144, step: 1, fmt: "int", unit: "ток.", help: "Пустое поле = auto. Число — резерв под ответ; 0 отключает резерв.", conf: "правило 0.7.3" }
       ]},
       { id: "sampling", title: "Сэмплеры", items: [
-        { id: "temperature", label: "temperature", type: "range", min: 0, max: 2, step: 0.05, fmt: "dec2", unit: "", help: "0 — greedy: точность и повторяемость максимальны, разнообразие нулевое. 0.6 — кодинговый профиль.", conf: "0 измерено, кривая эвристика" },
+        { id: "temperature", label: "temperature", type: "range", min: 0, max: 2, step: 0.05, fmt: "dec2", unit: "", help: "0 — greedy: без случайной выборки, но без гарантии качества или побитового совпадения. 0.6 — кодинговый профиль.", conf: "0 измерено, кривая эвристика" },
         { id: "topP", label: "top-p", type: "range", min: 0.1, max: 1, step: 0.01, fmt: "dec2", unit: "", help: "Ядро вероятностей. 1 — выключено; 0.8 — кодинговый профиль. Применяется после top-k, до temperature.", conf: "эвристика" },
-        { id: "topK", label: "top-k", type: "range", min: 1, max: 64, step: 1, fmt: "int", unit: "", help: "Оставить K самых вероятных. Обязателен для опциональных сэмплеров (1..64).", conf: "эвристика" },
+        { id: "topK", label: "top-k", type: "range", min: -1, max: 256, step: 1, fmt: "int", unit: "", help: "Оставить K самых вероятных. 0 и −1 отключают отсечение. Для опциональных сэмплеров нужен top-k 1..64.", conf: "эвристика" },
         { id: "minP", label: "min-p", type: "range", min: 0, max: 0.5, step: 0.01, fmt: "dec2", unit: "", help: "Порог относительно лидера. 0 — выключено; >0.05 при узком top-p сужает выбор дважды.", conf: "эвристика" },
         { id: "presence", label: "presence-penalty", type: "range", min: 0, max: 1, step: 0.05, fmt: "dec2", unit: "", help: "Штраф за присутствие токена. Для кода 0: имена и скобки повторяются законно.", conf: "эвристика" },
         { id: "frequency", label: "frequency-penalty", type: "range", min: 0, max: 1, step: 0.05, fmt: "dec2", unit: "", help: "Штраф по частоте. Для кода 0 по той же причине.", conf: "эвристика" },
@@ -359,60 +675,182 @@ details.method .body li{margin:3px 0}
       { id: "vision", title: "Изображения", items: [
         { id: "vision", label: "vision", type: "select", options: [["dynamic","dynamic"],["off","off"]], help: "dynamic держит 869 MiB pinned-памяти и до 1.55 GiB кэша на картинку; для текста не нужен.", conf: "измерено/выведено" }
       ]},
-      { id: "advanced", title: "Advanced / lossy", collapsed: true, items: [
-        { id: "lossy", label: "route-tail-skip 7", type: "toggle", help: "Lossy: пропускает эксперта, которого нет ни на одной карте, если он последний в окне. +15% decode, но выход меняется.", conf: "замер +15%, lossy" },
-        { id: "relaxed", label: "relaxed-drafting 0.5", type: "toggle", help: "Lossy: принимает черновик с вероятностью ≥0.5. Меняет сэмплированный выход; greedy, JSON и tool-calls остаются точными.", conf: "эвристика, lossy" }
+      { id: "advanced", title: "Кэш, формат и экспериментальные флаги", collapsed: true, items: [
+        { id: "promptCache", label: "prompt-cache", type: "range", min: 0, max: 16, step: 1, fmt: "int", unit: "", help: "Максимум checkpoints на разговор; 0 — не переиспользуем префикс в модели калькулятора.", conf: "правило 0.7.3" },
+        { id: "checkpointPool", label: "checkpoint-pool-mib", type: "range", min: 256, max: 8192, step: 1, fmt: "int", unit: "MiB", help: "Бюджет общей pinned RAM. Вероятность попадания в кэш не предсказывается.", conf: "правило 0.7.3" },
+        { id: "grammar", label: "grammar", type: "toggle", help: "Ограничивает формат JSON и tool calls, но не проверяет смысл аргументов.", conf: "правило 0.7.3" },
+        { id: "lossy", label: "route-tail-skip 7", type: "toggle", help: "Lossy: пропускает эксперта, которого нет ни на одной карте, если он достаточно низко ранжирован во всех позициях окна. +15% — один исторический замер, не прогноз.", conf: "замер +15%, lossy" },
+        { id: "relaxed", label: "relaxed-drafting 0.5", type: "toggle", help: "Порог 0.5 меняет сэмплированный выход; не применяется в greedy, JSON, tool calls и с logit_bias. Скорость не оценена.", conf: "правило 0.7.3, lossy" }
       ]}
     ],
     factors: [
       { id: "ctx", metric: "speed", label: "длина контекста", formula: "1 − 0.31·L/262144", anchor: "83.2 при L≈0; 63.7 при 198 093", confidence: "2 замера, форма эвристика" },
-      { id: "slots", metric: "speed", label: "слоты (A/B whole-config)", formula: "S=1→1.0; S=4→0.855 (короткий) / 0.937 (198k)", anchor: "71.18 vs 83.22; 59.7 vs 63.7", confidence: "замер A/B, смешано: слоты+пул+сэмплеры" },
+      { id: "slots", metric: "speed", label: "слоты (A/B whole-config)", formula: "S=1→1.0; S=4→0.855 (короткий) / 0.937 (198k)", anchor: "71.18 vs 83.22; 59.7 vs 63.7", confidence: "замер A/B, смешано: слоты+prefill+пул+сэмплеры" },
       { id: "vision", metric: "speed", label: "vision + изображение", formula: "1.0 текст; 0.85 картинка", anchor: "869 MiB pinned; до 1.55 GiB кэша", confidence: "память измерена, скорость эвристика" },
-      { id: "lossy", metric: "speed", label: "route-tail-skip 7", formula: "×1.15", anchor: "113.0 vs 98.1 t/s на этом паке", confidence: "замер, lossy" },
-      { id: "relaxed", metric: "speed", label: "relaxed-drafting 0.5", formula: "×1.05", anchor: "на IQ3_XXS +10–20% при P 0.5–0.2", confidence: "эвристика, lossy" },
-      { id: "width", metric: "accuracy", label: "ширина сэмплинга", formula: "W = (T/0.6)·min(P/0.8, ln(K+1)/ln21)·(1−1.2M)·overprune", anchor: "reference W=1 → 100; T=0/K=1 → 1", confidence: "reference 24/24, кривая эвристика" },
-      { id: "effort", metric: "accuracy", label: "reasoning-effort", formula: "none .82 / low .90 / medium .96 / xhigh 1.0", anchor: "xhigh 24/24", confidence: "xhigh измерен, остальное эвристика" },
+      { id: "width", metric: "accuracy", label: "ширина сэмплинга", formula: "W = (T/0.6)·min(P/0.8, ln(K+1)/ln21)·(1−1.2M)·overprune", anchor: "W=1 и greedy → коэффициент 1 по условной шкале", confidence: "эвристика" },
+      { id: "effort", metric: "accuracy", label: "reasoning-effort", formula: "none .82 / low .90 / medium .96 / xhigh 1.0", anchor: "24/24 Python-выражений на xhigh-opt при T0", confidence: "замер только для якоря; коэффициенты эвристические" },
       { id: "penalties", metric: "accuracy", label: "штрафы", formula: "exp(−3(RP−1))·exp(−0.8PR)·exp(−0.5FP)", anchor: "порядок сэмплера: штрафы первыми", confidence: "эвристика" },
-      { id: "budget", metric: "accuracy", label: "бюджет ответа", formula: "0.70+0.30·min(1, room/need)", anchor: "answer-room auto = min(max(512, cap/4), cap/2)", confidence: "формула выведена, штраф эвристика" },
+      { id: "budget", metric: "accuracy", label: "бюджет ответа", formula: "0.70+0.30·(поместившийся / ожидаемый выход)", anchor: "answer-room auto = min(max(512, cap/4), cap/2)", confidence: "формула выведена, штраф эвристика" },
       { id: "ctxAcc", metric: "accuracy", label: "контекст > 200k", formula: "1 − 0.03·(L−200000)/62144", anchor: "−3% на 262144", confidence: "эвристика" },
-      { id: "lossyAcc", metric: "accuracy", label: "route-tail-skip 7", formula: "×0.96", anchor: "флаг lossy", confidence: "эвристика, lossy" },
-      { id: "relaxedAcc", metric: "accuracy", label: "relaxed-drafting 0.5", formula: "×0.97", anchor: "флаг lossy", confidence: "эвристика, lossy" },
       { id: "visionAcc", metric: "accuracy", label: "vision (текст)", formula: "1.0", anchor: "эмбеддинги бит-в-бит", confidence: "измерено для текста" },
       { id: "slotsStab", metric: "stability", label: "слоты", formula: "1 / .98 / .95 / .91", anchor: "0.34 GiB за 3 слота", confidence: "VRAM измерен, риск эвристика" },
       { id: "cap", metric: "stability", label: "потолок KV", formula: "ceiling = C·(1+0.405(S−1))", anchor: "262144 / 580608", confidence: "якоря замер, промежуток выведен" },
       { id: "ctxStab", metric: "stability", label: "контекст и заполнение", formula: "(1−0.04C/262144)·(1−0.10L/C)", anchor: "1 слот: 988 MiB свободно", confidence: "эвристика" },
       { id: "visionStab", metric: "stability", label: "vision", formula: "off 1.0; dynamic текст .98; картинка .88", anchor: "869 MiB + 1.55 GiB", confidence: "память измерена" },
-      { id: "fit", metric: "stability", label: "fit-max-tokens", formula: "1.0 / 0.75", anchor: "clamp вместо 400", confidence: "выведено" },
-      { id: "budgetStab", metric: "stability", label: "бюджет ответа", formula: "0.85+0.15·min(1, room/need)", anchor: "answer-room", confidence: "выведено" },
-      { id: "temp", metric: "repeatability", label: "temperature", formula: "exp(−0.9T)", anchor: "T=0 → 100", confidence: "T=0 измерен, кривая эвристика" },
+      { id: "fit", metric: "stability", label: "fit-max-tokens", formula: "допуск или отказ", anchor: "clamp вместо 400", confidence: "выведено" },
+      { id: "budgetStab", metric: "stability", label: "бюджет ответа", formula: "0.85+0.15·(поместившийся / ожидаемый выход)", anchor: "answer-room", confidence: "выведено" },
+      { id: "temp", metric: "repeatability", label: "temperature", formula: "exp(−0.9T)", anchor: "T=0 убирает случайную выборку", confidence: "эвристика" },
       { id: "widthRep", metric: "repeatability", label: "ширина выборки", formula: "1−0.10·ln W", anchor: "W=1 → 1", confidence: "эвристика" },
       { id: "slotsRep", metric: "repeatability", label: "слоты", formula: "1 / .95 / .90 / .85", anchor: "порядок прихода запросов", confidence: "эвристика" },
       { id: "visionRep", metric: "repeatability", label: "vision", formula: "текст .97; картинка .90", anchor: "placement меняет биты", confidence: "эвристика" },
       { id: "ctxRep", metric: "repeatability", label: "заполнение контекста", formula: "1−0.08·L/C", anchor: "—", confidence: "эвристика" },
       { id: "effortRep", metric: "repeatability", label: "reasoning-effort", formula: "none 1.05 / low 1.0 / medium .96 / xhigh .92", anchor: "xhigh длиннее", confidence: "эвристика" },
-      { id: "lossyRep", metric: "repeatability", label: "route-tail-skip 7", formula: "×0.94", anchor: "флаг lossy", confidence: "эвристика, lossy" },
-      { id: "relaxedRep", metric: "repeatability", label: "relaxed-drafting 0.5", formula: "×0.96", anchor: "флаг lossy", confidence: "эвристика, lossy" }
     ],
+    scenarios: {
+      short: { label: "Короткая правка", state: { promptTokens: 2048, answerTokens: 384, thinkingTokens: 512, maxTokens: 4096 } },
+      long: { label: "Длинный репозиторий", state: { promptTokens: 198093, maxTokens: 32768, answerTokens: 1536, thinkingTokens: 3072 } },
+      warm: { label: "Повторный запрос с тёплым префиксом", state: { promptTokens: 198093, prefixTokens: 196608, maxTokens: 32768, answerTokens: 1536, thinkingTokens: 3072 } },
+      structured: { label: "Структурированный ответ", state: { promptTokens: 2048, maxTokens: 2048, answerTokens: 256, thinkingTokens: 384, format: "json" } },
+      concurrent: { label: "Четыре клиента", state: { promptTokens: 4096, maxTokens: 8192, answerTokens: 512, thinkingTokens: 1024, clients: 4 } },
+      image: { label: "Запрос с картинкой", state: { promptTokens: 4096, maxTokens: 8192, answerTokens: 512, thinkingTokens: 1024, image: true } }
+    },
     presets: {
-      current: { label: "xhigh-opt", desc: "текущая конфигурация", state: {} },
-      checkpoint: { label: "checkpoint default", desc: "4 слота, T1.0 / P0.95", state: { maxRunning: 4, temperature: 1.0, topP: 0.95 } },
-      stability: { label: "стабильность", desc: "200k, vision off, T0.4", state: { maxContext: 200000, vision: "off", temperature: 0.4, topP: 0.9, maxRunning: 1 } },
-      accuracy: { label: "точность", desc: "greedy, xhigh, vision off", state: { temperature: 0, topP: 0.95, minP: 0, presence: 0, frequency: 0, repetition: 1.0, vision: "off", maxRunning: 1 } },
-      speed: { label: "скорость", desc: "lossy, 1 слот, T0.8", state: { lossy: true, relaxed: false, maxRunning: 1, temperature: 0.8, topP: 0.9 } }
+      current: { label: "xhigh-opt", status: "база · замер 0.7.0", desc: "Сложный код без lossy-ускорений: 1 слот, xhigh, T0.6/P0.8, int8. Цена — время thinking и очередь при конкуренции.", state: {} },
+      checkpoint: { label: "checkpoint default", status: "историческое A/B · 0.7.0", desc: "Историческое плечо сравнения, не дефолт движка: 4 слота, T1.0/P0.95, пул 4096 MiB. Сравнение меняет несколько факторов.", state: { maxRunning: 4, temperature: 1, topP: 0.95, checkpointPool: 4096 } },
+      stability: { label: "Запас ресурсов", desc: "Текстовые задачи: 200 000 токенов, vision off, 1 слот, T0.4/P0.9. Меньше окно и нет картинок.", state: { maxContext: 200000, vision: "off", temperature: 0.4, topP: 0.9 } },
+      accuracy: { label: "Greedy-контроль", desc: "Контроль без случайной выборки: T0, xhigh, vision off. Не означает лучшей точности; меньше разнообразия.", state: { temperature: 0, topP: 0.95, vision: "off" } },
+      speed: { label: "Эксперимент: route-tail-skip 7", desc: "A/B с пропуском экспертов, 1 слот, T0.8/P0.9. Выход меняется; скорость и качество нужно заново измерить.", state: { lossy: true, temperature: 0.8, topP: 0.9 } },
+      quick: { label: "Быстрая правка", desc: "1 слот, thinking и vision off, T0.6/P0.8, без lossy. Для простых правок; сложные задачи могут пострадать.", state: { reasoning: "none", vision: "off" } },
+      seeded: { label: "Повторяемый A/B", desc: "1 слот, seed 42, T0.6/P0.8, без lossy. Повторять ту же историю и порядок без параллельных запросов.", state: { seed: 42 } },
+      concurrent: { label: "Четыре клиента", desc: "4 слота без изменения сэмплеров и без lossy. Меньше очередь; проверить суммарный throughput, KV и запас памяти.", state: { maxRunning: 4 } },
+      long: { label: "Длинная сессия", desc: "262 144, int8, 1 слот, fit и checkpoints, vision off. Сравнить холодный и тёплый префиксы; проверить остаток для выхода.", state: { vision: "off" } },
+      structured: { label: "JSON и инструменты", desc: "Grammar on, greedy, thinking off, 1 слот, без lossy. Для короткого структурированного вывода, не гарантия корректных аргументов.", state: { reasoning: "none", temperature: 0 } }
     },
     limits: [
       "Нет формулы, которая точно предсказывает tok/s: модель откалибрована по нескольким замерам и показывает направления.",
-      "A/B xhigh ↔ xhigh-opt менял слоты, пул чекпоинтов и сэмплеры одновременно; эффект слотов помечен «whole-config».",
-      "Один раунд на плечо; разброс в карточках — оценка неопределённости, не доверительный интервал.",
+      "A/B xhigh ↔ xhigh-opt менял слоты, prefill, пул чекпоинтов и сэмплеры одновременно; эффект слотов помечен «whole-config».",
+      "Один раунд на плечо; ±8% на кривой контекста — условная полоса, не доверительный интервал.",
       "Повторяемость на Flash-Next зависит от истории сессии и адаптивного размещения экспертов; seed помогает только при той же истории и порядке.",
       "Числа сняты на 2× RTX 5060 Ti 16 GB, Basalt 0.7.0, NVFP4-DQ6_K, 262144; на другом железе или паке они другие.",
-      "Точность 100 — это верхняя точка относительного эталона (24/24 в проверке), а не вероятность правильного кода."
+      "Точность 100 — условный верх индекса. Один исторический тест: 24/24 Python-выражений при T0; он не калибрует качество на задачах и сэмплерах."
     ]
   };
 
+  const PHASES = {
+    request: "Сценарий и формат", server: "Сервер и допуск", load: "Модель / GPU", context: "Контекст и KV",
+    experts: "Размещение экспертов", prefill: "Чтение промпта", decode: "Drafting и routing", slots: "Слоты и watchdog",
+    cache: "Кэш разговоров", media: "Медиа", control: "Управляющие векторы", sampling: "Сэмплинг", maxout: "Thinking и выход", diagnostic: "Диагностика"
+  };
+  const CRITERIA = ["speed", "ttfa", "accuracy", "stability", "repeatability"];
+  // Rows map UI keys to canonical documented names and a counterfactual when the pinned value is the same.
+  const CONTROL_DEPS = {
+    promptTokens: ["promptTokens",32768,"st rq qu op ms"], prefixTokens: ["prefixTokens",0,"- rq - mr -"],
+    maxTokens: ["max_tokens",4096,"- rq qu op -"], answerTokens: ["answerTokens",2048,"- rq qu op -"],
+    thinkingTokens: ["thinkingTokens",4096,"- rq di op di"], clients: ["clients",4,"di rq - mr rp"],
+    format: ["response_format","json","dr rq qu op rp"], image: ["scenario.image",true,"st rq qu op rp"],
+    logitBias: ["logit_bias",true,"dr rq qu - rp"], maxContext: ["max-context",131072,"mr rq di op di"],
+    maxRunning: ["max-running",4,"st rq - mr rp"], fitMaxTokens: ["fit-max-tokens",false,"- rq qu op -"],
+    reasoning: ["reasoning-effort","none","- rq qu op rp"], reasoningBudget: ["reasoning-budget-tokens",256,"- rq qu op di"],
+    answerRoom: ["answer-room",0,"- rq qu op di"], temperature: ["temperature",0,"dr di qu di rp"],
+    topP: ["top-p",1,"dr di qu di rp"], topK: ["top-k",1,"dr di qu di rp"], minP: ["min-p",0.1,"dr di qu di rp"],
+    presence: ["presence-penalty",0.2,"dr di qu di rp"], frequency: ["frequency-penalty",0.2,"dr di qu di rp"],
+    repetition: ["repetition-penalty",1.1,"dr di qu di rp"], seed: ["seed",42,"- di di - rp"],
+    vision: ["vision","off","mr rq di op rp"], promptCache: ["prompt-cache",0,"mr rq - mr di"],
+    checkpointPool: ["checkpoint-pool-mib",4096,"mr rq - mr di"], grammar: ["grammar",false,"dr rq qu op di"],
+    lossy: ["route-tail-skip",true,"st di qu di rp"], relaxed: ["relaxed-drafting",true,"st di qu - rp"]
+  };
+  const EFFECT = {
+    "-": "Нет прямого эффекта", di: "Косвенно / зависит от запроса", st: "Может изменить скорость",
+    rq: "Может изменить задержку", qu: "Может изменить выход", op: "Допуск, формат или лимит",
+    mr: "Зависит от памяти / размещения", rp: "Зависит от истории / режима", dr: "Зависит от пути decode", ms: "Результат зависит от длины и истории"
+  };
+  const PHASE_EFFECT = {
+    request: "di rq qu op rp", server: "- - - - -", load: "mr rq di mr rp", context: "mr rq di mr rp", experts: "mr rq di mr rp",
+    prefill: "- rq di mr di", decode: "st di di - di", slots: "st rq di mr rp", cache: "mr rq - mr di",
+    media: "mr rq qu op di", control: "di di qu - rp", sampling: "dr di qu di rp", maxout: "- rq qu op di", diagnostic: "- - - - -"
+  };
+  const SPECIAL_DEP = {
+    model: ["load","st rq qu op rp","Пак задаёт веса, токенизатор, шаблон, drafter и сэмплинг. Числа этого калькулятора не переносятся между паками."],
+    "min-free-vram-mib": ["load","- rq - op -","Порог для загрузки: при нехватке свободной VRAM сервер возвращает 503."],
+    lazy: ["load","- rq - op -","Не загружает модель до первого запроса; холодный запуск задерживает ответ."],
+    "idle-unload": ["load","- rq - mr di","Освобождает VRAM после простоя; следующий запрос платит за загрузку и может потерять тёплое состояние."],
+    "idle-sleep": ["load","- rq - mr di","Только Linux; освобождает VRAM, сохраняя RAM для более быстрого пробуждения."],
+    "model-cache-mib": ["load","- rq - mr di","Только Linux и несколько моделей; хранит выгруженные модели в RAM."],
+    "api-key": ["server","- - - op -","Авторизация запросов /v1. Только CLI; не вводите ключ в состояние калькулятора."],
+    "fit-max-tokens": ["maxout",null,null],
+    "reasoning-effort": ["maxout",null,null], "reasoning-budget-tokens": ["maxout",null,null], "answer-room": ["maxout",null,null],
+    "thinking-loop-tokens": ["maxout",null,"Закрывает thinking при длинном повторе одного токена; не предотвращает все циклы."],
+    "thinking-max-codeblocks": ["maxout",null,"Закрывает thinking после заданного числа блоков кода; может остановить и полезную переработку."],
+    "stall-seconds": ["slots","- - - op -","Перезапускает движок при отсутствии heartbeat; короткий порог может оборвать медленный prefill."],
+    host: ["server","- - - op -","Адрес прослушивания: влияет на доступность API, не на генерацию принятого запроса."],
+    port: ["server","- - - op -","TCP-порт; занятой порт мешает запуску сервера."],
+    "allowed-host": ["server","- - - op -","Проверка заголовка Host до генерации."],
+    "cors-origin": ["server","- - - op -","Разрешает доступ странице с заданным Origin; вывод модели от этого не меняется."],
+    "api-key-file": ["server","- - - op -","Источник ключа авторизации; не поле сценария и не сэмплер."],
+    "health-loading": ["server","- - - op -","Код /health во время загрузки. Влияет на готовность с точки зрения клиента или прокси, не на вычисления."],
+    "max-payload-mib": ["server","- - - op -","Предел HTTP body; при превышении отказ 413 до обработки промпта."],
+    "kv": ["context","mr rq qu mr rp","Тип KV меняет память, путь attention и численное приближение; влияние на качество зависит от контекста и режима."],
+    "kv-resident": ["context","st rq - mr -","Хранит часть KV на GPU, остальное в pinned RAM. Документация для Flash-Next указывает совпадение вывода с resident KV при том же формате."],
+    "kv-pool": ["slots","mr rq - mr di","Общая ёмкость расходуется по росту активных разговоров; статический режим резервирует целое окно на слот."],
+    "rope-scaling": ["context","- di qu op rp","Меняет позиционные вращения даже на коротком промпте; не эквивалентно простому расширению лимита."],
+    "gpu-mode": ["load","st rq di mr rp","Peer и split по-разному делят экспертов и слои; pool запускает отдельные движки. Tensor для Flash-Next не поддерживается."],
+    "resident-experts": ["experts","st rq - mr di","Удерживает нерезидентных на GPU экспертов в закреплённой RAM; экономит чтение файла ценой памяти."],
+    "resident-budget-gib": ["experts","st rq - mr di","Ограничивает RAM под экспертов. При малом бюджете дороже промахи кэша, при большом меньше запас для ОС."],
+    "vram-reserve-mib": ["experts","mr rq - mr di","Запас VRAM главной карты: меньше места под экспертов, больше запас для временных буферов."],
+    "peer-reserve-mib": ["experts","mr rq - mr di","Запас VRAM второго GPU. Помогает не вытеснять буферы, но уменьшает число размещённых экспертов."],
+    "ram-reserve-mib": ["experts","mr rq - mr di","Нижняя граница свободной RAM; меняет набор резидентных экспертов и бюджеты сессий."],
+    "prefill": ["prefill","- rq di mr di","Размер чанка чтения. Зависит от промпта, памяти и размещения; исторический A/B менял этот флаг вместе со слотами и сэмплерами."],
+    "max-running": ["slots",null,"Число слотов ограничивает одновременные запросы и увеличивает резерв буферов. Численный фактор decode привязан к историческому A/B нескольких настроек сразу."],
+    "prompt-cache-root": ["cache","- rq - mr -","Сохраняет checkpoint в конце достаточно длинного системного промпта. Сокращает повторный prefill при попадании."],
+    "adapt-swaps": ["experts",null,"Больше перестановок быстрее догоняет новую тему, но добавляет PCIe-трафик и расход RAM."],
+    "prefill-cpu-share": ["prefill","- rq - mr -","Фиксированная доля CPU для потоковых экспертов при prefill. Подбирать для шин/CPU; не процент ускорения."],
+    "short-read": ["prefill","- rq - - di","Короткий свежий суффикс читается через decode-окна. Отдельного замера на стенде нет."],
+    spec: ["decode","st rq - mr di","Окно проверки черновика: выигрыш зависит от доли принятых токенов. Само по себе не является lossy-флагом."],
+    "suffix-draft": ["decode","st rq - mr di","Переиспользует повторяющийся суффикс для черновика; индекс занимает RAM на слот."],
+    "route-prior": ["decode","st rq qu di rp","Смещает логиты роутера в пользу размещённых экспертов. Меняет выход и требует поддерживаемый device MoE tail."],
+    "more-samplers": ["sampling","dr di qu op rp","Разрешает дополнительные сэмплеры. Им нужен top-k 1–64; отключённые значения допускаются без флага."],
+    grammar: ["request",null,null],
+    "gbnf-grammar": ["request","dr rq qu op di","Пользовательская GBNF/JSON Schema заменяет response_format; не совмещается с tools."],
+    reproducible: ["diagnostic","di di - di rp","Диагностический режим с фиксированными решениями; повторять запуск и историю. Для параллельных запросов важны окна допуска."],
+    logprobs: ["diagnostic","di di - - -",null], "top_logprobs": ["diagnostic","di di - - -",null],
+    "session-headers": ["cache","- rq - mr di","Определяют заголовки для привязки запроса к слоту и истории."],
+    debug: ["diagnostic","di di - - -","Логи и сырые ответы; для чистых замеров может вносить накладные расходы."],
+    "script-filter": ["sampling","dr di qu - rp","Маскирует или штрафует отдельные письменности. Может изменить ответ и при срабатывании требует дополнительного выбора."],
+    "force-call-on-reopen": ["request","di rq qu op di","При заданных инструментах может остановить второй блок thinking и принудить вызов."],
+    "mock-engine": ["diagnostic","- - - - -","Подменяет модель сценарным ответом. Не измеряет скорость и качество LLM."],
+    "POST /v1/vram": ["experts","mr rq - mr di",null]
+  };
+  const NOT_APPLICABLE = new Set(["idle-sleep","model-cache-mib","ple-io","ple-row-cache","ple-inflight","no-prompt-skip","draft-experts","draft-vocab","draft-vocab-auto","conversation-cache-prefault-mib","drafter","decode-timing","mirostat"]);
+  function dependencyCatalog() {
+    const entries = new Map(BASALT_DOC.map(([name,phase,source,detail]) => [name,{ name, phase, source, detail }]));
+    for (const g of MODEL.controls) for (const it of g.items) {
+      const [name, alternative, effects] = CONTROL_DEPS[it.id];
+      const entry = entries.get(name) || { name, phase: g.id === "scenario" ? "request" : "server" };
+      const phase = g.id === "sampling" ? "sampling" : g.id === "scenario" && it.id === "image" ? "media" : entry.phase;
+      entries.set(name,{ ...entry, phase, control: it.id, label: it.label, help: it.help, confidence: it.conf, alternative, effects });
+    }
+    return [...entries.values()].map(entry => {
+      const [phase = entry.phase, effects, help] = SPECIAL_DEP[entry.name] || [];
+      return { ...entry, phase, effects: (effects || entry.effects || PHASE_EFFECT[phase]).split(" "),
+        help: help || entry.help, notApplicable: NOT_APPLICABLE.has(entry.name) };
+    }).sort((a,b) => Number(Boolean(b.control)) - Number(Boolean(a.control)) || a.name.localeCompare(b.name));
+  }
+  function counterfactual(entry, s, ref) {
+    const k = entry.control;
+    if (!k || k === "checkpointPool") return null;
+    const pinned = scenarioKeys.includes(k) ? undefined : ref[k];
+    let target = pinned !== undefined && pinned !== s[k] ? pinned : entry.alternative;
+    if (target === s[k]) {
+      const base = MODEL.defaults[k];
+      target = base !== s[k] ? base : k === "prefixTokens" ? s.promptTokens : s[k];
+    }
+    const next = normalizeState({ ...s, [k]: target });
+    return next[k] === s[k] ? null : next;
+  }
+
   const S4 = 0.855, S4L = 0.9375;
   const EFFORT = {
-    none:   { mult: 0.25, acc: 0.82, rep: 1.05, need: 512,  label: "none" },
+    none:   { mult: 0, acc: 0.82, rep: 1.05, need: 512,  label: "none" },
     low:    { mult: 0.50, acc: 0.90, rep: 1.00, need: 512,  label: "low" },
     medium: { mult: 0.80, acc: 0.96, rep: 0.96, need: 1024, label: "medium" },
     xhigh:  { mult: 1.00, acc: 1.00, rep: 0.92, need: 2048, label: "xhigh" }
@@ -430,21 +868,31 @@ details.method .body li{margin:3px 0}
     if (s === "off" || s === "disabled" || s === "false" || s === "no") return "none";
     return ["none", "low", "medium", "xhigh"].includes(s) ? s : "xhigh";
   }
+  const scenarioKeys = MODEL.controls.find(g => g.id === "scenario").items.map(it => it.id);
+  function withScenario(profile, scenario) {
+    return normalizeState({ ...profile, ...Object.fromEntries(scenarioKeys.map(k => [k, scenario[k]])) });
+  }
+  function applyProfile(id, scenario) { return withScenario({ ...MODEL.defaults, ...MODEL.presets[id].state }, scenario); }
+  function applyScenario(id, profile) { return withScenario(profile, { ...MODEL.defaults, ...MODEL.scenarios[id].state }); }
+
   function normalizeState(input) {
     const x = input && typeof input === "object" ? input : {};
     const d = MODEL.defaults;
     const seedRaw = x.seed;
     const seed = seedRaw == null || seedRaw === "none" || seedRaw === "" ? null
       : (Number.isFinite(+seedRaw) ? Math.round(+seedRaw) : null);
+    const integer = (key, min, max, fallback = d[key]) => clamp(Math.round(finite(x[key], fallback)), min, max);
+    const promptTokens = integer("promptTokens", 0, 262144);
+    const legacy = typeof x.expectedTokens === "number" && Number.isFinite(x.expectedTokens) ? clamp(Math.round(x.expectedTokens), 256, 8192) : null;
     return {
-      maxContext: clamp(Math.round(finite(x.maxContext, d.maxContext)), 32768, 262144),
+      maxContext: integer("maxContext", 8192, 262144),
       maxRunning: clamp(Math.round(finite(x.maxRunning, d.maxRunning)), 1, 8),
       fitMaxTokens: x.fitMaxTokens !== false,
       vision: x.vision === "off" ? "off" : "dynamic",
       reasoning: normalizeReasoning(x.reasoning == null ? d.reasoning : x.reasoning),
       temperature: clamp(finite(x.temperature, d.temperature), 0, 2),
       topP: clamp(finite(x.topP, d.topP), 0.1, 1),
-      topK: clamp(Math.round(finite(x.topK, d.topK)), 1, 64),
+      topK: integer("topK", -1, 256),
       minP: clamp(finite(x.minP, d.minP), 0, 0.5),
       presence: clamp(finite(x.presence, d.presence), 0, 1),
       frequency: clamp(finite(x.frequency, d.frequency), 0, 1),
@@ -452,11 +900,20 @@ details.method .body li{margin:3px 0}
       seed,
       lossy: !!x.lossy,
       relaxed: !!x.relaxed,
-      promptTokens: clamp(Math.round(finite(x.promptTokens, d.promptTokens)), 0, 262144),
-      maxTokens: clamp(Math.round(finite(x.maxTokens, d.maxTokens)), 256, 65536),
-      expectedTokens: clamp(Math.round(finite(x.expectedTokens, d.expectedTokens)), 256, 8192),
-      clients: clamp(Math.round(finite(x.clients, d.clients)), 1, 4),
-      image: !!x.image
+      promptTokens,
+      prefixTokens: integer("prefixTokens", 0, promptTokens),
+      maxTokens: integer("maxTokens", -1, 262144),
+      answerTokens: integer("answerTokens", 1, 32768, legacy == null ? d.answerTokens : Math.round(legacy / 4)),
+      thinkingTokens: integer("thinkingTokens", 0, 65536, legacy == null ? d.thinkingTokens : legacy - Math.round(legacy / 4)),
+      clients: integer("clients", 1, 64),
+      image: !!x.image,
+      format: ["json", "tools"].includes(x.format) ? x.format : "text",
+      logitBias: !!x.logitBias,
+      answerRoom: x.answerRoom == null ? null : integer("answerRoom", 0, 262144),
+      reasoningBudget: integer("reasoningBudget", 0, 65536),
+      grammar: x.grammar !== false,
+      promptCache: integer("promptCache", 0, 16),
+      checkpointPool: integer("checkpointPool", 256, 8192)
     };
   }
   function stepValue(n, table, floor) {
@@ -475,12 +932,38 @@ details.method .body li{margin:3px 0}
     }
     return points[points.length - 1][1];
   }
+  function requestBudget(s) {
+    const room = s.maxContext - s.promptTokens - 8;
+    const error = room < 1 ? "context_no_room" : s.maxTokens > room && !s.fitMaxTokens ? "context_overflow"
+      : s.image && s.vision === "off" ? "noimg" : s.format === "json" && !s.grammar ? "nojson" : null;
+    if (error) return { error, room };
+    const cap = s.maxTokens <= 0 ? room : Math.min(s.maxTokens, room);
+    const reserve = s.reasoning === "none" ? 0 : s.answerRoom == null
+      ? (cap < 32 ? 0 : Math.min(Math.max(512, Math.floor(cap / 4)), Math.floor(cap / 2)))
+      : Math.min(s.answerRoom, cap - 1);
+    // The full wrap-up cost is tokenizer/dialect-dependent; both costs here are estimates.
+    const fullClose = 16, bareClose = 1;
+    const closeCost = cap - reserve - fullClose >= 1 ? fullClose : bareClose;
+    const expectedThinking = Math.round(s.thinkingTokens * EFFORT[s.reasoning].mult);
+    const thinkingCap = s.reasoning === "none" ? 0 : Math.max(0, Math.min(
+      s.reasoningBudget || cap, reserve ? cap - reserve - (closeCost === fullClose ? fullClose : 0) : cap));
+    const thinking = Math.min(expectedThinking, thinkingCap);
+    const thinkingLimited = expectedThinking > 0 && expectedThinking >= thinkingCap;
+    const close = thinkingLimited && thinking < cap ? Math.min(closeCost, Math.max(0, cap - thinking - Math.max(1, reserve))) : 0;
+    const answerRoom = Math.max(0, cap - thinking - close);
+    const answer = Math.min(s.answerTokens, answerRoom);
+    return { error, room, cap, reserve, thinkingCap, expectedThinking, thinking, thinkingLimited, close, answer, answerRoom,
+      clamped: s.maxTokens > cap, truncated: answer < s.answerTokens };
+  }
+  function relaxedActive(s) {
+    return s.relaxed && s.temperature > 0 && s.topK !== 1 && s.format === "text" && !s.logitBias;
+  }
   function speedAt(s, L) {
     const fCtx = clamp(1 - 0.31 * L / 262144, 0.35, 1);
     const s4 = S4 + (S4L - S4) * Math.min(1, L / 198093);
     const fSlots = clamp(1 - (1 - s4) * (s.maxRunning - 1) / 3, 0.6, 1);
     const fVision = (s.vision === "dynamic" && s.image) ? 0.85 : 1;
-    return 83.22 * fCtx * fSlots * fVision * (s.lossy ? 1.15 : 1) * (s.relaxed ? 1.05 : 1);
+    return 83.22 * fCtx * fSlots * fVision;
   }
   function derive(input) {
     const s = normalizeState(input);
@@ -490,78 +973,80 @@ details.method .body li{margin:3px 0}
     const s4 = S4 + (S4L - S4) * Math.min(1, s.promptTokens / 198093);
     const fSlots = clamp(1 - (1 - s4) * (s.maxRunning - 1) / 3, 0.6, 1);
     const fVisionSpeed = (s.vision === "dynamic" && s.image) ? 0.85 : 1;
-    const fLossySpeed = s.lossy ? 1.15 : 1;
-    const fRelaxedSpeed = s.relaxed ? 1.05 : 1;
-    const Nout = Math.min(s.maxTokens, s.expectedTokens * em.mult);
-    const queue = Math.max(1, s.clients / s.maxRunning);
-    const TTFA = (s.promptTokens / MODEL.anchors.prefill + Nout / D) * queue;
+    const relaxed = relaxedActive(s);
+    const budget = requestBudget(s);
+    const reused = s.promptCache ? s.prefixTokens : 0;
+    const fresh = s.promptTokens - reused;
+    const prefillRate = MODEL.anchors.prefill + (MODEL.anchors.prefillLong - MODEL.anchors.prefill)
+      * clamp((s.maxRunning - 1) / 3, 0, 1);
+    const prefill = fresh / prefillRate;
+    const waves = Math.ceil(s.clients / s.maxRunning);
+    const thinkingTime = budget.error ? null : (budget.thinking + budget.close) / D;
+    const answerTime = budget.error ? null : budget.answer / D;
+    const serviceTime = budget.error ? null : prefill + thinkingTime + answerTime;
+    const queue = serviceTime == null ? null : (waves - 1) * serviceTime;
+    const ttft = serviceTime == null ? null : queue + prefill + 1 / D;
+    const TTFA = serviceTime == null || !budget.answer ? null : queue + prefill + thinkingTime + 1 / D;
+    const done = serviceTime == null ? null : queue + serviceTime;
 
     const supportP = s.topP / 0.8;
-    const supportK = Math.log(s.topK + 1) / Math.log(21);
+    const supportK = s.topK <= 0 ? supportP : Math.log(s.topK + 1) / Math.log(21);
     const support = Math.min(supportP, supportK);
     const overprune = 1 / (1 + 8 * Math.max(0, s.minP - 0.05) * Math.max(0, 0.9 - s.topP));
-    const greedy = s.temperature === 0 || s.topK <= 1;
+    const greedy = s.temperature === 0 || s.topK === 1;
     let W = (s.temperature / 0.6) * support * Math.max(0.05, 1 - 1.2 * s.minP) * overprune;
     if (greedy) W = 0;
     const widthIndex = 100 * clamp(W / 2, 0, 1);
     const limiter = (s.minP > 0.05 && overprune < 0.95) ? "min-p"
-      : (supportK < supportP ? "top-k" : (supportP < supportK ? "top-p" : "top-k = top-p"));
+      : (s.topK <= 0 ? "top-p (top-k выключен)" : supportK < supportP ? "top-k" : (supportP < supportK ? "top-p" : "top-k = top-p"));
     const fWidth = greedy ? 1 : pwLog(W, [[0.125, 0.72], [0.25, 0.86], [0.5, 0.96], [1, 1], [2, 0.94], [4, 0.84], [8, 0.65]]);
     const fEffortAcc = em.acc;
     const fPen = Math.exp(-3 * Math.max(0, s.repetition - 1)) * Math.exp(-0.8 * s.presence) * Math.exp(-0.5 * s.frequency);
-    const room = Math.min(Math.max(512, Math.floor(s.maxTokens / 4)), Math.floor(s.maxTokens / 2));
-    const need = em.need;
-    let fBudget = 0.70 + 0.30 * Math.min(1, room / need);
-    const truncated = s.expectedTokens * em.mult > s.maxTokens;
-    if (truncated) fBudget *= 0.85;
+    const fraction = budget.error ? 1 : budget.answer / s.answerTokens;
+    const fBudget = 0.70 + 0.30 * fraction;
+    const truncated = !budget.error && budget.truncated;
     const fCtxAcc = 1 - 0.03 * Math.max(0, (s.promptTokens - 200000) / 62144);
-    const fLossyAcc = s.lossy ? 0.96 : 1;
-    const fRelaxedAcc = s.relaxed ? 0.97 : 1;
+
     const fVisionAcc = (s.vision === "dynamic" && s.image) ? 0.98 : 1;
-    const A = clamp(100 * fWidth * fEffortAcc * fPen * fBudget * fCtxAcc * fLossyAcc * fRelaxedAcc * fVisionAcc, 0, 100);
+    const A = clamp(100 * fWidth * fEffortAcc * fPen * fBudget * fCtxAcc * fVisionAcc, 0, 100);
 
     const ceiling = s.maxContext * (1 + 0.405 * (s.maxRunning - 1));
-    const ratio = (s.clients * s.maxContext) / ceiling;
+    const ratio = Math.min(s.clients, s.maxRunning) * (s.promptTokens + (budget.cap ?? 0)) / ceiling;
     const fCap = ratio <= 1 ? 1 : clamp(0.55 + 0.45 / ratio, 0.55, 1);
     const fSlotsStab = stepValue(s.maxRunning, [1, 0.98, 0.95, 0.91], 0.75);
     const fCtxStab = (1 - 0.04 * s.maxContext / 262144) * (1 - 0.10 * Math.min(1, s.promptTokens / Math.max(1, s.maxContext)));
     const fVisionStab = s.vision === "off" ? 1 : (s.image ? 0.88 : 0.98);
-    const fFitStab = (s.fitMaxTokens || s.promptTokens + s.maxTokens <= s.maxContext) ? 1 : 0.75;
-    const fBudgetStab = 0.85 + 0.15 * Math.min(1, room / need);
+    const fFitStab = budget.error ? 0 : 1;
+    const fBudgetStab = 0.85 + 0.15 * fraction;
     const St = clamp(100 * fSlotsStab * fCap * fCtxStab * fVisionStab * fFitStab * fBudgetStab, 0, 100);
 
     const fSlotsRep = stepValue(s.maxRunning, [1, 0.95, 0.90, 0.85], 0.70);
     const fVisionRep = s.vision === "off" ? 1 : (s.image ? 0.90 : 0.97);
     const fCtxRep = 1 - 0.08 * Math.min(1, s.promptTokens / Math.max(1, s.maxContext));
     const fEffortRep = em.rep;
-    const fLossyRep = s.lossy ? 0.94 : 1;
-    const fRelaxedRep = s.relaxed ? 0.96 : 1;
-    let R;
-    if (greedy) R = 100;
-    else {
-      const base = Math.exp(-0.9 * s.temperature)
-        * (1 - 0.10 * Math.max(0, Math.log(Math.max(W, 0.1))))
-        * fSlotsRep * fVisionRep * fCtxRep * fEffortRep * fLossyRep * fRelaxedRep;
-      R = s.seed === null ? Math.min(100 * base, 65) : Math.min(100 * base + 25, 95);
-    }
+    const fTemp = Math.exp(-0.9 * s.temperature);
+    const fWidthRep = 1 - 0.10 * Math.max(0, Math.log(Math.max(W, 0.1)));
+    const seedEligible = s.seed !== null && s.clients === 1;
+    const repBase = fSlotsRep * fVisionRep * fCtxRep * fEffortRep * (greedy ? 1 : fTemp * fWidthRep);
+    const R = Math.min(greedy ? 99 : seedEligible ? 95 : 65, 100 * repBase + (!greedy && seedEligible ? 25 : 0));
 
     const speed = { value: D, low: D * 0.92, high: D * 1.08, factors: [
-      fac("ctx", fCtx), fac("slots", fSlots), fac("vision", fVisionSpeed), fac("lossy", fLossySpeed), fac("relaxed", fRelaxedSpeed)
+      fac("ctx", fCtx), fac("slots", fSlots), fac("vision", fVisionSpeed)
     ]};
     const accuracy = { value: A, low: clamp(A - 6, 0, 100), high: clamp(A + 6, 0, 100), greedy, factors: [
       fac("width", fWidth), fac("effort", fEffortAcc), fac("penalties", fPen), fac("budget", fBudget),
-      fac("ctxAcc", fCtxAcc), fac("lossyAcc", fLossyAcc), fac("relaxedAcc", fRelaxedAcc), fac("visionAcc", fVisionAcc)
+      fac("ctxAcc", fCtxAcc), fac("visionAcc", fVisionAcc)
     ]};
     const stability = { value: St, low: clamp(St - 6, 0, 100), high: clamp(St + 6, 0, 100), factors: [
       fac("slotsStab", fSlotsStab), fac("cap", fCap), fac("ctxStab", fCtxStab), fac("visionStab", fVisionStab),
       fac("fit", fFitStab), fac("budgetStab", fBudgetStab)
     ]};
-    const repeatability = { value: R, low: clamp(R - 12, 0, 100), high: clamp(R + 12, 0, 100), cap: s.seed === null ? 65 : 95, factors: [
-      fac("temp", Math.exp(-0.9 * s.temperature)), fac("widthRep", 1 - 0.10 * Math.max(0, Math.log(Math.max(W, 0.1)))),
+    const repeatability = { value: R, low: clamp(R - 12, 0, 100), high: clamp(R + 12, 0, 100), seedEligible, factors: [
+      fac("temp", greedy ? 1 : fTemp), fac("widthRep", greedy ? 1 : fWidthRep),
       fac("slotsRep", fSlotsRep), fac("visionRep", fVisionRep), fac("ctxRep", fCtxRep),
-      fac("effortRep", fEffortRep), fac("lossyRep", fLossyRep), fac("relaxedRep", fRelaxedRep)
+      fac("effortRep", fEffortRep)
     ]};
-    const width = { value: widthIndex, W, limiter, factors: [
+    const width = { value: widthIndex, W, limiter, greedy, factors: [
       fac("temp", s.temperature / 0.6), fac("width", support), fac("width", Math.max(0.05, 1 - 1.2 * s.minP)), fac("width", overprune)
     ]};
 
@@ -570,28 +1055,40 @@ details.method .body li{margin:3px 0}
     if (s.minP > 0.05 && s.topP < 0.9) add("overprune", "warn", "min-p " + s.minP.toFixed(2) + " при top-p " + s.topP.toFixed(2) + ": выбор сужается дважды, код теряет редкие идентификаторы.", "minP");
     if (s.repetition > 1.0) add("rep", s.repetition > 1.05 ? "bad" : "warn", "repetition-penalty " + s.repetition.toFixed(2) + " применяется до top-k: на коде калечит повторяющиеся имена и скобки.", "repetition");
     if (s.presence > 0.2 || s.frequency > 0.1) add("pen", "warn", "presence/frequency penalty на коде искажают повторяющиеся идентификаторы; для кодинга держите 0.", s.presence > 0.2 ? "presence" : "frequency");
-    if (s.maxRunning >= 3 && s.maxContext >= 200000) add("capacity", "warn", "max-running " + s.maxRunning + " при контексте " + Math.round(s.maxContext).toLocaleString("ru-RU") + ": агрегат ~" + Math.round(ceiling).toLocaleString("ru-RU") + " клеток, это " + (ceiling / s.maxContext).toFixed(2) + " полного контекста, а не " + s.maxRunning + ".", "maxRunning");
+    if (ratio > 1) add("capacity", "warn", "max-running " + s.maxRunning + " при контексте " + Math.round(s.maxContext).toLocaleString("ru-RU") + ": агрегат ~" + Math.round(ceiling).toLocaleString("ru-RU") + " клеток, это " + (ceiling / s.maxContext).toFixed(2) + " полного контекста, а не " + s.maxRunning + ".", "maxRunning");
     if (s.maxRunning >= 2 && s.maxContext > 131072) add("slotsmem", "info", "Лишние слоты стоят ~0.34 GiB VRAM за 3 слота и 64 MiB host RAM на suffix-draft; кэш экспертов сжимается.", "maxRunning");
     if (s.maxRunning > 1 && s.clients === 1) add("idleslots", "info", "Клиентов 1, а слотов " + s.maxRunning + ": слоты не ускоряют один запрос, только занимают память.", "maxRunning");
     if (s.vision === "dynamic" && s.image) add("vision", "info", "Изображение заимствует до 1.55 GiB кэша экспертов; энкодер держит 869 MiB pinned-памяти.", "vision");
-    if (s.reasoning === "xhigh" && s.maxTokens < 4096) add("room", "bad", "xhigh при max_tokens " + s.maxTokens + ": answer-room auto оставляет слишком мало на ответ, thinking съест бюджет.", "maxTokens");
-    if (truncated) add("truncate", "warn", "Ожидаемый ответ " + Math.round(s.expectedTokens * em.mult) + " токенов больше max_tokens " + s.maxTokens + ": ответ обрежется.", "maxTokens");
-    if (s.seed !== null) add("seed", "info", "seed " + s.seed + " повторяет только ту же историю, тот же порядок запросов и один запрос за раз.", "seed");
-    if (s.lossy) add("lossy", "warn", "route-tail-skip 7 — lossy: выход меняется. +15% decode не бесплатны.", "lossy");
-    if (s.relaxed) add("relaxed", "warn", "relaxed-drafting 0.5 — lossy: меняет сэмплированный выход.", "relaxed");
-    if (s.lossy && s.relaxed) add("doubleloss", "bad", "Два lossy-флага сразу: точность падает дважды.", "lossy");
-    if (s.temperature > 1.0) add("temp", "warn", "temperature > 1.0 расширяет распределение: точность и повторяемость падают.", "temperature");
+    const errors = {
+      context_no_room: ["После промпта и 8 служебных токенов нет места для генерации.", "promptTokens"],
+      context_overflow: ["max_tokens превышает остаток контекста; fit-max-tokens выключен.", "fitMaxTokens"],
+      noimg: ["В запросе есть изображение, но vision выключен.", "vision"],
+      nojson: ["Формат JSON требует включённой grammar.", "grammar"]
+    };
+    if (budget.error) add(budget.error, "bad", errors[budget.error][0], errors[budget.error][1]);
+    if (budget.clamped) add("clamp", "info", "fit-max-tokens уменьшил потолок генерации до " + budget.cap + "; промпт не обрезан.", "maxTokens");
+    if (budget.thinkingLimited) add("room", "info", "Thinking ограничен бюджетом; служебное закрытие зависит от токенизатора.", "answerRoom");
+    if (truncated) add("truncate", "warn", "Ожидаемый видимый выход не помещается в оставшийся бюджет.", "maxTokens");
+    if (s.prefixTokens && !s.promptCache) add("no-cache", "info", "prompt-cache выключен: модель считает весь промпт свежим.", "promptCache");
+    if (s.seed !== null) add("seed", "info", "seed помогает при той же истории и порядке, один запрос за раз; это не гарантия битового совпадения всех режимов.", "seed");
+    if (s.lossy) add("lossy", "warn", "route-tail-skip 7 может изменить ответ. Исторический замер +15% не перенесён в прогноз.", "lossy");
+    if (s.relaxed) add("relaxed", relaxed ? "warn" : "info", relaxed ? "relaxed-drafting может изменить ответ; эффект не оценён числом." : "relaxed-drafting в этом режиме не влияет на генерацию.", "relaxed");
+    if (s.format === "tools" && !s.grammar) add("tool-grammar", "warn", "Для вызовов не действует ограничение грамматикой.", "grammar");
+    if (s.temperature > 1.0) add("temp", "warn", "temperature > 1.0 расширяет распределение. В модели оценки для кода и повторяемости могут снижаться.", "temperature");
     if (s.topP < 0.5) add("narrow", "warn", "top-p " + s.topP.toFixed(2) + " слишком узко для кода: растёт риск потерять редкий, но нужный токен.", "topP");
-    if (s.topK < 5) add("k", "warn", "top-k " + s.topK + " почти greedy: разнообразие падает, а с ним и шанс найти нестандартное решение.", "topK");
-    if (s.maxContext > 262144) add("ctxbig", "bad", "max-context больше 262144: вне обученного окна, вероятен отказ 400.", "maxContext");
-    if (s.promptTokens > s.maxContext && !s.fitMaxTokens) add("prompt", "bad", "Промпт длиннее max-context, а fit-max-tokens выключен: запрос получит 400.", "fitMaxTokens");
-    if (s.promptTokens > s.maxContext && s.fitMaxTokens) add("promptfit", "info", "Промпт длиннее max-context: fit-max-tokens обрежет запрос.", "maxContext");
-    if (s.vision === "off" && s.image) add("noimg", "bad", "vision off, но в сценарии есть изображение: оно не будет прочитано.", "vision");
-    if (s.clients > s.maxRunning) add("queue", "info", "Клиентов " + s.clients + " больше слотов " + s.maxRunning + ": TTFA умножится на " + (s.clients / s.maxRunning).toFixed(2) + ".", "clients");
-    if (greedy && s.temperature === 0) add("greedy", "good", "temperature 0: greedy, точность и повторяемость максимальны, разнообразие нулевое.", "temperature");
+    if (s.topK > 0 && s.topK < 5) add("k", "warn", "top-k " + s.topK + " почти greedy: разнообразие падает, а с ним и шанс найти нестандартное решение.", "topK");
+    if (waves > 1 && !budget.error) add("queue", "info", "Последний клиент ждёт " + (waves - 1) + " волн в оценочной модели; фактическое расписание может отличаться.", "clients");
+    if (greedy) add("greedy", "info", "Без случайного выбора токена; не гарантия точности или побитового совпадения.", "temperature");
 
-    return { state: s, speed, ttfa: { value: TTFA, low: TTFA * 0.8, high: TTFA * 1.2, tokens: Nout, queue }, accuracy, stability, repeatability, width,
-      capacity: { ceiling, ratio }, warnings };
+    return { state: s, budget, speed, ttfa: { value: TTFA }, accuracy, stability, repeatability, width,
+      timing: { reused, fresh, prefill, queue, waves, ttft, ttfa: TTFA, thinkingTime, answerTime, done },
+      unmodeledOutput: s.lossy || relaxed || s.logitBias, relaxed, capacity: { ceiling, ratio }, warnings };
+  }
+
+  function metricValue(d, metric) {
+    if (d.budget.error || (metric === "accuracy" && (d.state.format !== "text" || d.state.image || d.unmodeledOutput)) ||
+      (metric === "repeatability" && d.unmodeledOutput) || (metric === "width" && d.state.logitBias)) return null;
+    return d[metric].value;
   }
 
   function selfTest() {
@@ -609,15 +1106,18 @@ details.method .body li{margin:3px 0}
     t("reference accuracy = 100", () => { const v = derive(base).accuracy.value; return [near(v, 100, 0.1), v.toFixed(1)]; });
     t("reference stability 90–98", () => { const v = derive(base).stability.value; return [v >= 90 && v <= 98, v.toFixed(1)]; });
     t("reference repeatability 40–65", () => { const v = derive(base).repeatability.value; return [v >= 40 && v <= 65, v.toFixed(1)]; });
-    t("T=0: repeatability 100, width 0", () => { const d = derive(Object.assign({}, base, { temperature: 0 })); return [d.repeatability.value === 100 && d.width.value === 0, d.repeatability.value + " / " + d.width.value]; });
+    t("T=0: greedy, ширина 0", () => { const d = derive(Object.assign({}, base, { temperature: 0 })); return [d.width.greedy && d.width.value === 0 && d.repeatability.value < 100, d.repeatability.value + " / " + d.width.value]; });
     t("T=0 не меняет speed", () => { const a = derive(base).speed.value, b = derive(Object.assign({}, base, { temperature: 0 })).speed.value; return [near(a, b, 1e-9), a.toFixed(2) + " / " + b.toFixed(2)]; });
     t("max-context вниз: stability выше", () => { const a = derive(base).stability.value, b = derive(Object.assign({}, base, { maxContext: 131072 })).stability.value; return [b > a, b.toFixed(1) + " > " + a.toFixed(1)]; });
     t("1 слот ≥ 4 слота по speed", () => { const a = derive(base).speed.value, b = derive(Object.assign({}, base, { maxRunning: 4 })).speed.value, c = derive(Object.assign({}, base, { promptTokens: 198093 })).speed.value, d = derive(Object.assign({}, base, { promptTokens: 198093, maxRunning: 4 })).speed.value; return [a >= b && c >= d, a.toFixed(1) + "≥" + b.toFixed(1) + ", " + c.toFixed(1) + "≥" + d.toFixed(1)]; });
-    t("K=1: width 0, repeatability 100", () => { const d = derive(Object.assign({}, base, { topK: 1 })); return [d.width.value === 0 && d.repeatability.value === 100, d.width.value + " / " + d.repeatability.value]; });
-    t("4 слота × 4 клиента: ratio > 1 и warning", () => { const d = derive(Object.assign({}, base, { maxRunning: 4, clients: 4 })); return [d.capacity.ratio > 1 && d.warnings.some(w => w.id === "capacity"), d.capacity.ratio.toFixed(2)]; });
+    t("K=1: greedy, ширина 0", () => { const d = derive(Object.assign({}, base, { topK: 1 })); return [d.width.greedy && d.width.value === 0, d.width.value + " / " + d.repeatability.value]; });
+    t("4 слота × 4 клиента: ratio > 1 и warning", () => { const d = derive(Object.assign({}, base, { maxRunning: 4, clients: 4, promptTokens: 198093 })); return [d.capacity.ratio > 1 && d.warnings.some(w => w.id === "capacity"), d.capacity.ratio.toFixed(2)]; });
     t("fit=false: stability ниже", () => { const a = derive(Object.assign({}, base, { promptTokens: 250000, maxTokens: 32768, fitMaxTokens: true })).stability.value; const b = derive(Object.assign({}, base, { promptTokens: 250000, maxTokens: 32768, fitMaxTokens: false })).stability.value; return [b < a, b.toFixed(1) + " < " + a.toFixed(1)]; });
     t("vision текст: accuracy не меняется", () => { const a = derive(Object.assign({}, base, { vision: "dynamic" })).accuracy.value, b = derive(Object.assign({}, base, { vision: "off" })).accuracy.value; return [near(a, b, 1e-9), a.toFixed(2) + " / " + b.toFixed(2)]; });
-    t("lossy: +15% speed, accuracy ниже", () => { const a = derive(base), b = derive(Object.assign({}, base, { lossy: true })); return [near(b.speed.value / a.speed.value, 1.15, 0.01) && b.accuracy.value < a.accuracy.value, (b.speed.value / a.speed.value).toFixed(3)]; });
+    t("lossy: нет прогноза точности", () => { const d = derive({ ...base, lossy: true }); return [metricValue(d,"accuracy") === null && d.warnings.some(w => w.id === "lossy"), "—"]; });
+    t("контекст: остаток 0/1", () => { const blocked = derive({ ...base, promptTokens: base.maxContext - 8 }); const ok = derive({ ...base, promptTokens: base.maxContext - 9 }); return [blocked.budget.error === "context_no_room" && ok.budget.cap === 1, `${blocked.budget.error} / ${ok.budget.cap}`]; });
+    t("thinking off не обрезает видимый выход", () => { const d = derive({ ...base, reasoning: "none" }); return [d.budget.thinking === 0 && d.budget.answer === base.answerTokens && d.timing.ttft === d.timing.ttfa, d.budget.answer]; });
+    t("повторно читается только суффикс", () => { const d = derive({ ...base, promptTokens: 8192, prefixTokens: 8000 }); return [d.timing.fresh === 192 && d.budget.room === base.maxContext - 8200, d.timing.fresh]; });
     t("repetition 1.2: accuracy ниже", () => { const a = derive(base).accuracy.value, b = derive(Object.assign({}, base, { repetition: 1.2 })).accuracy.value; return [b < a, b.toFixed(1) + " < " + a.toFixed(1)]; });
     t("min-p 0.2 + top-p 0.8: warning", () => { const d = derive(Object.assign({}, base, { minP: 0.2, topP: 0.8 })); return [d.warnings.some(w => w.id === "overprune"), d.warnings.map(w => w.id).join(",")]; });
     t("high/max → xhigh", () => [normalizeReasoning("high") === "xhigh" && normalizeReasoning("max") === "xhigh", normalizeReasoning("high") + " / " + normalizeReasoning("max")]);
@@ -628,7 +1128,7 @@ details.method .body li{margin:3px 0}
   function serializeState(s) { return JSON.stringify(normalizeState(s)); }
   function deserializeState(text) { return normalizeState(JSON.parse(text)); }
 
-  global.QwenCalcModel = { MODEL, derive, speedAt, selfTest, normalizeState, normalizeReasoning, serializeState, deserializeState };
+  global.QwenCalcModel = { MODEL, derive, speedAt, selfTest, normalizeState, normalizeReasoning, serializeState, deserializeState, withScenario, applyProfile, applyScenario, metricValue, dependencyCatalog, counterfactual, PHASES, CRITERIA, EFFECT };
 })(typeof window !== "undefined" ? window : globalThis);
 /* ===== MODEL_END ===== */
 </script>
@@ -637,14 +1137,15 @@ details.method .body li{margin:3px 0}
   "use strict";
   const M = window.QwenCalcModel;
   if (!M) return;
-  const { MODEL, derive, speedAt, selfTest, normalizeState, serializeState, deserializeState } = M;
+  document.documentElement.lang = "ru";
+  const { MODEL, derive, speedAt, selfTest, normalizeState, serializeState, deserializeState, withScenario, applyProfile, applyScenario, metricValue } = M;
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
   const nf1 = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 1 });
   const nf0 = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 0 });
   const nf2 = new Intl.NumberFormat("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const intf = new Intl.NumberFormat("ru-RU");
-  const METRIC_LABEL = { speed: "скорость", accuracy: "точность", stability: "стабильность", repeatability: "повторяемость" };
+  const METRIC_LABEL = { speed: "скорость", ttfa: "время до видимой части", accuracy: "точность", stability: "стабильность", repeatability: "повторяемость" };
 
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
@@ -658,6 +1159,11 @@ details.method .body li{margin:3px 0}
   let state = savedState || normalizeState(MODEL.defaults);
   let reference = savedRef || normalizeState(Object.assign({}, MODEL.defaults, MODEL.baseline));
   let metric = "speed";
+  let activeTab = "radar";
+  const referenceData = (s = state) => derive(withScenario(reference, s));
+  const print = (n, formatter = nf1) => n == null ? "—" : formatter.format(n);
+  const signed = n => (n >= 0 ? "+" : "") + nf2.format(n);
+  const val = (d, key, formatter) => print(metricValue(d, key), formatter);
   let errors = 0;
 
   window.addEventListener("error", () => { errors++; diag(); });
@@ -667,7 +1173,7 @@ details.method .body li{margin:3px 0}
     if (!el) return;
     el.dataset.errors = String(errors);
     el.dataset.overflow = document.documentElement.scrollWidth > document.documentElement.clientWidth + 1 ? "some" : "none";
-    const txt = [$("#summary") && $("#summary").textContent, $("#warnings-list") && $("#warnings-list").textContent].join(" ");
+    const txt = [$(".summary").textContent, $("#warnings-list").textContent, $("#p-" + activeTab).textContent].join(" ");
     el.dataset.nan = /NaN|undefined|Infinity/.test(txt) ? "1" : "0";
     el.dataset.ref = String(reference.maxRunning) + "/" + derive(reference).speed.value.toFixed(1);
     el.dataset.cur = String(state.maxRunning) + "/" + derive(state).speed.value.toFixed(1);
@@ -682,9 +1188,11 @@ details.method .body li{margin:3px 0}
     t.innerHTML = html;
     t.hidden = false;
     const pad = 12, w = t.offsetWidth, h = t.offsetHeight;
-    let x = ev.clientX + pad, y = ev.clientY + pad;
-    if (x + w > window.innerWidth - 8) x = ev.clientX - w - pad;
-    if (y + h > window.innerHeight - 8) y = ev.clientY - h - pad;
+    const box = ev.currentTarget.getBoundingClientRect();
+    const cx = ev.clientX ?? box.right, cy = ev.clientY ?? box.top;
+    let x = cx + pad, y = cy + pad;
+    if (x + w > window.innerWidth - 8) x = cx - w - pad;
+    if (y + h > window.innerHeight - 8) y = cy - h - pad;
     t.style.left = Math.max(8, x) + "px"; t.style.top = Math.max(8, y) + "px";
   }
   function hideTip() { $("#tooltip").hidden = true; }
@@ -703,6 +1211,7 @@ details.method .body li{margin:3px 0}
     host.innerHTML = MODEL.controls.map(g => {
       const items = g.items.map(it => {
         const id = it.id;
+        if (it.type === "autoNumber") return `<div class="ctl" id="ctl-${id}"><div class="ctl-head"><label for="n-${id}">${esc(it.label)}</label><output id="o-${id}"></output></div><input id="n-${id}" type="number" min="${it.min}" max="${it.max}" step="1" placeholder="auto"><p class="help">${esc(it.help)}</p><span class="conf">${esc(it.conf)}</span></div>`;
         if (it.type === "range") {
           return `<div class="ctl" id="ctl-${id}"><div class="ctl-head"><label for="c-${id}">${esc(it.label)}</label><output id="o-${id}"></output></div>
             <div class="ctl-row"><input type="range" id="c-${id}" min="${it.min}" max="${it.max}" step="${it.step}"><input type="number" id="n-${id}" min="${it.min}" max="${it.max}" step="${it.step}" inputmode="decimal" aria-label="${esc(it.label)} точно"></div>
@@ -722,6 +1231,7 @@ details.method .body li{margin:3px 0}
     }).join("");
   }
   function outText(it, v) {
+    if (it.type === "autoNumber" && v == null) return "auto";
     if (it.type === "toggle") return v ? "вкл" : "выкл";
     if (it.type === "select") return v == null ? "нет" : String(v);
     return fmt(v, it.fmt);
@@ -753,29 +1263,44 @@ details.method .body li{margin:3px 0}
     const id = el.id.slice(2);
     if (el.type === "checkbox") return el.checked;
     if (el.tagName === "SELECT") return id === "seed" ? (el.value === "none" ? null : el.value) : el.value;
-    return parseFloat(el.value);
+    return id === "answerRoom" && el.value === "" ? null : parseFloat(el.value);
   }
 
-  function card(id, v, s, r) { $("#" + id).textContent = v; if (s != null) $("#s-" + id.slice(2)).textContent = s; if (r != null) $("#r-" + id.slice(2)).textContent = r; }
   function renderSummary(d) {
     const s = d.state;
-    $("#v-speed").textContent = nf1.format(d.speed.value);
-    const longOk = s.maxContext >= 198093;
-    const longV = longOk ? speedAt(s, 198093) : null;
-    $("#s-speed").textContent = (longOk ? "на 198k: " + nf1.format(longV) + " tok/s. " : "") + "prefill " + intf.format(Math.round(MODEL.anchors.prefill)) + " t/s.";
-    $("#v-ttfa").textContent = nf1.format(d.ttfa.value);
-    $("#s-ttfa").textContent = intf.format(Math.round(d.ttfa.tokens)) + " ток. ответа" + (d.ttfa.queue > 1 ? ", очередь ×" + nf2.format(d.ttfa.queue) : "") + ".";
-    $("#v-acc").textContent = nf0.format(d.accuracy.value);
-    $("#s-acc").textContent = d.accuracy.greedy ? "greedy: точный выбор." : "100 = закреплённый эталон, это не вероятность.";
-    $("#v-stab").textContent = nf0.format(d.stability.value);
-    $("#s-stab").textContent = "риск " + nf0.format(100 - d.stability.value) + " из 100.";
-    $("#v-rep").textContent = nf0.format(d.repeatability.value);
-    $("#s-rep").textContent = (s.seed === null ? "без seed, потолок " + d.repeatability.cap : "seed " + s.seed + ", потолок " + d.repeatability.cap) + ".";
-    $("#v-width").textContent = nf0.format(d.width.value);
-    $("#s-width").textContent = d.width.greedy ? "greedy: выбор один." : "ограничитель: " + d.width.limiter + ".";
-    $("#gauge-fill").style.width = d.width.value + "%";
-    $("#gauge-mark").style.left = d.width.value + "%";
-    $("#aria-summary").textContent = "Скорость " + nf1.format(d.speed.value) + " токенов в секунду, время до ответа " + nf1.format(d.ttfa.value) + " секунд, точность " + nf0.format(d.accuracy.value) + ", стабильность " + nf0.format(d.stability.value) + ", повторяемость " + nf0.format(d.repeatability.value) + ", ширина сэмплинга " + nf0.format(d.width.value) + ".";
+    for (const [id, key, fmt] of [["speed","speed",nf1],["ttfa","ttfa",nf1],["acc","accuracy",nf0],["stab","stability",nf0],["rep","repeatability",nf0],["width","width",nf0]]) {
+      $("#v-" + id).textContent = val(d, key, fmt);
+    }
+    $("#s-speed").textContent = d.budget.error ? "Запрос не принят." : d.unmodeledOutput ? "Базовая модель: эффект флага на decode не оценён." : "Суммарный throughput не оценён.";
+    $("#s-ttfa").textContent = d.budget.error ? "См. причину в предупреждениях." : `TTFT ${print(d.timing.ttft)} с · до завершения ${print(d.timing.done)} с`;
+    $("#s-acc").textContent = s.format === "json" ? "Проверять валидность и соответствие схеме." : s.format === "tools" ? "Проверять выбор инструмента и аргументы." : s.image ? "Точность по изображению не оценена." : d.unmodeledOutput ? "Влияние на качество не оценено." : "100 — верхняя точка шкалы для кода.";
+    $("#s-stab").textContent = "Лимиты, запас ресурсов и риск обрыва; не вероятность.";
+    $("#s-rep").textContent = d.repeatability.seedEligible ? `seed ${s.seed}: та же история и порядок.` : s.clients > 1 ? "Параллельность: эффект seed не оценён." : d.width.greedy ? "Greedy без случайного сэмплирования." : "Без фиксированного seed.";
+    $("#s-width").textContent = s.logitBias ? "Смещение логитов не моделируется." : d.width.greedy ? "Greedy: выбор один." : "Ограничитель: " + d.width.limiter + ".";
+    $("#gauge-fill").style.width = (metricValue(d, "width") ?? 0) + "%";
+    $("#gauge-mark").style.left = (metricValue(d, "width") ?? 0) + "%";
+    $("#aria-summary").textContent = d.budget.error ? "Запрос не принят." : `Скорость ${val(d,"speed")} токенов в секунду, время до видимой части ${val(d,"ttfa")} секунд.`;
+  }
+
+  function renderTiming(d, host) {
+    const t = d.timing, b = d.budget;
+    if (b.error) {
+      const w = d.warnings.find(w => w.id === b.error);
+      host.innerHTML = `<p class="note">Запрос не принят: ${esc(w.text)}</p>`;
+      return;
+    }
+    const rows = [
+      ["Окно запроса", `${intf.format(d.state.promptTokens)} промпт + 8 служебных; остаток ${intf.format(b.room)} ток.`],
+      ["Потолок генерации", `${intf.format(b.cap)} ток.${b.clamped ? " · уменьшен fit-max-tokens" : ""}`],
+      ["Очередь", `${print(t.queue)} с · ${t.waves - 1} волн перед последним клиентом`],
+      ["Prefill", `${print(t.prefill,nf2)} с · ${intf.format(t.fresh)} новых / ${intf.format(t.reused)} из кэша${t.fresh > 0 && t.fresh <= 64 ? " · отдельного замера short-read нет" : ""}`],
+      ["TTFT · первый токен", `${print(t.ttft,nf2)} с`],
+      ["Thinking", `${intf.format(b.thinking)} из ${intf.format(b.expectedThinking)} ожидаемых ток. · лимит ${intf.format(b.thinkingCap)} · резерв ответа ${intf.format(b.reserve)}${b.close ? ` · ≈${b.close} ток. закрытия` : ""} · ${print(t.thinkingTime,nf2)} с`],
+      ["TTFA · видимая часть", t.ttfa == null ? "— · нет места для видимого выхода" : `${print(t.ttfa,nf2)} с`],
+      ["Видимый выход", `${intf.format(b.answer)} из ${intf.format(d.state.answerTokens)} ожидаемых ток. · ${print(t.answerTime,nf2)} с`],
+      ["Завершение", `${print(t.done,nf2)} с от прибытия`]
+    ];
+    host.innerHTML = `<table class="viz-table"><tbody>${rows.map(([k,v]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join("")}</tbody></table><p class="sub">Оценка для одинаковых запросов: не учитывает батчинг, время восстановления кэша, энкодера, буферизации и доставки.</p>`;
   }
 
   function renderWarnings(d) {
@@ -797,48 +1322,61 @@ details.method .body li{margin:3px 0}
   function polar(cx, cy, r, i, n) { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; }
   function poly(pts) { return pts.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" "); }
   function renderRadar(d) {
-    const ref = derive(reference);
-    const axes = [
-      { k: "скорость", v: clampN(d.speed.value, 0, 100), r: clampN(ref.speed.value, 0, 100), tip: "decode" },
-      { k: "TTFA", v: clampN(100 * (1 - d.ttfa.value / 180), 0, 100), r: clampN(100 * (1 - ref.ttfa.value / 180), 0, 100), tip: "время до ответа: меньше — лучше" },
-      { k: "точность", v: d.accuracy.value, r: ref.accuracy.value, tip: "relative score" },
-      { k: "стабильность", v: d.stability.value, r: ref.stability.value, tip: "100 − риск" },
-      { k: "повторяемость", v: d.repeatability.value, r: ref.repeatability.value, tip: "run-to-run" }
-    ];
+    const ref = referenceData(d.state);
+    const names = ["скорость", "TTFA", "точность", "стабильность", "повторяемость"];
+    const keys = ["speed", "ttfa", "accuracy", "stability", "repeatability"];
+    const norm = (key,n) => n == null ? null : key === "ttfa" ? 100 / (1 + n / 30) : key === "speed" ? 100 * n / (n + 30) : n;
+    const axes = keys.map((key,i) => {
+      const now = metricValue(d,key), base = metricValue(ref,key);
+      const unit = key === "ttfa" ? " с" : key === "speed" ? " tok/s" : " / 100";
+      return { k: names[i], now, base, unit, v: norm(key,now), r: norm(key,base) };
+    });
     const cx = 170, cy = 158, R = 112, n = axes.length;
     const rings = [25, 50, 75, 100].map(q => poly(Array.from({ length: n }, (_, i) => polar(cx, cy, R * q / 100, i, n)))).map(p => `<polygon points="${p}" fill="none" stroke="var(--grid)" stroke-width="1"/>`).join("");
     const spokes = Array.from({ length: n }, (_, i) => { const p = polar(cx, cy, R, i, n); return `<line x1="${cx}" y1="${cy}" x2="${p[0].toFixed(1)}" y2="${p[1].toFixed(1)}" stroke="var(--grid)"/>`; }).join("");
     const labels = axes.map((a, i) => {
       const p = polar(cx, cy, R + 24, i, n);
-      const anchor = Math.abs(p[0] - cx) < 6 ? "middle" : (p[0] > cx ? "start" : "end");
-      return `<text x="${p[0].toFixed(1)}" y="${p[1].toFixed(1)}" text-anchor="${anchor}" fill="var(--fg-2)" font-size="11" font-family="ui-sans-serif,system-ui">${a.k}</text>`;
+      const anchor = Math.abs(p[0] - cx) < 6 ? "middle" : (i === 4 || p[0] > cx ? "start" : "end");
+      const x = i === 4 ? 6 : p[0], y = i === 4 ? p[1] - 12 : p[1];
+      return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anchor}" fill="var(--fg-2)" font-size="11" font-family="ui-sans-serif,system-ui">${a.k}</text>`;
     }).join("");
-    const refPts = axes.map((a, i) => polar(cx, cy, R * a.r / 100, i, n));
-    const curPts = axes.map((a, i) => polar(cx, cy, R * a.v / 100, i, n));
-    const refPoly = `<polygon points="${poly(refPts)}" fill="none" stroke="var(--ref)" stroke-width="1.5" stroke-dasharray="4 3"/>`;
-    const curPoly = `<polygon points="${poly(curPts)}" fill="var(--series-1)" fill-opacity=".16" stroke="var(--series-1)" stroke-width="2"/>`;
-    const hits = axes.map((a, i) => {
-      const p = curPts[i];
-      return `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="10" fill="transparent" tabindex="0" role="img" aria-label="${a.k}: ${nf1.format(a.v)} из 100" data-tip="<b>${a.k}</b><br>${a.tip}<br>текущая: <b>${nf1.format(a.v)}</b> · эталон: <b>${nf1.format(a.r)}</b>"/>`;
+    // A missing axis breaks the outline; it is not drawn as zero or joined across the gap.
+    const points = key => axes.map((a,i) => a[key] == null ? null : polar(cx, cy, R * a[key] / 100, i, n));
+    const plot = (pts, stroke, dash) => pts.every(Boolean)
+      ? `<polygon points="${poly(pts)}" fill="${dash ? "none" : stroke}" fill-opacity=".16" stroke="${stroke}" stroke-width="2" ${dash}/>`
+      : pts.map((p,i) => {
+        const q = pts[(i+1)%n];
+        return p && q ? `<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="${stroke}" stroke-width="2" ${dash}/>` : "";
+      }).join("");
+    const mark = (pts, stroke, key) => pts.map((p,i) => {
+      if (!p) return "";
+      const a = axes[i], label = `${a.k}: текущая ${print(a.now)}${a.now == null ? "" : a.unit}; эталон ${print(a.base)}${a.base == null ? "" : a.unit}`;
+      return `<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="${key === "r" ? "var(--surface)" : stroke}" stroke="${stroke}"/><circle cx="${p[0]}" cy="${p[1]}" r="9" fill="transparent" tabindex="0" focusable="true" role="img" aria-label="${esc(label)}" data-tip="${esc(label)}"/>`;
     }).join("");
-    const svg = `<svg viewBox="0 0 340 310" role="img" aria-labelledby="radar-t radar-d"><title id="radar-t">Профиль конфигурации</title><desc id="radar-d">Пять осей: скорость, время до ответа, точность, стабильность, повторяемость. Синий — текущая, серый пунктир — эталон.</desc>${rings}${spokes}${labels}${refPoly}${curPoly}${hits}</svg>`;
-    const rows = (() => {
-      const actual = {
-        speed: [d.speed.value, ref.speed.value], ttfa: [d.ttfa.value, ref.ttfa.value],
-        accuracy: [d.accuracy.value, ref.accuracy.value], stability: [d.stability.value, ref.stability.value],
-        repeatability: [d.repeatability.value, ref.repeatability.value]
-      };
-      return ["speed", "ttfa", "accuracy", "stability", "repeatability"].map((k, i) =>
-        `<tr><th>${axes[i].k}</th><td>${nf1.format(actual[k][0])}</td><td>${nf1.format(actual[k][1])}</td></tr>`).join("");
-    })();
-    $("#chart-radar").innerHTML = svg + `<div class="legend"><span><span class="sw" style="background:var(--series-1)"></span>текущая</span><span><span class="sw" style="background:var(--ref)"></span>эталон</span></div>
-      <div class="table-wrap"><table class="viz-table"><thead><tr><th>Ось</th><th>текущая</th><th>эталон</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    const rp = points("r"), cp = points("v");
+    const svg = `<svg viewBox="0 0 340 310" role="img" aria-labelledby="radar-t radar-d"><title id="radar-t">Сравнение профилей</title><desc id="radar-d">Пять осей, дальше от центра — лучше по шкале. Сплошная — текущая; пунктир — эталон. Пропущенные значения не рисуются.</desc>${rings}${spokes}${labels}${plot(rp,"var(--ref)",'stroke-dasharray="4 3"')}${plot(cp,"var(--series-1)","")}${mark(rp,"var(--ref)","r")}${mark(cp,"var(--series-1)","v")}</svg>`;
+    const rows = axes.map(a => `<tr><th scope="row">${a.k}</th><td>${print(a.now)}${a.now == null ? "" : a.unit}</td><td>${print(a.base)}${a.base == null ? "" : a.unit}</td></tr>`).join("");
+    $("#chart-radar").innerHTML = svg + `<div class="legend"><span>━━ текущая</span><span>┄┄ эталон</span></div>
+      <p class="sub">Радар (0–100): decode = 100·v/(v+30 tok/s); TTFA = 100/(1+t/30 с). Остальные оси — относительные индексы. «—» = нет оценки или запрос не принят.</p>
+      <table class="viz-table"><thead><tr><th>Критерий</th><th>Текущая</th><th>Эталон</th></tr></thead><tbody>${rows}</tbody></table>`;
     bindTips($("#chart-radar"));
   }
   function clampN(v, a, b) { return Math.min(b, Math.max(a, v)); }
 
+  const valForTiming = (d,key) => d.timing[key] == null ? "—" : print(d.timing[key]) + " с";
   function renderBars(d) {
-    const ref = derive(reference);
+    const ref = referenceData(d.state);
+    if (metric === "ttfa") {
+      $("#bars-sub").textContent = "Разложение времени по этапам, а не произведение факторов.";
+      $("#chart-bars").innerHTML = `<p class="sub">Эталон: TTFT ${valForTiming(ref,"ttft")} · TTFA ${valForTiming(ref,"ttfa")} · завершение ${valForTiming(ref,"done")}.</p><div></div>`;
+      renderTiming(d, $("#chart-bars > div"));
+      return;
+    }
+    if (metricValue(d,metric) == null || metricValue(ref,metric) == null) {
+      $("#bars-sub").textContent = "Сравнение недоступно для этого режима или запроса.";
+      $("#chart-bars").textContent = "—";
+      return;
+    }
     const cur = d[metric];
     const refM = ref[metric];
     const curF = cur.factors, refF = {};
@@ -878,7 +1416,7 @@ details.method .body li{margin:3px 0}
     const s = d.state, maxC = s.maxContext, W = 620, H = 300, L = 52, R = 16, T = 18, B = 38;
     const pw = W - L - R, ph = H - T - B;
     const pts = []; const refPts = []; const bandTop = []; const bandBot = [];
-    const refState = normalizeState(Object.assign({}, s, { maxRunning: MODEL.baseline.maxRunning, lossy: false, relaxed: false }));
+    const refState = withScenario(reference, s);
     for (let i = 0; i <= 40; i++) {
       const x = maxC * i / 40;
       const v = speedAt(s, x), rv = speedAt(refState, x);
@@ -896,7 +1434,7 @@ details.method .body li{margin:3px 0}
     const anchor0 = [px(0), py(MODEL.anchors.short)], anchor1 = [px(198093), py(MODEL.anchors.long)];
     const anchors = (maxC >= 198093 ? `<circle cx="${anchor1[0].toFixed(1)}" cy="${anchor1[1].toFixed(1)}" r="4.5" fill="var(--surface)" stroke="var(--fg)" stroke-width="1.5" data-tip="<b>измерено</b><br>198 093 токена: <b>63.7 tok/s</b><br>prefill 2 194.9 t/s"/>` : "") +
       `<circle cx="${anchor0[0].toFixed(1)}" cy="${anchor0[1].toFixed(1)}" r="4.5" fill="var(--surface)" stroke="var(--fg)" stroke-width="1.5" data-tip="<b>измерено</b><br>короткий промпт: <b>83.22 tok/s</b>"/>`;
-    const curX = px(s.promptTokens);
+    const curX = px(Math.min(maxC,s.promptTokens));
     const svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="ctx-t ctx-d"><title id="ctx-t">Decode от длины контекста</title><desc id="ctx-d">Линия модели и полоса ±8 процентов; точки — измеренные якоря.</desc>${grid}${xAxis}
       <path d="${band}" fill="var(--series-1)" fill-opacity=".10"/>
       <path d="${refPath}" fill="none" stroke="var(--ref)" stroke-width="1.5" stroke-dasharray="4 3"/>
@@ -906,8 +1444,8 @@ details.method .body li{margin:3px 0}
       ${anchors}
       <rect x="${L}" y="${T}" width="${pw}" height="${ph}" fill="transparent" id="ctx-hit"/></svg>`;
     const rows = [0, 32768, 65536, 131072, 196608, 262144].filter(v => v <= maxC).map(v => `<tr><th>${intf.format(v)}</th><td>${nf1.format(speedAt(s, v))}</td><td>${nf1.format(speedAt(refState, v))}</td></tr>`).join("");
-    $("#chart-context").innerHTML = svg + `<div class="legend"><span><span class="sw" style="background:var(--series-1)"></span>текущая</span><span><span class="sw" style="background:var(--ref)"></span>4 слота (эталон)</span><span><span class="sw dot" style="background:var(--fg)"></span>измерено</span></div>
-      <div class="table-wrap"><table class="viz-table"><thead><tr><th>L, ток.</th><th>текущая</th><th>4 слота</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    $("#chart-context").innerHTML = svg + `<div class="legend"><span><span class="sw" style="background:var(--series-1)"></span>текущая</span><span><span class="sw" style="background:var(--ref)"></span>закреплённый эталон</span><span><span class="sw dot" style="background:var(--fg)"></span>измерено</span></div>
+      <div class="table-wrap"><table class="viz-table"><thead><tr><th>L, ток.</th><th>текущая</th><th>эталон</th></tr></thead><tbody>${rows}</tbody></table></div>`;
     bindTips($("#chart-context"));
     const hit = $("#ctx-hit");
     if (hit) {
@@ -915,7 +1453,7 @@ details.method .body li{margin:3px 0}
         const r = hit.getBoundingClientRect();
         const frac = clampN((ev.clientX - r.left) / r.width, 0, 1);
         const x = frac * maxC;
-        showTip("<b>" + intf.format(Math.round(x)) + " ток.</b><br>модель: <b>" + nf1.format(speedAt(s, x)) + " tok/s</b><br>4 слота: " + nf1.format(speedAt(refState, x)) + " tok/s", ev);
+        showTip("<b>" + intf.format(Math.round(x)) + " ток.</b><br>модель: <b>" + nf1.format(speedAt(s, x)) + " tok/s</b><br>эталон: " + nf1.format(speedAt(refState, x)) + " tok/s", ev);
       });
       hit.addEventListener("pointerleave", hideTip);
     }
@@ -944,20 +1482,23 @@ details.method .body li{margin:3px 0}
       const av = uniqueLevels(def.av), bv = uniqueLevels(def.bv);
       const grid = av.map(a => bv.map(b => {
         const st = Object.assign({}, d.state); st[def.a] = a; st[def.b] = b;
-        return derive(st)[def.metric].value;
+        return metricValue(derive(st), def.metric);
       }));
-      const flat = grid.flat();
+      const flat = grid.flat().filter(Number.isFinite);
+      if (!flat.length) return `<article class="pair"><h4>${esc(def.title)}</h4><p class="sub">Нет применимой оценки в этом сценарии.</p></article>`;
       let mn = Math.min(...flat), mx = Math.max(...flat);
       if (!(mx > mn)) { mx = mn + 1; }
       const cells = grid.map((row, i) => row.map((v, j) => {
+        if (v == null) return `<div class="cell" style="background:var(--surface);color:var(--fg-2)" aria-label="Нет оценки">—</div>`;
         const t = (v - mn) / (mx - mn);
         const color = ramp(t);
         const lite = !dark && t < 0.35;
         const curA = String(av[i]) === String(def.av[1]), curB = String(bv[j]) === String(def.bv[1]);
         return `<div class="cell${lite ? " lite" : ""}${curA && curB ? " cur" : ""}" style="background:${color}" data-tip="<b>${esc(def.a)} = ${esc(av[i])}</b><br><b>${esc(def.b)} = ${esc(bv[j])}</b><br>${METRIC_LABEL[def.metric]}: <b>${nf1.format(v)}</b>">${nf1.format(v)}</div>`;
       }).join("")).join("");
-      const inter = (grid[0][0] + grid[grid.length - 1][bv.length - 1] - grid[0][bv.length - 1] - grid[grid.length - 1][0]) / (mx - mn);
-      const verdict = Math.abs(inter) < 0.08 ? "слабая связь" : (inter > 0 ? "синергия" : "конфликт");
+      const corners = [grid[0][0], grid[grid.length - 1][bv.length - 1], grid[0][bv.length - 1], grid[grid.length - 1][0]];
+      const inter = corners.every(Number.isFinite) ? (corners[0] + corners[1] - corners[2] - corners[3]) / (mx - mn) : null;
+      const verdict = inter == null ? "нет оценки связи" : Math.abs(inter) < 0.08 ? "слабая связь" : (inter > 0 ? "синергия" : "конфликт");
       const vclass = Math.abs(inter) < 0.08 ? "dim" : (inter > 0 ? "st-pass" : "st-fail");
       return `<article class="pair"><h4>${esc(def.title)} <span class="chip" style="font-size:10px;padding:1px 6px">${METRIC_LABEL[def.metric]}</span></h4><div class="verdict"><span class="${vclass}">${verdict}</span> · ${esc(def.a)}: ${esc(av.join(" / "))} · ${esc(def.b)}: ${esc(bv.join(" / "))}</div>
         <div class="heat" style="grid-template-columns:repeat(${bv.length},minmax(0,1fr))">${cells}</div>
@@ -966,23 +1507,77 @@ details.method .body li{margin:3px 0}
     bindTips(host);
   }
 
+  function buildProfiles() {
+    $("#presets-grid").innerHTML = Object.entries(MODEL.presets).map(([id,p]) => `<button class="preset" type="button" data-preset="${id}"><b>${esc(p.label)}</b><span>${esc(p.status || "кандидат для проверки")}</span><span>${esc(p.desc)}</span></button>`).join("");
+    $("#presets-grid").addEventListener("click", e => {
+      const b = e.target.closest("[data-preset]");
+      if (!b) return;
+      state = applyProfile(b.dataset.preset, state);
+      syncControls(); render(); persist();
+    });
+  }
+
   function renderPresets(d) {
-    const grid = $("#presets-grid");
-    grid.innerHTML = Object.entries(MODEL.presets).map(([id, p]) => `<button class="preset" type="button" data-preset="${id}"><b>${esc(p.label)}</b><span>${esc(p.desc)}</span></button>`).join("");
-    $$(".preset", grid).forEach(b => b.addEventListener("click", () => {
-      const id = b.getAttribute("data-preset");
-      state = normalizeState(Object.assign({}, MODEL.defaults, MODEL.presets[id].state));
-      syncControls(); render(); store.set("qwen-calc-state", serializeState(state));
-    }));
-    const refD = derive(reference);
-    const rows = Object.entries(MODEL.presets).map(([id, p]) => {
-      const st = normalizeState(Object.assign({}, MODEL.defaults, p.state));
-      const pd = derive(st);
-      const dd = (pd.speed.value / refD.speed.value - 1) * 100;
-      const da = pd.accuracy.value - refD.accuracy.value;
-      return `<tr><th>${esc(p.label)}</th><td>${nf1.format(pd.speed.value)}</td><td>${pct(dd)}</td><td>${nf1.format(pd.ttfa.value)} с</td><td>${nf0.format(pd.accuracy.value)}</td><td>${(da >= 0 ? "+" : "") + nf1.format(da)}</td><td>${nf0.format(pd.stability.value)}</td><td>${nf0.format(pd.repeatability.value)}</td><td>${nf0.format(pd.width.value)}</td></tr>`;
+    const ref = referenceData(d.state);
+    const delta = (pd,key,percent) => {
+      const x = metricValue(pd,key), y = metricValue(ref,key);
+      return x == null || y == null || (percent && !y) ? "—" : percent ? pct((x/y - 1)*100) : signed(x-y);
+    };
+    $("#presets-table tbody").innerHTML = Object.entries(MODEL.presets).map(([id,p]) => {
+      const pd = derive(applyProfile(id,d.state));
+      const error = pd.warnings.find(w => w.id === pd.budget.error);
+      return `<tr><th scope="row">${esc(p.label)}${error ? `<small> · отказ</small>` : ""}</th><td>${val(pd,"speed")}</td><td>${delta(pd,"speed",true)}</td><td>${valForTiming(pd,"ttfa")}</td><td>${val(pd,"accuracy",nf0)}</td><td>${delta(pd,"accuracy",false)}</td><td>${val(pd,"stability",nf0)}</td><td>${val(pd,"repeatability",nf0)}</td><td>${val(pd,"width",nf0)}</td></tr>`;
     }).join("");
-    $("#presets-table tbody").innerHTML = rows;
+  }
+
+  const catalog = M.dependencyCatalog();
+  const depPageSize = 18;
+  let depPage = 0;
+  function buildDeps() {
+    for (const [k,v] of Object.entries(M.PHASES)) $("#dep-phase").add(new Option(v,k));
+    for (const k of M.CRITERIA) $("#dep-metric").add(new Option(METRIC_LABEL[k],k));
+    const filter = () => { depPage = 0; renderDeps(derive(state)); };
+    $("#dep-search").addEventListener("input", filter);
+    $("#dep-phase").addEventListener("change", filter);
+    $("#dep-metric").addEventListener("change", filter);
+    $("#dep-prev").addEventListener("click", () => { depPage--; renderDeps(derive(state)); });
+    $("#dep-next").addEventListener("click", () => { depPage++; renderDeps(derive(state)); });
+  }
+  function renderDeps(d) {
+    const query = $("#dep-search").value.trim().toLowerCase().split(/\s+/);
+    const phase = $("#dep-phase").value, key = $("#dep-metric").value;
+    const ci = M.CRITERIA.indexOf(key);
+    const filtered = catalog.filter(e => {
+      const text = [e.name,e.label,e.help,e.detail,M.PHASES[e.phase]].join(" ").toLowerCase();
+      return (!phase || phase === e.phase) && (ci < 0 || !e.notApplicable && e.effects[ci] !== "-") && query.every(q => text.includes(q));
+    });
+    depPage = Math.max(0, Math.min(depPage, Math.ceil(filtered.length / depPageSize) - 1));
+    const from = depPage * depPageSize;
+    const unit = { speed: " tok/s", ttfa: " с", accuracy: " п.", stability: " п.", repeatability: " п." };
+    const show = v => v == null ? "auto / нет" : typeof v === "boolean" ? (v ? "вкл" : "выкл") : String(v);
+    $("#dep-rows").innerHTML = filtered.slice(from, from + depPageSize).map(e => {
+      const next = M.counterfactual(e,d.state,reference);
+      const alt = next ? derive(next) : null;
+      // The alternative can itself change admission; preserve that information rather than printing a fake delta.
+      const comparison = alt ? `${show(d.state[e.control])} → ${show(next[e.control])}${alt.budget.error ? " · отказ у альтернативы" : d.budget.error ? " · текущий запрос не принят" : ""}` : null;
+      const cells = M.CRITERIA.map((k,i) => {
+        if (e.notApplicable) return "Не применимо";
+        if (e.control === "relaxed" && (d.state.format !== "text" || d.width.greedy || d.state.logitBias)) return "Не действует в этом режиме";
+        if (e.effects[i] === "-") return M.EFFECT["-"];
+        if (!alt || ["lossy", "relaxed", "logitBias", "checkpointPool"].includes(e.control)) return `${M.EFFECT[e.effects[i]]}; нет оценки`;
+        const x = metricValue(d,k), y = metricValue(alt,k);
+        if (x == null || y == null) return `${M.EFFECT[e.effects[i]]}; нет сравнения`;
+        if (Math.abs(y-x) < 0.005) return e.effects[i] === "qu" || e.effects[i] === "rp" || e.effects[i] === "dr" || e.effects[i] === "di" || e.effects[i] === "mr"
+          ? `${M.EFFECT[e.effects[i]]}; Δ не рассчитана` : "Без изменения в модели";
+        return `Δ ${signed(y-x)}${unit[k]} · оценка`;
+      });
+      const detail = (e.help || e.detail || "Параметр сценария; не ключ конфигурации Basalt.")
+        .replace(/\[([^\]]+)\]\([^)]*\)/g,"$1").replace(/[`*]/g,"");
+      return `<tr role="row"><th scope="row" role="rowheader"><code>${esc(e.name)}</code><small>${esc(M.PHASES[e.phase])}</small>${e.control && !e.source ? `<small>${esc(e.label)}</small>` : ""}${comparison ? `<small>${esc(comparison)}</small>` : ""}</th><td>${esc(detail)}<small>${esc(e.source || "сценарий калькулятора")}${e.confidence ? ` · ${esc(e.confidence)}` : " · справочно, без численной модели"}</small></td>${cells.map((x,i) => `<td role="cell" data-k="${esc(["Decode","TTFA","Точность","Стабильность","Повторяемость"][i])}">${esc(x)}</td>`).join("")}</tr>`;
+    }).join("") || '<tr><td colspan="7">Нет совпадений</td></tr>';
+    $("#dep-count").textContent = filtered.length ? `${from+1}–${Math.min(from+depPageSize,filtered.length)} из ${filtered.length}` : "0 настроек";
+    $("#dep-prev").disabled = from === 0;
+    $("#dep-next").disabled = from + depPageSize >= filtered.length;
   }
 
   function renderMethod() {
@@ -1005,7 +1600,7 @@ details.method .body li{margin:3px 0}
     const factors = MODEL.factors.map(f => `<tr><th>${esc(f.label)}</th><td>${esc(f.metric)}</td><td class="mono">${esc(f.formula)}</td><td>${esc(f.anchor)}</td><td>${esc(f.confidence)}</td></tr>`).join("");
     const limits = MODEL.limits.map(x => `<li>${esc(x)}</li>`).join("");
     $("#method-body").innerHTML = `<p><b>Якоря.</b> Все числа — один стенд, ${esc(MODEL.stand)}, замеры 2026-12-06.</p><div class="anchors">${rows}</div>
-      <p><b>Формулы.</b> Итог = произведение факторов; вклад каждого линеен в логарифме. Ниже — полная таблица факторов.</p>
+      <p><b>Формулы.</b> Индексы и скорость используют эвристические факторы; у повторяемости есть отдельное условие seed. Задержка складывается из очереди, prefill и генерации. В «Зависимостях» приведены и настройки без количественной модели.</p><p><b>Проверка на 0.7.3.</b> В A/B меняйте один параметр, сохраняйте запрос, железо и историю, разделяйте холодный и тёплый кэш. Делайте несколько прогонов: сравнивайте decode, TTFT/TTFA, ошибки и обрывы, совпадение вывода, тесты кода и валидность схемы.</p>
       <div class="table-wrap"><table class="data-table"><thead><tr><th>Фактор</th><th>метрика</th><th>формула</th><th>якорь</th><th>уверенность</th></tr></thead><tbody>${factors}</tbody></table></div>
       <p style="margin-top:12px"><b>Чего модель не знает.</b></p><ul>${limits}</ul>`;
   }
@@ -1020,50 +1615,80 @@ details.method .body li{margin:3px 0}
     return r;
   }
 
+  const tabs = ["radar", "bars", "context", "map", "deps"];
   function render() {
+    hideTip();
     const d = derive(state);
     renderSummary(d);
     renderWarnings(d);
-    renderRadar(d);
-    renderBars(d);
-    renderContext(d);
-    renderMap(d);
+    if (activeTab === "radar") { renderRadar(d); renderTiming(d, $("#timing-radar")); }
+    if (activeTab === "bars") renderBars(d);
+    if (activeTab === "context") renderContext(d);
+    if (activeTab === "map") renderMap(d);
+    if (activeTab === "deps") renderDeps(d);
     renderPresets(d);
     syncOutputs();
     diag();
   }
 
   function setTab(name) {
-    $$(".tab").forEach(b => b.setAttribute("aria-selected", String(b.getAttribute("data-tab") === name)));
-    ["radar", "bars", "context", "map"].forEach(k => { const p = $("#p-" + k); if (p) p.hidden = k !== name; });
+    activeTab = name;
+    $$(".tab").forEach(b => {
+      const selected = b.dataset.tab === name;
+      b.setAttribute("aria-selected", String(selected));
+      b.tabIndex = selected ? 0 : -1;
+    });
+    for (const k of tabs) $("#p-" + k).hidden = k !== name;
+    $("#metric-select").hidden = $("label[for=metric-select]").hidden = name !== "bars";
+    hideTip();
+    render();
   }
 
+  function persist() { store.set("qwen-calc-state", serializeState(state)); }
   buildControls();
+  buildProfiles();
+  buildDeps();
   renderMethod();
   syncControls();
-  setTab("radar");
-  const qtab = new URLSearchParams(location.search).get("tab");
-  if (["radar", "bars", "context", "map"].includes(qtab)) setTab(qtab);
-  render();
+  const scenarioSelect = $("#scenario-select");
+  scenarioSelect.innerHTML = '<option value="">Свой сценарий</option>' + Object.entries(MODEL.scenarios).map(([id,p]) => `<option value="${id}">${esc(p.label)}</option>`).join("");
+  scenarioSelect.addEventListener("change", () => {
+    if (!scenarioSelect.value) return;
+    state = applyScenario(scenarioSelect.value, state);
+    syncControls(); render(); persist();
+  });
+  const qs = new URLSearchParams(location.search);
+  const qtheme = qs.get("theme");
+  if (qtheme === "dark" || qtheme === "light") document.documentElement.setAttribute("data-theme", qtheme);
+  const qtab = qs.get("tab");
+  setTab(tabs.includes(qtab) ? qtab : "radar");
 
-  $("#controls").addEventListener("input", e => {
-    const el = e.target;
-    if (!el.id || el.id.slice(0, 2) !== "c-") return;
-    if (el.type === "number") return;
-    state = normalizeState(Object.assign({}, state, { [el.id.slice(2)]: readControl(el) }));
+  function updateControl(e) {
+    const el = e.target, key = el.id && el.id.slice(2);
+    if (!key || !/^[cn]-/.test(el.id) || (e.type === "input" && el.type === "number")) return;
+    const next = readControl(el);
+    if (Number.isNaN(next)) { syncControls(); return; }
+    state = normalizeState({ ...state, [key]: next });
+    if (el.closest("#g-scenario")) scenarioSelect.value = "";
+    if (e.type === "change" && el.type === "number") syncControls();
     render();
-  });
-  $("#controls").addEventListener("change", e => {
-    const el = e.target;
-    if (!el.id || el.id.slice(0, 2) !== "c-") return;
-    state = normalizeState(Object.assign({}, state, { [el.id.slice(2)]: readControl(el) }));
-    if (el.type === "number") syncControls();
-    render();
-  });
+    if (e.type === "change") persist();
+  }
+  $("#controls").addEventListener("input", updateControl);
+  $("#controls").addEventListener("change", updateControl);
   $("#metric-select").addEventListener("change", e => { metric = e.target.value; render(); });
-  $$(".tab").forEach(b => b.addEventListener("click", () => setTab(b.getAttribute("data-tab"))));
+  $$(".tab").forEach(b => {
+    b.setAttribute("aria-controls", "p-" + b.dataset.tab);
+    b.addEventListener("click", () => setTab(b.dataset.tab));
+    b.addEventListener("keydown", e => {
+      const i = tabs.indexOf(b.dataset.tab);
+      const next = { ArrowRight: tabs[(i+1)%tabs.length], ArrowLeft: tabs[(i+tabs.length-1)%tabs.length], Home: tabs[0], End: tabs[tabs.length-1] }[e.key];
+      if (!next) return;
+      e.preventDefault(); setTab(next); $(`.tab[data-tab="${next}"]`).focus();
+    });
+  });
   $("#btn-selftest").addEventListener("click", runSelfTest);
-  $("#btn-reset").addEventListener("click", () => { state = normalizeState(MODEL.defaults); syncControls(); render(); store.set("qwen-calc-state", serializeState(state)); });
+  $("#btn-reset").addEventListener("click", () => { state = normalizeState(MODEL.defaults); scenarioSelect.value = ""; syncControls(); render(); persist(); });
   $("#btn-pin").addEventListener("click", () => { reference = normalizeState(state); store.set("qwen-calc-ref", serializeState(reference)); render(); });
   $("#btn-unpin").addEventListener("click", () => { reference = normalizeState(Object.assign({}, MODEL.defaults, MODEL.baseline)); store.set("qwen-calc-ref", serializeState(reference)); render(); });
   $("#btn-theme").addEventListener("click", () => {
@@ -1088,13 +1713,10 @@ details.method .body li{margin:3px 0}
     const box = $("#paste-box"); box.hidden = !box.hidden; if (!box.hidden) { box.open = true; $("#state-text").value = serializeState(state); $("#state-text").focus(); }
   });
   $("#btn-apply").addEventListener("click", () => {
-    try { state = deserializeState($("#state-text").value); syncControls(); render(); store.set("qwen-calc-state", serializeState(state)); $("#paste-msg").textContent = "Применено."; }
+    try { state = deserializeState($("#state-text").value); scenarioSelect.value = ""; syncControls(); render(); persist(); $("#paste-msg").textContent = "Применено."; }
     catch (e) { $("#paste-msg").textContent = "Не JSON или неверные поля."; }
   });
   window.addEventListener("resize", () => { clearTimeout(window.__calcR); window.__calcR = setTimeout(render, 150); });
-  const qs = new URLSearchParams(location.search);
-  const qtheme = qs.get("theme");
-  if (qtheme === "dark" || qtheme === "light") document.documentElement.setAttribute("data-theme", qtheme);
   if (qs.get("selftest") === "1" || location.hash === "#selftest") runSelfTest();
 })();
 </script>
