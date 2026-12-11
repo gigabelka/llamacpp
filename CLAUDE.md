@@ -5,10 +5,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## What this repo is
 
 This is the **`basalt` branch** of the local-inference bench repository: Windows launch scripts,
-configuration and notes for running **Basalt 0.7.0** locally. It is **not** a source tree for any
+configuration and notes for running **Basalt 0.7.3** locally. It is **not** a source tree for any
 inference engine. Basalt is its own engine (a Strata fork, basalt.jgulfo.com), not llama.cpp,
 vLLM or Strata; it is unpacked **outside this repository** at
-`C:\Basalt\basalt-v0.7.0-windows-x64\` (engine in `bin\`, Python frontend in `serve\`, `.venv` at
+`C:\Basalt\basalt-v0.7.3-windows-x64\` (engine in `bin\`, Python frontend in `serve\`, `.venv` at
 the archive top), and the model packs live under `C:\Basalt\models\`. The parent repository's
 other four projects (llama.cpp, vLLM, gittensor and Strata) are not on this branch; they remain on
 `main`.
@@ -33,11 +33,12 @@ Where the documentation lives:
 ## Layout
 
 All launches live in `basalt/`. A launcher `cd`s to the install
-(`C:\Basalt\basalt-v0.7.0-windows-x64`), starts the bundled frontend with
+(`C:\Basalt\basalt-v0.7.3-windows-x64`), starts the bundled frontend with
 `.venv\Scripts\python.exe -B "%~dp0<wrapper>.py"` and passes `--engine-bin bin\basalt.exe`,
-`--config "%~dp0<name>.json"` and a totals file under `%~dp0..\logs\basalt\`. The install and this
-folder are therefore the only two paths a launcher needs; the model packs and profiles it loads
-are named in the JSON under `C:/Basalt/models/`.
+`--config "%~dp0<name>.json"` and a totals file under `%~dp0..\logs\basalt\`.
+Launchers and the A/B harness prepend `C:\Basalt\cuda13\bin` to the process `PATH`;
+the versioned install has no CUDA DLLs.
+Model packs and profiles are named in the JSON under `C:/Basalt/models/`.
 
 The four `serve_reason-*.py` wrappers import the installed `serve` package from the working
 directory and set `modelfile.cache_root` to `<repo>\logs\basalt`. They exist only to force
@@ -45,8 +46,9 @@ reasoning: a client's `thinking` field wins over the JSON default, so the `no`, 
 and `xhigh` wrappers pin `enable_thinking` / `reasoning_effort` instead.
 
 The target bench is Ryzen 9 9950X (16c/32t), 64 GB DDR5, 2× RTX 5060 Ti 16 GB (no NVLink/P2P),
-Windows 11 x64. Basalt 0.7.0 is the only engine version the launchers target; `max-running` and
-`stall-seconds` are release features since 0.7.0 (see `basalt/BAT_NOTES.md`).
+Windows 11 x64. Basalt 0.7.3 is the only engine version the launchers target; `max-running` and
+`stall-seconds` are release features since 0.7.0. Since 0.7.2, omitting `max-running`
+means one slot (see `basalt/BAT_NOTES.md`).
 
 ## Running
 

@@ -21,6 +21,7 @@ Usage (the Basalt venv is not needed: only the standard library is imported):
 
 import argparse
 import json
+import os
 import re
 import socket
 import subprocess
@@ -30,7 +31,8 @@ from urllib.error import URLError
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[2]
-INSTALL = Path(r"C:\Basalt\basalt-v0.7.0-windows-x64")
+INSTALL = Path(r"C:\Basalt\basalt-v0.7.3-windows-x64")
+CUDA_BIN = Path(r"C:\Basalt\cuda13\bin")
 VENV_PY = INSTALL / ".venv" / "Scripts" / "python.exe"
 DEFAULT_CONFIG = ROOT / "basalt" / "qwen38-flash-next-iq4xs-256k-reason-low.json"
 CONFIG = DEFAULT_CONFIG
@@ -260,6 +262,8 @@ def run_arm(arm, value, rounds, needle=False):
     result = {}
     print(f"{arm}: starting ({'off' if value is None else value})", flush=True)
     started = time.monotonic()
+    env = os.environ.copy()
+    env["PATH"] = str(CUDA_BIN) + os.pathsep + env.get("PATH", "")
     with log_path.open("w", encoding="utf-8") as stream:
         process = subprocess.Popen(
             [
@@ -269,6 +273,7 @@ def run_arm(arm, value, rounds, needle=False):
                 "--totals-file", "none",
             ],
             cwd=INSTALL,
+            env=env,
             stdout=stream,
             stderr=subprocess.STDOUT,
             stdin=subprocess.DEVNULL,

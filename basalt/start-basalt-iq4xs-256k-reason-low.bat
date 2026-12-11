@@ -1,6 +1,7 @@
 @echo off
 setlocal
-cd /d "C:\Basalt\basalt-v0.7.0-windows-x64" || exit /b 1
+set "PATH=C:\Basalt\cuda13\bin;%PATH%"
+cd /d "C:\Basalt\basalt-v0.7.3-windows-x64" || exit /b 1
 
 .venv\Scripts\python.exe -B "%~dp0serve_reason-low.py" ^
     --engine-bin bin\basalt.exe ^
