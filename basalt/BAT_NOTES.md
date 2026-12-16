@@ -825,3 +825,117 @@ arm and no OOM, TDR or SSD spill occurred. The `r6` needle run in this file also
 (`finish=stop` after 288 tokens, "There is no secret access code in the provided text."):
 92.3 tok/s decode at 198,081 tokens and 2,311.8 t/s prefill, so the launcher takes `6`.
 One server at a time: the harness starts and stops its own engine.
+
+## basalt/qwen38-flash-next-config-calculator-v2.html
+
+A separate offline page based on the unchanged V1 model code. The Answer Quality tab shows ten criteria and their
+checks, mechanisms and sources; it never uses V1's heuristic indices and never combines criteria into a total.
+Resources and Latency labels the 0.7.0 anchors as historical; matching stand data, when available, are labeled separately.
+Dependencies supports criterion, evidence-level and text filters. V2 stores state, reference and theme under its own
+`qwen-calc-v2-*` keys. V1 state import carries settings only. Quality run import is validated separately and is in-memory.
+
+Use the Quality Pilot scenario for the frozen suite. Set `prompt-cache=0` for the cold pilot, whose root checkpoints are
+also disabled; pin the matching A configuration and select B. The comparison checks the engine version, pack and template
+hashes, fixed configuration, verified effective settings and scenario. An altered setting replaces the number with a
+mismatch; lack of observations and a measured zero are different. B−A always retains the orientation stored in the run.
+
+No verified quality A/B is embedded yet. B0 is an admission test, B1 is a repeatability diagnostic, and neither attempt
+of B2 reached arm B. The browser comparison path uses a test fixture, never part of the shipped measurement index.
+
+## basalt/bench/build-calculator-v2.mjs
+
+Builds the single-file page from V1's style and model, `basalt/bench/calculator-v2/`, `basalt/bench/catalog/` and the local
+verified-run index. It checks the inline application syntax and validates the data with the same code the browser uses.
+Run it without options to rebuild or with `--check` to compare the page byte for byte with that build. The embedded form
+retains aggregates and effective settings, not prompts, replies, or per-row data.
+
+## basalt/bench/quality_ab.py
+
+Standard-library runner for the local stand. `--dry-run` prints the plan without starting a server. Live blocks use
+one server and both GPUs, temporary configs and append-only raw replies under `logs/quality-ab/`. On a busy port or GPU
+nothing is stopped. The runner stops only the tree it starts; a timeout aborts later blocks and does not fabricate outcomes
+for requests never sent. The shared ledger reserves cleanup time and blocks work outside the remaining budget. If the host
+forcibly ends a session before cleanup, account for that block in the ledger before resuming.
+
+```powershell
+python -I basalt/bench/quality_ab.py --dry-run --stage B2 --cold --set temperature=1.0
+python -I basalt/bench/quality_ab.py --dry-run --stage B3-thinking --cold
+python -I basalt/bench/quality_ab.py --dry-run --stage B3-drafting --cold
+python -I basalt/bench/quality_ab.py --dry-run --stage B4
+```
+
+`--cold` disables both conversation and root checkpoints in both arms. A unique session ID is not a cache reset:
+classify a successful request as cold only when engine reuse telemetry reports zero. `--resume --output PATH` needs the
+same plan, suite, wrappers and settings. Do not mix the interrupted 13 Dec run (profile cache enabled) with the cold
+16 Dec run. `--publish` means copying a validated local document into `basalt/bench/results/`, not making a network request.
+
+## basalt/bench/quality_core.py
+
+Deterministic checkers: final answer, closed-book references, JSON constraints, context facts, perturbations, and stated
+confidence. No generated code is executed; the checkers do not use a model judge.
+
+## basalt/bench/quality_stats.py
+
+Scoring, outcomes and document validation. Pairs are joined on case, variant and seed before clustering by task; the
+bootstrap resamples clusters, not individual seeds. A missing denominator does not yield a zero. The compact calculator
+checks the stored point estimates against the rows; the Python runner computes the bootstrap interval.
+
+## basalt/bench/quality_plan.py
+
+Builds the request order and resource estimates from case sets, seeds and effective planned factors without starting the
+engine. B2 alternates arm order by tier; B3 isolates the wrapper, exact drafting, or a sampler setting.
+
+## basalt/bench/quality_live.py
+
+Local HTTP/SSE client, effective-settings probes, CUDA-path isolation, Windows Job Object ownership, and GPU telemetry.
+The full `nvidia-smi -q` output supplies PCIe counters when the installed driver does not accept `-d PCIE`. Missing counters
+remain missing. A timed-out buffered socket is not reused.
+
+## basalt/bench/quality_smoke.py
+
+B0 probes readiness, a short streamed reply, the rendered template and admission at the context boundary. It reports
+engine behavior, not a quality score.
+
+## basalt/bench/quality_long.py
+
+Materializes B4 using the installed template and tokenizer: 8192, 32768 and 120000 tokens with facts near the beginning,
+middle or end. The prompt size is checked with the live tokenizer. The fact position is stored only when detokenized prefixes
+verify the boundary; a separate estimate is retained. These probes were tested offline, not run on the stand.
+
+## basalt/bench/quality_cases/
+
+The pilot is generated deterministically: 95 pilot and 5 held-out tasks, with sealed checks and expected values. The
+separate nine-case long-context suite can be checked without GPU; its live tokenizer/materializer stage is deferred.
+
+## basalt/bench/test_quality_ab.py
+
+Python tests without a live inference engine: scorers, statistics, fixture validation, planning and a loopback API stub.
+Run `python -I basalt/bench/test_quality_ab.py`. The `basalt/bench/fixtures/` documents are synthetic and never embedded.
+
+## basalt/bench/verify-calculator-v2.mjs
+
+Checks V1 model identity, reproducible HTML build, validators, import, profile/scenario matching and offline size and
+network constraints. Run directly or via `node basalt/bench/verify-calculator.mjs --v2`.
+
+## basalt/bench/verify-calculator-v2-cdp.mjs
+
+Exercises the built page using Chrome/Edge at desktop and mobile widths, including import, A/B mismatch and recovery,
+keyboard handling and unavailable storage. Screenshots stay in ignored logs. Run directly or via
+`node basalt/bench/verify-calculator-cdp.mjs --v2`. The PowerShell check runs both versions.
+
+## basalt/bench/load-models.mjs
+
+Loads the model and quality blocks in a fresh Node VM for the checks, without loading the page in a browser.
+
+## basalt/bench/results/quality-ab-index.json
+
+The checked-in list of verified quality runs embedded into V2. Empty: no comparable paired quality result has been
+measured on this stand. B0, B1 and the partial B2 documents remain in ignored logs, not in this index.
+
+## basalt/qwen38-flash-next-quality-research.md
+
+Russian evidence catalog and stand results. B0 passed version, pack, short reply and window admission. B1: 8/12 greedy
+and 28/36 seeded text matches; no comparable token streams. The first B2 stopped at 120 rows of A with reuse. The cold
+retry saved 49 valid A rows with no reused tokens, then Basalt reported 120 seconds without progress and Windows logged
+GPU driver/display errors. Its processes were stopped, leaving port 8080 and both cards free. B3 was not started after
+the GPU fault; B4–B6 were deferred by the approved scope. No stable quality effect is inferred.

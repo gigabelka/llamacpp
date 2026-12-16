@@ -7,6 +7,10 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
+if (process.argv.includes("--v2")) {
+  await import("./verify-calculator-v2-cdp.mjs");
+  process.exit(process.exitCode ?? 0);
+}
 const repo = resolve(here, "..", "..");
 const html = resolve(repo, "basalt", "qwen38-flash-next-config-calculator.html");
 const out = resolve(repo, "logs", "calc-verify");

@@ -7,6 +7,10 @@ import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 
 const here = dirname(fileURLToPath(import.meta.url));
+if (process.argv.includes("--v2")) {
+  await import("./verify-calculator-v2.mjs");
+  process.exit(process.exitCode ?? 0);
+}
 const htmlPath = resolve(here, "..", "qwen38-flash-next-config-calculator.html");
 const html = readFileSync(htmlPath, "utf8");
 const START = "/* ===== MODEL_START ===== */";

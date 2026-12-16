@@ -14,20 +14,25 @@ other four projects (llama.cpp, vLLM, gittensor and Strata) are not on this bran
 `main`.
 
 - `basalt/` — the nine `.bat` launchers, their nine JSON configurations, the four
-  `serve_reason-*.py` wrappers, the offline single-file HTML configuration calculator, the bench
-  harness with its results, `download-progress.ps1` and `BAT_NOTES.md`.
+  `serve_reason-*.py` wrappers, two offline single-file HTML calculators (V1 and the V2 that
+  shows answer quality only from measured A/B runs), the bench harness with its results, the
+  quality A/B runner (`bench/quality_ab.py`) with its case set and catalog, `download-progress.ps1`
+  and `BAT_NOTES.md`.
 - `logs/` — engine logs, conversation caches and token totals; `.gitignore` excludes it
   (`/logs/`, `*.log`). Never commit logs.
 
-There is no build, no test suite, no linter. "Running" the project means executing one of the
-`.bat` files.
+There is no application build and nothing runs on commit. "Running" the project means executing
+one of the `.bat` files. The calculators have their own checks (`node basalt\bench\verify-calculator.mjs`
+for V1, `verify-calculator-v2.mjs` for V2, both with a `-cdp` browser companion) and the quality
+runner has a test file (`python -I basalt\bench\test_quality_ab.py`, no GPU).
 
 Where the documentation lives:
 
 | document | contents |
 | --- | --- |
 | `CLAUDE.md` (root) | this file: bench, ports, harness client setup, editing conventions |
-| `basalt/BAT_NOTES.md` | per-launcher notes: every configuration and its knobs, the reasoning wrappers, all measurements, the calculator and the bench harness |
+| `basalt/BAT_NOTES.md` | per-launcher notes: every configuration and its knobs, the reasoning wrappers, all measurements, both calculators and the bench harnesses |
+| `basalt/qwen38-flash-next-quality-research.md` | the evidence catalog: the ten quality criteria, what each setting changes, the sources and their level of proof, the stand's measurements (Russian) |
 | `README.md` | project index and quick start (Russian) |
 
 ## Layout
@@ -45,10 +50,10 @@ directory and set `modelfile.cache_root` to `<repo>\logs\basalt`. They exist onl
 reasoning: a client's `thinking` field wins over the JSON default, so the `no`, `low`, `medium`
 and `xhigh` wrappers pin `enable_thinking` / `reasoning_effort` instead.
 
-The target bench is Ryzen 9 9950X (16c/32t), 64 GB DDR5, 2× RTX 5060 Ti 16 GB (no NVLink/P2P),
-Windows 11 x64. Basalt 0.7.3 is the only engine version the launchers target; `max-running` and
-`stall-seconds` are release features since 0.7.0. Since 0.7.2, omitting `max-running`
-means one slot (see `basalt/BAT_NOTES.md`).
+The target bench is Ryzen 9 9950X (16c/32t), 96 GB DDR5 (95.7 GiB as the system reports it), 2× RTX
+5060 Ti 16 GB (no NVLink/P2P), Windows 11 x64. Basalt 0.7.3 is the only engine version the launchers
+target; `max-running` and `stall-seconds` are release features since 0.7.0. Since 0.7.2, omitting
+`max-running` means one slot (see `basalt/BAT_NOTES.md`).
 
 ## Running
 
@@ -69,6 +74,15 @@ names, and the numbers describe that one instead.
 arm: `route-tail-skip`, `route-prior` and `relaxed-drafting` are off, the samplers are the project
 coding profile (0.6/0.8) and one slot replaces four. The measurements for both arms are in
 `basalt/BAT_NOTES.md`.
+
+### Quality A/B
+
+`python -I basalt\bench\quality_ab.py` runs the ten quality criteria against the stand's own server,
+one arm at a time, and writes a run document; `basalt/BAT_NOTES.md` has the stages and the flags.
+It refuses to start on a busy port or a busy card and stops only the server it started. Its time
+budget is cumulative: a ledger under `logs/quality-ab/` holds the seconds already spent, and a block
+that does not fit is left as `not_run(budget)`. While it runs, keep the cards and the CPU free, and
+do not start another server.
 
 ### Claude Code as the client
 
