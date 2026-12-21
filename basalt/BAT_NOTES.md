@@ -1,16 +1,26 @@
 # Basalt — notes on the scripts
 
 Basalt is its own local inference engine (a Strata fork, basalt.jgulfo.com), not llama.cpp,
-vLLM or Strata. The active install is **Basalt 0.7.3** at `C:\Basalt\basalt-v0.7.3-windows-x64\`,
-outside this repo (`bin\`, `serve\`, `docs\`, and a fresh Python 3.13 `.venv` at the archive
-root). The official `basalt-v0.7.3-windows-x64.zip` (81,687,865 bytes, SHA-256
-`7da2e73c36262bec8d7d320eea5ac13eb8257989ff031332bd4975535ab11fbb`) was verified before
-extraction. The archive has no CUDA runtime or venv. Python dependencies are installed
-from its `requirements.txt`; the six existing CUDA 13 DLLs are shared from
-`C:\Basalt\cuda13\bin`, not copied into the active engine's `bin\`. The launchers and the A/B
-harness put that directory first in the child `PATH` without changing the user or system
-`PATH`. For manual `basalt.exe` or `basalt-bench.exe` runs, use
-`set "PATH=C:\Basalt\cuda13\bin;%PATH%"` in `cmd.exe` first.
+vLLM or Strata. The active install is **Basalt 0.10.0** at `C:\Basalt\basalt-v0.10.0-windows-x64\`,
+outside this repo (`bin\`, `serve\`, `docs\`, and a Python 3.13 `.venv` at the archive root).
+The official `basalt-v0.10.0-windows-x64.zip` (98,286,673 bytes, SHA-256
+`4b73a23ae413702caa71bf60c27fcbc089a5cdb1756b135b4dc9d1ab848a19b6`) had its size and SHA-256
+checked against the release's `release.json` before extraction on 2026-12-21 (the manifest's
+minisign signature was not verified; its `min_driver` is 580 and the stand runs 617.42). The
+archive has no CUDA libraries and no Python environment, and since 0.8.0 it carries
+`pyproject.toml` and `uv.lock` instead of `requirements.txt`: `uv sync --locked` with the stand's
+Python 3.13.0 made the `.venv`, with the nine packages 0.7.3's `requirements.txt` pinned and
+tqdm's `colorama`. The CUDA 13 DLLs are shared from `C:\Basalt\cuda13\bin`, not copied into the
+active engine's `bin\`. Since 0.8.0 the engine needs only the two cuBLAS DLLs there:
+`basalt doctor` reports `cuBLAS 13.10.0 (C:\Basalt\cuda13\bin\cublas64_13.dll)`. The other four
+stay there for the older installs. The launchers and the A/B harness put that directory first in
+the child `PATH` without changing the user or system `PATH`. For manual `basalt.exe` or
+`basalt-bench.exe` runs, use `set "PATH=C:\Basalt\cuda13\bin;%PATH%"` in `cmd.exe` first. The
+archive stays in `C:\Basalt\.basalt-v0.10.0-download\`.
+
+The 0.7.3 install (`basalt-v0.7.3-windows-x64.zip`, 81,687,865 bytes, SHA-256
+`7da2e73c36262bec8d7d320eea5ac13eb8257989ff031332bd4975535ab11fbb`, its `.venv` made from
+`requirements.txt`) is unchanged for rollback.
 
 The `.basalt` format and JSON config stay at version 2. `max-running` and `stall-seconds`
 were introduced in the 0.7.0 release; since 0.7.2 the default `max-running` is one across
@@ -22,18 +32,40 @@ stopped cleanly (262144 or 512000 context; expert-profile writes disabled for th
 All four IQ3_XXS/IQ4_XS configs with the checked-in settings failed during loading with
 `peer experts: stream: out of memory`. Reserving 1536 MiB on the peer did not fix the IQ
 starts. The same four unmodified IQ configs loaded on 0.7.0, answered a short API request
-at their expected context limit and stopped cleanly. The A/B harness targets 0.7.3 and its
-default IQ4_XS config is affected; use a working NVFP4 config with `--config`, or set its
-`INSTALL` back to 0.7.0 for IQ runs.
+at their expected context limit and stopped cleanly. The launchers and the A/B harness have
+targeted 0.10.0 since 2026-12-21, checked there without loading a model: `basalt --version`
+prints `v0.10.0`, `basalt doctor` finds no problems, `basalt config check` accepts all nine
+configs (it prints nothing on success), and the four wrappers import `serve` from the new
+`.venv` and answer `--help`. No config has been started on 0.10.0, so how the four IQ configs
+behave there is not known. To roll one back, change its `cd /d` line to the 0.7.3 install
+(NVFP4 and Qwen4) or the 0.7.0 one (IQ); the harness follows `INSTALL` in
+`basalt/bench/quality_live.py` and `basalt/bench/route_tail_skip.py`.
+
+What changed between 0.7.3 and 0.10.0 that a launcher meets at its first start. The bullets come
+from the release notes of 0.8.0, 0.9.0 and 0.10.0; none of the engine behaviour was observed on
+the stand.
+
+- `basalt serve` runs the `doctor` checks first. The launchers start the Python frontend
+  directly, so whether they get the same check was not verified.
+- A start refused for its settings exits 78 and is not retried.
+- An idle conversation parks once its 15-second grace ends, where the check used to wait for the
+  next command.
+- The start line prints `verify-window=` where 0.7.3 printed `spec=`.
+- The 45 % cap on the page-locked expert copy was lifted on native Linux only; on Windows it
+  stays.
+- A `/v1/messages` context overflow opens with the wording Anthropic clients look for to
+  compact, and an enabled `fit-max-tokens` logs the cap it shortened.
+- `basalt-probe` is gone; `bin\` holds `basalt`, `basalt-bench`, `basalt-device` and
+  `basalt-vision`.
 
 The Qwen4-35B-A3B pack, `Qwen4-35B-A3B-NVFP4.basalt` (34,384,266,479 bytes, 32.02 GiB),
 was downloaded from `jesdga/Qwen4-35B-A3B-Basalt` with `curl.exe` on 2026-12-06 from
 `.../resolve/main/Qwen4-35B-A3B-NVFP4.basalt` (the `blob/main` URL is the HTML page, not the
 file); its SHA-256, `bf3508be2b110236fe6142182821ef774a7dce3fa18f0c5dc94cd7c49d2531fb` (the
 Hugging Face `lfs.oid`), was verified before the `.part` file was renamed.
-`basalt/start-basalt-qwen4-a3b-nvfp4-500k-reason-xhigh.bat` below uses it. The 0.7.0,
-0.6.2 (with upstream `main` build `59183ab50d` overlaid on 2026-12-04) and 0.6.0 installs remain unchanged for
-rollback; the launchers target 0.7.3. Four model packs are
+`basalt/start-basalt-qwen4-a3b-nvfp4-500k-reason-xhigh.bat` below uses it. The 0.7.3,
+0.7.0, 0.6.2 (with upstream `main` build `59183ab50d` overlaid on 2026-12-04) and 0.6.0 installs
+remain unchanged for rollback; the launchers target 0.10.0. Four model packs are
 fully downloaded under `C:\Basalt\models\`: `Qwen3.8-FN-UD-IQ3_XXS.basalt` (81.59 GB),
 `Qwen3.8-FN-UD-IQ4_XS.basalt`
 (97,645,345,884 bytes, 90.94 GiB, SHA-256 verified), `Qwen3.8-FN-NVFP4-DQ6_K.basalt`
@@ -302,7 +334,7 @@ cuda0=13.3GiB cuda1=0.0GiB ram=55.7GiB`, `kv 0.8/15.1GiB cuda0 elastic slots=4`,
 `expert-profile-save` is the absolute `C:/Basalt/models/qwen38-nvfp4-learned.prof`, so the
 learned profile lands in `C:\Basalt\models\qwen38-nvfp4-learned.prof`, not in this
 repository. A relative engine path would resolve from the install root — the `.bat` does
-`cd /d "C:\Basalt\basalt-v0.7.3-windows-x64"` — which does not hold the models either.
+`cd /d "C:\Basalt\basalt-v0.10.0-windows-x64"` — which does not hold the models either.
 
 Token totals go to `logs/basalt/coding-reason-low-nvfp4-dq6k-256k.totals.json`. Four slots
 are still not load-tested: the 2026-12-04 run only started the server and checked `/health`.
@@ -687,7 +719,9 @@ node basalt\bench\verify-calculator-cdp.mjs
 powershell -ExecutionPolicy Bypass -File basalt\bench\verify-calculator.ps1
 ```
 
-The second command additionally checks coverage against the local 0.7.3 docs. The Node model
+The second command additionally checks coverage against the local 0.7.3 docs. Its path stays on
+the 0.7.3 install: V1's tables were built from that version's docs, and the install remains on
+disk for rollback. The Node model
 check extracts `MODEL_START..MODEL_END`; the Chrome/Edge CDP check exercises scenarios, profiles,
 search/filter, keyboard navigation, disabled/invalid results and the two-pane layout at 1440
 and 360 px without external page requests. CDP profiles and screenshots stay in the gitignored
@@ -729,7 +763,8 @@ python -I basalt\bench\route_tail_skip.py --config basalt\qwen38-flash-next-nvfp
 and whether the code came back. The harness stops the server with `taskkill /T /F`, so the
 engine does not write its final `route-tail-skip R: ... dropped` / `TIER` lines; the
 start's lossy warning and the measured throughput carry the flag evidence instead. One
-server at a time: port 8080 and both cards must be free before a run.
+server at a time: port 8080 and both cards must be free before a run. The server starts from the harness's own
+`INSTALL`, the 0.10.0 install.
 
 ## basalt/bench/results/basalt-bench-nvfp4-dq6k-256k-reason-low.json
 
@@ -869,6 +904,12 @@ classify a successful request as cold only when engine reuse telemetry reports z
 same plan, suite, wrappers and settings. Do not mix the interrupted 13 Dec run (profile cache enabled) with the cold
 16 Dec run. `--publish` means copying a validated local document into `basalt/bench/results/`, not making a network request.
 
+The run documents of 12–16 December (B0, B1 and both B2 attempts) were written on 0.7.3; the
+harness starts the 0.10.0 install since 2026-12-21. `--resume` compares the protocol digest (stage,
+suite, port, arms, blocks), not the engine version, so a 0.7.3 document would be resumed onto another
+engine without a warning. Start B2 again in a new document; the ledger under `logs/quality-ab/` keeps
+the seconds already spent.
+
 ## basalt/bench/quality_core.py
 
 Deterministic checkers: final answer, closed-book references, JSON constraints, context facts, perturbations, and stated
@@ -888,6 +929,7 @@ engine. B2 alternates arm order by tier; B3 isolates the wrapper, exact drafting
 ## basalt/bench/quality_live.py
 
 Local HTTP/SSE client, effective-settings probes, CUDA-path isolation, Windows Job Object ownership, and GPU telemetry.
+`INSTALL` names the 0.10.0 install, the one the launchers use; `quality_ab.py` imports it from here.
 The full `nvidia-smi -q` output supplies PCIe counters when the installed driver does not accept `-d PCIE`. Missing counters
 remain missing. A timed-out buffered socket is not reused.
 

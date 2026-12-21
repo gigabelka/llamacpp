@@ -1,10 +1,10 @@
 # Basalt — локальный инференс на двух RTX 5060 Ti
 
-Ветка `basalt` репозитория `llamacpp`: конфигурации и скрипты запуска **Basalt 0.7.3** —
+Ветка `basalt` репозитория `llamacpp`: конфигурации и скрипты запуска **Basalt 0.10.0** —
 самостоятельного движка (форк Strata), а не llama.cpp и не vLLM. Остальные четыре проекта
 (llama.cpp, vLLM, gittensor, Strata) остались в ветке `main`.
 
-Движок установлен вне репозитория: `C:\Basalt\basalt-v0.7.3-windows-x64\`, паки моделей лежат в
+Движок установлен вне репозитория: `C:\Basalt\basalt-v0.10.0-windows-x64\`, паки моделей лежат в
 `C:\Basalt\models\`. Стенд: Ryzen 9 9950X (16c/32t), 96 ГБ DDR5, 2× RTX 5060 Ti 16 ГБ
 (без NVLink/P2P), Windows 11 x64.
 
@@ -40,7 +40,7 @@
 
 | папка | движок | модели | порт | документация |
 | --- | --- | --- | --- | --- |
-| `basalt/` | Basalt 0.7.3 | 9 конфигов: Qwen3.8-Flash-Next IQ3_XXS 200k; IQ4_XS 200k/256k (reason-no) и 256k reason-low; NVFP4-DQ6_K 256k reason low/medium/xhigh и xhigh-opt на 1 слот; Qwen4-35B-A3B NVFP4 500k reason xhigh | 8080 | `basalt/BAT_NOTES.md` |
+| `basalt/` | Basalt 0.10.0 | 9 конфигов: Qwen3.8-Flash-Next IQ3_XXS 200k; IQ4_XS 200k/256k (reason-no) и 256k reason-low; NVFP4-DQ6_K 256k reason low/medium/xhigh и xhigh-opt на 1 слот; Qwen4-35B-A3B NVFP4 500k reason xhigh | 8080 | `basalt/BAT_NOTES.md` |
 
 ## Важно
 
@@ -51,18 +51,22 @@
 - `basalt/start-basalt-nvfp4-dq6k-256k-reason-xhigh-opt.bat` — lossless-вариант:
   `route-tail-skip`, `route-prior` и `relaxed-drafting` выключены. Сам `route-tail-skip` —
   lossy.
+- **На Basalt 0.10.0 конфиги пока проверены без загрузки модели** (21.12.2026): `basalt doctor`
+  и `basalt config check` для всех девяти. Первый запуск каждого лаунчера с моделью ещё впереди.
+  Откат — строка `cd /d` в лаунчере: на каталог 0.7.3 для NVFP4 и Qwen4, на 0.7.0 для IQ.
 - Движок и модели лежат вне репозитория, в `C:\Basalt\`. Логи, кэши и токен-тоталы пишутся в
   `logs/`; он в `.gitignore` и не коммитится.
 
 ## Быстрый старт
 
-Общие DLL CUDA 13 находятся в `C:\Basalt\cuda13\bin`. Лаунчеры и A/B-стенд добавляют этот
+Общие DLL CUDA 13 находятся в `C:\Basalt\cuda13\bin`; движку 0.10.0 нужны из них два DLL cuBLAS.
+Лаунчеры и A/B-стенд добавляют этот
 каталог в `PATH` только для своих процессов. Для ручного запуска движка или
 `basalt-bench.exe` выполните в окне `cmd.exe`:
 
 ```bat
 set "PATH=C:\Basalt\cuda13\bin;%PATH%"
-cd /d "C:\Basalt\basalt-v0.7.3-windows-x64"
+cd /d "C:\Basalt\basalt-v0.10.0-windows-x64"
 ```
 
 С версии 0.7.2 без явного `max-running` открывается один слот. В конфигах с

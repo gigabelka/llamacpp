@@ -21,7 +21,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
-INSTALL = Path(r"C:\Basalt\basalt-v0.7.3-windows-x64")
+INSTALL = Path(r"C:\Basalt\basalt-v0.10.0-windows-x64")
 CUDA_BIN = Path(r"C:\Basalt\cuda13\bin")
 VENV_PY = INSTALL / ".venv" / "Scripts" / "python.exe"
 ENGINE_BIN = INSTALL / "bin" / "basalt.exe"

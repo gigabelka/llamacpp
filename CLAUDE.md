@@ -5,10 +5,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## What this repo is
 
 This is the **`basalt` branch** of the local-inference bench repository: Windows launch scripts,
-configuration and notes for running **Basalt 0.7.3** locally. It is **not** a source tree for any
+configuration and notes for running **Basalt 0.10.0** locally. It is **not** a source tree for any
 inference engine. Basalt is its own engine (a Strata fork, basalt.jgulfo.com), not llama.cpp,
 vLLM or Strata; it is unpacked **outside this repository** at
-`C:\Basalt\basalt-v0.7.3-windows-x64\` (engine in `bin\`, Python frontend in `serve\`, `.venv` at
+`C:\Basalt\basalt-v0.10.0-windows-x64\` (engine in `bin\`, Python frontend in `serve\`, `.venv` at
 the archive top), and the model packs live under `C:\Basalt\models\`. The parent repository's
 other four projects (llama.cpp, vLLM, gittensor and Strata) are not on this branch; they remain on
 `main`.
@@ -38,11 +38,15 @@ Where the documentation lives:
 ## Layout
 
 All launches live in `basalt/`. A launcher `cd`s to the install
-(`C:\Basalt\basalt-v0.7.3-windows-x64`), starts the bundled frontend with
+(`C:\Basalt\basalt-v0.10.0-windows-x64`), starts the bundled frontend with
 `.venv\Scripts\python.exe -B "%~dp0<wrapper>.py"` and passes `--engine-bin bin\basalt.exe`,
 `--config "%~dp0<name>.json"` and a totals file under `%~dp0..\logs\basalt\`.
-Launchers and the A/B harness prepend `C:\Basalt\cuda13\bin` to the process `PATH`;
-the versioned install has no CUDA DLLs.
+Launchers and the A/B harness prepend `C:\Basalt\cuda13\bin` to the process `PATH`: the versioned
+install has no CUDA DLLs, and since 0.8.0 the engine needs only the two cuBLAS DLLs it finds there
+(the CUDA runtime is linked into the programs). That install's `.venv` is made with
+`uv sync --locked` from the archive's `pyproject.toml` and `uv.lock`, not from a
+`requirements.txt`. `basalt doctor` and `basalt config check FILE` look at the machine and at a
+config without loading a model.
 Model packs and profiles are named in the JSON under `C:/Basalt/models/`.
 
 The four `serve_reason-*.py` wrappers import the installed `serve` package from the working
@@ -51,8 +55,10 @@ reasoning: a client's `thinking` field wins over the JSON default, so the `no`, 
 and `xhigh` wrappers pin `enable_thinking` / `reasoning_effort` instead.
 
 The target bench is Ryzen 9 9950X (16c/32t), 96 GB DDR5 (95.7 GiB as the system reports it), 2× RTX
-5060 Ti 16 GB (no NVLink/P2P), Windows 11 x64. Basalt 0.7.3 is the only engine version the launchers
-target; `max-running` and `stall-seconds` are release features since 0.7.0. Since 0.7.2, omitting
+5060 Ti 16 GB (no NVLink/P2P), Windows 11 x64. Basalt 0.10.0 is the only engine version the
+launchers and the A/B harness target (it replaced 0.7.3 on 2026-12-21 after `basalt doctor` and
+`basalt config check` alone: no configuration has been loaded on it yet, see `basalt/BAT_NOTES.md`);
+`max-running` and `stall-seconds` are release features since 0.7.0. Since 0.7.2, omitting
 `max-running` means one slot (see `basalt/BAT_NOTES.md`).
 
 ## Running
@@ -82,7 +88,9 @@ one arm at a time, and writes a run document; `basalt/BAT_NOTES.md` has the stag
 It refuses to start on a busy port or a busy card and stops only the server it started. Its time
 budget is cumulative: a ledger under `logs/quality-ab/` holds the seconds already spent, and a block
 that does not fit is left as `not_run(budget)`. While it runs, keep the cards and the CPU free, and
-do not start another server.
+do not start another server. The harness starts the launchers' install (`INSTALL` in
+`bench/quality_live.py` and `bench/route_tail_skip.py`). `--resume` compares the protocol, not the
+engine version: a run document written on another engine version must not be resumed on it.
 
 ### Claude Code as the client
 
