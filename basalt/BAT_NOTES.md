@@ -74,6 +74,14 @@ SHA-256 has not been recomputed locally) and `Qwen4-35B-A3B-NVFP4.basalt`
 (34,384,266,479 bytes, 32.02 GiB, SHA-256 verified). The launchers, server configurations
 and notes live in this `basalt/` folder.
 
+A fifth pack, `Mistral-5-Nano-Preview-MXFP4.basalt` (59,214,119,810 bytes, 55.15 GiB), was
+downloaded on 2026-12-22 from `jesdga/Mistral-5-Nano-Basalt` with a detached `curl.exe`
+(`-C - --retry 5 --retry-all-errors`, 21:50 to 23:23 at about 10.6 MB/s); its SHA-256,
+`a4112e8130f4ac34979a4e3b41ef93327786e5cb85a8ccc64d8a25a653fcc200` (the Hugging Face
+`lfs.oid`), was verified after the download. It is the first pack started on 0.10.0 (see
+its section below). On that date `C:\Basalt\models\` held the IQ4_XS, NVFP4-DQ6_K, Qwen4 and
+Mistral files; no `Qwen3.8-FN-UD-IQ3_XXS.basalt` was there.
+
 ## basalt/start-basalt-iq3xxs-200k-reason-no.bat
 
 Starts the installed Qwen3.8-Flash-Next UD-IQ3_XXS pack with
@@ -634,6 +642,174 @@ used, 46.45 GiB free. PCIe replays stayed 0/0 through the run, and after the sto
 cards were empty and port 8080 was free. No long-context request was run: the 500k window
 is supported by the elastic ceiling above, not yet by a measured prompt. The learned
 profile was not written because the server was force-stopped before its exit save.
+
+## basalt/start-basalt-mistral5-nano-mxfp4-262k-reason-high.bat
+
+Starts Mistral's Mistral 5 Nano Preview with `mistral5-nano-mxfp4-262k-reason-high.json` and
+`serve_reason-medium.py`, so thinking is forced on at Mistral's `high` effort regardless of
+what a client asks. The pack is `Mistral-5-Nano-Preview-MXFP4.basalt` (55.15 GiB, SHA-256
+verified above), from `jesdga/Mistral-5-Nano-Basalt`, built from Mistral's release checkpoint
+`NemoChonk-Nano-95B-A7B-Preview`: 95B parameters, about 7B active a token. It runs the
+`mistral5` architecture, which Basalt 0.9.0 added: 72 sublayers (32 DeltaProduct mixers, 8
+sparse attention layers, 28 MoE and 4 dense MLP), hidden size 3,072, 512 routed experts a
+layer (top 10) beside a shared expert, a native context of 1,048,576, the release's own MTP
+drafter and the Pixtral vision tower. The routed experts are the release's MXFP4 bits, as
+released; everything else is MXFP8, BF16 or F32.
+
+The settings are the ones the model card and `docs/models/mistral5.md` of 0.10.0 name; the
+launchers for the Qwen packs are the pattern for the form, not for the keys.
+
+**Two cards, `gpu 0,1` with `gpu-mode peer`, GPU 0 main.** A layer split is refused for this
+model. The cards cannot reach each other (no P2P on this board), so the peer trades through
+the host; the start says so (`warning: peer exchange through the host: cards 0 and 1 cannot
+reach each other`).
+
+`max-context` is 262144 (256 × 1024, as the Flash-Next 256K launchers). The model's native
+length is 1,048,576, so nothing is scaled. The pool's cells take about 6.4 KB a position on
+this model, so the whole window is about 1.6 GiB beside 201 MiB of state a slot; the start's
+own line is `KV pool 1841 MiB (cells 1640, a slot's state 201)`. A larger window would cost
+expert copies on a 16 GB card: 1,048,576 positions are 6.4 GiB.
+
+`kv` is `int8`: Mistral 5 Nano takes `fp8` (its default) and `int8`, the same rows with the
+same scales and bytes, and the model card's speed tables are measured with `int8`.
+
+`spec 4` is Mistral 5 Nano's own default (the anchor and three MTP drafts; the other packs'
+8 is not its value), repeated to keep the file self-describing. `vision dynamic` is the one
+image mode this model has; without it a request with an image gets a 400. The vision tower
+(3.1 GiB) is staged in page-locked RAM.
+
+`reasoning-effort high` is the template's own name for its default level. Mistral 5 Nano takes
+`low`, `high` and `max`; its template maps `medium` to `high`, `xhigh` to `max` and `none` to
+`low`, and the model always reasons, so `serve_reason-no.py` cannot switch thinking off for
+it. The launcher therefore uses the existing `serve_reason-medium.py`, which pins
+`reasoning_effort="medium"`, and no new wrapper was added; Claude Code's
+`thinking: {"type": "adaptive"}` would bypass the JSON key. For `max` use
+`serve_reason-xhigh.py`, for `low` `serve_reason-low.py`.
+
+`fit-max-tokens` clamps a client's `max_tokens` instead of refusing the request with a 400;
+Claude Code sends 32768 on every request, and the 262144 window's known-good pair is
+229376/32768. `ram-reserve-mib 4096`, `stall-seconds 120`, `prompt-cache 6` and
+`prompt-cache-root 2048` follow the other launchers.
+
+Deliberately absent, because the configuration reference scopes them to Flash-Next and
+Qwen4-35B-A3B or to other models, and the start would print them as `dropped`:
+`resident-experts`, `expert-profile-save` (the start places from the shipped
+`data/profiles/mistral5-72x512.prof`), `ple-io` (the pack has no n-gram table), `prefill`,
+`drafter`, and the lossy `route-tail-skip`, `route-prior` and `relaxed-drafting`, which
+Mistral 5 Nano does not take at all.
+
+Also absent on purpose:
+
+- `peer-reserve-mib`. The Qwen launchers set 800; here the default must stay. On Windows the
+  RAM experts are pinned through host VMM, whose limit follows the cards' free memory, and a
+  peer filled to its reserve leaves room for only part of the RAM tier. With the default
+  reserve the start is meant to leave the peer extra headroom for the prompt copies; an
+  explicit value is used as given.
+- `vram-reserve-mib`: the model's own default is 512 MiB, and the start log says so.
+- `max-running`: omitted, so one slot (the default since 0.7.2).
+- The sampling keys: the pack carries Mistral's own settings from `params.json`, so a request
+  that leaves a field out gets those. The start line prints `temp=1.0 top_p=1.0 min_p=0.005`.
+
+The alias is `mistral5-nano`. Token totals go to
+`logs/basalt/mistral5-nano-262k-reason-high.totals.json`; the engine log is
+`logs/basalt/1d60ae4189ee0485/engine.log`, keyed by the model file.
+
+**First start, 2026-12-22, on engine 0.10.0** (`/v1/status` `engine: "0.10.0"`) — the first
+launcher of this folder started on that version. `basalt config check` accepted the file
+silently before it. `basalt ... --gpu-plan` answers `mode: "peer"` for these cards but
+`memory: null`, `mistral5: this model's start sizes its memory as it allocates, with no dry
+run`, so the start itself was the only placement check.
+
+Loaded in 25 s; the weights read at 4,518 MB/s. What the start printed, in its words:
+
+```
+gpus: peer; RTX 5060 Ti (nvidia-smi 0) main, share 0.50; RTX 5060 Ti (nvidia-smi 1) peer, share 0.50 (bandwidth)
+VRAM reserve: 512 MiB (the model's default)
+1 slot: KV pool 1841 MiB (cells 1640, a slot's state 201), shared scratch 51 MiB
+auto     ram-experts=34.4GB pool=15
+ram      floor 4.9 GiB of 76.5 GiB free
+placed   cuda0 4.3GiB 2.5s
+placed   cuda1 14.2GiB 12.8s
+placed   ram 33.5GiB 14.2s
+peer GPU 1: 4553 experts
+expert homes of 512 per layer: main card 0, second card 157, RAM 355, file 0; main card copies 83 (10358 MiB free as the tier opened)
+VRAM expert tier 7.49 GiB, 83 of 512 experts per layer (16%); CPU pool 15 workers
+weights: 4.28 GiB on the card, experts (MXFP4) 21.67 GiB on the cards (240 of 512 a layer), 32.14 GiB in RAM, embedding 1.50 GiB in RAM; context 262144, int8 KV, MTP drafts 3
+RAM allocation: warning: host VMM cap reached on shared (8.88 GiB pinned, 9.54 GiB limit; req 1.11 GiB, host_cap 9.54 GiB (CUDA0 DXGI non-local budget 47.09 GiB, mapping allowance 23.67 GiB, used 4.97 GiB, reserve 1.18 GiB), nvml_free 1.35 GiB, cuda_free 0.61 GiB, vram_cap 20.46 GiB); keeping remaining spans pagea ...
+RAM expert tier: 8.88 GiB CUDA-pinned through host VMM
+warning: RAM expert tier: 21 of 29 layers not pinned, locked: none (kept pageable)
+warning: peer exchange through the host: cards 0 and 1 cannot reach each other
+gpus: RTX 5060 Ti dense, KV, 83 of 512 experts per layer (7.5 GiB); RTX 5060 Ti 4553 experts, layers 0-28
+checkpoint pool: 9 checkpoints of 30.2 MiB and one for a save, 302 MiB page-locked
+```
+
+The main card holds only the dense weights and copies of experts (no homes), the peer a block
+of experts from every layer, and 355 of 512 experts a layer live in RAM. **Most of that RAM
+tier is not pinned**: 8.88 GiB of 32.14 GiB went through host VMM before its cap, and 21 of
+the 29 expert layers stay pageable. No `peer headroom for prompt copies` line was printed,
+so the headroom `docs/models/mistral5.md` describes did not appear on this start; the docs say
+a pageable layer is copied to the main card at about half the rate in every prompt chunk and
+keeps its experts on the CPU in decode. No long prompt was run in that first session to see
+what that costs; the comparison below has one.
+
+Two requests, one at a time, through `/v1/chat/completions`:
+
+| prompt | generated (reasoning) | tg | acc | dl | ttft | hit | pcie |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 22 tokens, "Reply with exactly the word: ready" | 29 (26) | 77.2 t/s | 36 % | 1.8 | 0.7 s | 76.4 % | 33.3 % |
+| 35 tokens, a Python function to merge two sorted lists | 487 (321) | 84.7 t/s | 65 % | 2.2 | 0.3 s | 57.1 % | 35.9 % |
+
+Both ended `finish=stop` with a `reasoning_content` block and a correct `content`; the second
+accepted 263 of 405 drafts over 224 decode windows. These are two short prompts, not a
+benchmark: the 22- and 35-token reads ran as decode windows (33 and 124 tok/s), so no prompt
+read rate was measured. `/v1/status` afterwards showed `context.max_positions 262144`, one
+serving slot, `vision` enabled and available, `reasoning.supported_efforts ["high"]`,
+`default_effort "high"`, GPU 0 at 12,953 MiB and GPU 1 at 14,668 MiB, RAM 50.3 of 95.7 GiB.
+PCIe replays were 0/0 on both cards before and after.
+
+The server was then force-stopped (its `python.exe` and `basalt.exe` ended, as the Qwen4 run
+above was): port 8080 was free, both cards back at 0 MiB and RAM at 84.5 GiB free. The totals
+file holds the two requests (57 prompt, 516 written tokens). Not run: an image, a tool call and
+more than one slot.
+
+**Peer against one card, 2026-12-22, same engine.** The question was what the second card is
+worth on this stand, given that most of the RAM tier stays pageable beside it. The one-card arm
+is this configuration with `gpu "0"` and no `gpu-mode` (a temporary JSON under `logs/basalt/`,
+started through `serve_reason-medium.py` directly; nothing tracked was added). Both arms loaded
+cold, answered the same short request and then the same 28,302-token prompt: 700 numbered
+"record" lines of made-up words with one passphrase in the middle, the passphrase asked for at
+the end. Each figure is one request on one start, with the pack's own sampling (temperature
+1.0), so the two arms generated different token counts.
+
+| | peer, `gpu 0,1` | one card, `gpu 0` |
+| --- | --- | --- |
+| loaded (`/health` `loaded: true`) | 21 s | 27 s |
+| expert homes a layer: main / second / RAM | 0 / 157 / 355 | 0 / 0 / 512 |
+| experts on the cards, in RAM | 21.67 GiB, 32.14 GiB | 7.49 GiB (copies), 46.31 GiB |
+| RAM tier pinned through host VMM | 8.88 GiB | 36.75 GiB |
+| layers not pinned (kept pageable) | 21 of 29 | 6 of 29 |
+| `mapping allowance` in the VMM cap line | 23.67 GiB | 47.09 GiB |
+| RAM in use with the model idle | 50.4 GiB | 63.3 GiB |
+| short request, decode | 447 tokens, 81.9 t/s | 381 tokens, 61.9 t/s |
+| 28,302-token prompt read | 2272 t/s, ttft 12.5 s | 3283 t/s, ttft 8.7 s |
+| decode after the long prompt | 85.6 t/s | 59.0 t/s |
+
+Both arms found the passphrase. The second card raises decode by about a third (77–86 t/s
+against 57–62 t/s over the three requests of each arm, counting the first start's) and lowers
+the long prompt's read by about the same share. The cause is in the cap line: with both cards
+in use the host VMM mapping allowance is 23.67 GiB, half the 47.09 GiB of the one-card start
+(the `CUDA0 DXGI non-local budget` is 47.09 GiB in both), so the peer start pins 8.88 GiB of
+its 32.14 GiB RAM tier and leaves 21 layers pageable, where one card pins 36.75 GiB and leaves
+6. `docs/models/mistral5.md` says a pageable layer is copied to the main card at about half
+the rate in every prompt chunk, which is the slower read; in decode those layers keep their
+experts on the CPU, and the peer's own 157 experts a layer still repay that here.
+
+The launcher keeps `gpu 0,1`: an agent's turns spend far more time decoding than reading once
+a prefix is checkpointed, and the difference on a 28K prompt is 3.8 s. For a workload of long,
+uncached prompts and short answers the one-card placement reads faster; it is this file with
+`gpu "0"` and `gpu-mode` removed, at 63 GiB of RAM in use. Not measured: whether the allowance
+can be raised, images, tool calls, more than one slot. PCIe replays were 0/0 on both cards
+after both runs; each server was force-stopped and left the cards at 0 MiB.
 
 ## basalt/download-progress.ps1
 

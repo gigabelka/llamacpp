@@ -1,0 +1,15 @@
+@echo off
+setlocal
+set "PATH=C:\Basalt\cuda13\bin;%PATH%"
+cd /d "C:\Basalt\basalt-v0.10.0-windows-x64" || exit /b 1
+
+.venv\Scripts\python.exe -B "%~dp0serve_reason-medium.py" ^
+    --engine-bin bin\basalt.exe ^
+    --totals-file "%~dp0..\logs\basalt\mistral5-nano-262k-reason-high.totals.json" ^
+    --config "%~dp0mistral5-nano-mxfp4-262k-reason-high.json" %*
+
+set "SERVER_EXIT=%ERRORLEVEL%"
+echo.
+echo Server exited with code %SERVER_EXIT%
+if not "%SERVER_EXIT%"=="0" pause
+exit /b %SERVER_EXIT%

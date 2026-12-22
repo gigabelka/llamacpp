@@ -14,7 +14,7 @@
 .
 ├── CLAUDE.md            # правила для Claude Code
 ├── README.md            # этот файл
-├── basalt/              # 9 конфигов, 4 обёртки, bench и заметки
+├── basalt/              # 10 конфигов, 4 обёртки, bench и заметки
 │   ├── BAT_NOTES.md     # заметки по каждому скрипту, замеры
 │   ├── bench/           # A/B-стенд, стенд качества и результаты
 │   ├── qwen38-flash-next-config-calculator.html      # офлайн-калькулятор конфигурации (V1)
@@ -40,7 +40,7 @@
 
 | папка | движок | модели | порт | документация |
 | --- | --- | --- | --- | --- |
-| `basalt/` | Basalt 0.10.0 | 9 конфигов: Qwen3.8-Flash-Next IQ3_XXS 200k; IQ4_XS 200k/256k (reason-no) и 256k reason-low; NVFP4-DQ6_K 256k reason low/medium/xhigh и xhigh-opt на 1 слот; Qwen4-35B-A3B NVFP4 500k reason xhigh | 8080 | `basalt/BAT_NOTES.md` |
+| `basalt/` | Basalt 0.10.0 | 10 конфигов: Qwen3.8-Flash-Next IQ3_XXS 200k; IQ4_XS 200k/256k (reason-no) и 256k reason-low; NVFP4-DQ6_K 256k reason low/medium/xhigh и xhigh-opt на 1 слот; Qwen4-35B-A3B NVFP4 500k reason xhigh; Mistral 5 Nano Preview MXFP4 262k reason high | 8080 | `basalt/BAT_NOTES.md` |
 
 ## Важно
 
@@ -51,8 +51,9 @@
 - `basalt/start-basalt-nvfp4-dq6k-256k-reason-xhigh-opt.bat` — lossless-вариант:
   `route-tail-skip`, `route-prior` и `relaxed-drafting` выключены. Сам `route-tail-skip` —
   lossy.
-- **На Basalt 0.10.0 конфиги пока проверены без загрузки модели** (21.12.2026): `basalt doctor`
-  и `basalt config check` для всех девяти. Первый запуск каждого лаунчера с моделью ещё впереди.
+- **На Basalt 0.10.0 конфиги проверены без загрузки модели** (21.12.2026): `basalt doctor`
+  и `basalt config check` для всех десяти. С моделью на 0.10.0 пока запускался только лаунчер
+  Mistral 5 Nano (22.12.2026, два коротких запроса). Остальные ждут первого запуска.
   Откат — строка `cd /d` в лаунчере: на каталог 0.7.3 для NVFP4 и Qwen4, на 0.7.0 для IQ.
 - Движок и модели лежат вне репозитория, в `C:\Basalt\`. Логи, кэши и токен-тоталы пишутся в
   `logs/`; он в `.gitignore` и не коммитится.
@@ -82,6 +83,7 @@ basalt\start-basalt-nvfp4-dq6k-256k-reason-medium.bat   # Basalt, то же, rea
 basalt\start-basalt-nvfp4-dq6k-256k-reason-xhigh.bat    # Basalt, то же, reasoning xhigh
 basalt\start-basalt-nvfp4-dq6k-256k-reason-xhigh-opt.bat  # Basalt, то же, 1 слот, сэмплеры 0.6/0.8, lossless
 basalt\start-basalt-qwen4-a3b-nvfp4-500k-reason-xhigh.bat  # Basalt, Qwen4-35B-A3B, 500k, peer 0,1
+basalt\start-basalt-mistral5-nano-mxfp4-262k-reason-high.bat  # Basalt, Mistral 5 Nano Preview, 262k, peer 0,1
 ```
 
 Подробности по каждому скрипту, замеры и оговорки — в `basalt/BAT_NOTES.md`.

@@ -13,7 +13,7 @@ the archive top), and the model packs live under `C:\Basalt\models\`. The parent
 other four projects (llama.cpp, vLLM, gittensor and Strata) are not on this branch; they remain on
 `main`.
 
-- `basalt/` — the nine `.bat` launchers, their nine JSON configurations, the four
+- `basalt/` — the ten `.bat` launchers, their ten JSON configurations, the four
   `serve_reason-*.py` wrappers, two offline single-file HTML calculators (V1 and the V2 that
   shows answer quality only from measured A/B runs), the bench harness with its results, the
   quality A/B runner (`bench/quality_ab.py`) with its case set and catalog, `download-progress.ps1`
@@ -57,7 +57,8 @@ and `xhigh` wrappers pin `enable_thinking` / `reasoning_effort` instead.
 The target bench is Ryzen 9 9950X (16c/32t), 96 GB DDR5 (95.7 GiB as the system reports it), 2× RTX
 5060 Ti 16 GB (no NVLink/P2P), Windows 11 x64. Basalt 0.10.0 is the only engine version the
 launchers and the A/B harness target (it replaced 0.7.3 on 2026-12-21 after `basalt doctor` and
-`basalt config check` alone: no configuration has been loaded on it yet, see `basalt/BAT_NOTES.md`);
+`basalt config check` alone; the Mistral 5 Nano launcher is the only configuration loaded on
+it so far, on 2026-12-22, see `basalt/BAT_NOTES.md`);
 `max-running` and `stall-seconds` are release features since 0.7.0. Since 0.7.2, omitting
 `max-running` means one slot (see `basalt/BAT_NOTES.md`).
 
@@ -95,15 +96,15 @@ engine version: a run document written on another engine version must not be res
 ### Claude Code as the client
 
 Configurations define their own window: 204800 tokens (IQ3_XXS and IQ4_XS 200k), 262144 (both
-IQ4_XS 256k and the four NVFP4-DQ6_K) and 512000 (Qwen4-35B-A3B). Only the NVFP4-DQ6_K and Qwen4
-configs define an alias — `qwen3.8-fn-nvfp4` and `qwen4-35b-a3b`; the IQ3_XXS and IQ4_XS configs
-have no `alias` key.
+IQ4_XS 256k, the four NVFP4-DQ6_K and Mistral 5 Nano) and 512000 (Qwen4-35B-A3B). Only the
+NVFP4-DQ6_K, Qwen4 and Mistral 5 Nano configs define an alias — `qwen3.8-fn-nvfp4`,
+`qwen4-35b-a3b` and `mistral5-nano`; the IQ3_XXS and IQ4_XS configs have no `alias` key.
 
 Claude Code silently assumes a 200k window for any model ID that does not start with `claude-`,
 so `CLAUDE_CODE_MAX_CONTEXT_TOKENS` and `CLAUDE_CODE_MAX_OUTPUT_TOKENS` must both be set. The sum
 must not exceed the configuration's window: the client sends
 `max_tokens = CLAUDE_CODE_MAX_OUTPUT_TOKENS` on every request, and a request past the pool is
-refused with a 400. `fit-max-tokens`, present only in the NVFP4 and Qwen4 configs, clamps instead.
+refused with a 400. `fit-max-tokens`, present only in the NVFP4, Qwen4 and Mistral 5 Nano configs, clamps instead.
 The known-good pairs (output is 32768 in all of them):
 
 | window | `CLAUDE_CODE_MAX_CONTEXT_TOKENS` | `CLAUDE_CODE_MAX_OUTPUT_TOKENS` |

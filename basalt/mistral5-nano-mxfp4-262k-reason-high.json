@@ -1,0 +1,27 @@
+{
+  "version": 2,
+  "models": [
+    {
+      "model": "C:/Basalt/models/Mistral-5-Nano-Preview-MXFP4.basalt",
+      "alias": "mistral5-nano",
+      "gpu": "0,1",
+      "gpu-mode": "peer",
+      "max-context": 262144,
+      "kv": "int8",
+      "fit-max-tokens": true,
+      "vision": "dynamic",
+      "reasoning-effort": "high"
+    }
+  ],
+  "engine": {
+    "ram-reserve-mib": 4096,
+    "spec": 4,
+    "prompt-cache": 6,
+    "prompt-cache-root": 2048,
+    "stall-seconds": 120
+  },
+  "server": {
+    "host": "127.0.0.1",
+    "port": 8080
+  }
+}
