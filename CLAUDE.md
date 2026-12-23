@@ -13,7 +13,7 @@ the archive top), and the model packs live under `C:\Basalt\models\`. The parent
 other four projects (llama.cpp, vLLM, gittensor and Strata) are not on this branch; they remain on
 `main`.
 
-- `basalt/` — the ten `.bat` launchers, their ten JSON configurations, the four
+- `basalt/` — the twelve `.bat` launchers, their twelve JSON configurations, the four
   `serve_reason-*.py` wrappers, two offline single-file HTML calculators (V1 and the V2 that
   shows answer quality only from measured A/B runs), the bench harness with its results, the
   quality A/B runner (`bench/quality_ab.py`) with its case set and catalog, `download-progress.ps1`
@@ -21,18 +21,49 @@ other four projects (llama.cpp, vLLM, gittensor and Strata) are not on this bran
 - `logs/` — engine logs, conversation caches and token totals; `.gitignore` excludes it
   (`/logs/`, `*.log`). Never commit logs.
 
-There is no application build and nothing runs on commit. "Running" the project means executing
-one of the `.bat` files. The calculators have their own checks (`node basalt\bench\verify-calculator.mjs`
-for V1, `verify-calculator-v2.mjs` for V2, both with a `-cdp` browser companion) and the quality
-runner has a test file (`python -I basalt\bench\test_quality_ab.py`, no GPU).
+There is no application build, linter or CI, and nothing runs on commit. "Running" the project
+means executing one of the `.bat` files. `AGENTS.md` holds only the word `CLAUDE.md`: it points
+other agents here.
+
+## Commands
+
+What can be checked without a model, a GPU or the engine. All of them use only the standard
+library.
+
+| command | what it does |
+| --- | --- |
+| `python -I basalt\bench\test_quality_ab.py` | the quality harness tests (43, about 17 s) |
+| `python -I basalt\bench\test_quality_ab.py Scoring` | one test class |
+| `python -I basalt\bench\test_quality_ab.py Checkers.test_answer_line_and_spellings` | one test |
+| `node basalt\bench\verify-calculator.mjs` | V1 calculator model checks |
+| `node basalt\bench\verify-calculator.mjs --v2` | V2 calculator model checks |
+| `node basalt\bench\build-calculator-v2.mjs` | rebuilds the V2 page from its sources |
+| `node basalt\bench\build-calculator-v2.mjs --check` | fails when the V2 page differs from its sources |
+| `node basalt\bench\verify-calculator-cdp.mjs` (`--v2`) | the browser checks of V1 (V2) over CDP |
+| `powershell -ExecutionPolicy Bypass -File basalt\bench\verify-calculator.ps1` | all four calculator checks |
+| `python -I basalt\bench\quality_ab.py --dry-run --stage B2` | prints the A/B plan and its time estimate; starts nothing |
+
+Test names are `unittest` names (`Class.test_method`), listed by the `class` and `def test_`
+lines of `basalt/bench/test_quality_ab.py`. The CDP checks need Edge or Chrome and write their
+screenshots to `logs\calc-verify`.
+
+The V2 page is generated, not edited: `build-calculator-v2.mjs` assembles it from V1's style and
+model block, `basalt/bench/calculator-v2/`, the catalog in `basalt/bench/catalog/` and the
+verified-run index `basalt/bench/results/quality-ab-index.json`. Change one of those, then
+rebuild.
+
+The live commands — the launchers, `quality_ab.py` without `--dry-run`, and
+`basalt/bench/route_tail_skip.py` (the speed/accuracy A/B of `route-tail-skip`; usage is in its
+docstring) — each need port 8080 and both cards free.
 
 Where the documentation lives:
 
 | document | contents |
 | --- | --- |
-| `CLAUDE.md` (root) | this file: bench, ports, harness client setup, editing conventions |
+| `CLAUDE.md` (root) | this file: commands, bench, ports, harness client setup, editing conventions |
 | `basalt/BAT_NOTES.md` | per-launcher notes: every configuration and its knobs, the reasoning wrappers, all measurements, both calculators and the bench harnesses |
 | `basalt/qwen38-flash-next-quality-research.md` | the evidence catalog: the ten quality criteria, what each setting changes, the sources and their level of proof, the stand's measurements (Russian) |
+| `PLAN-CALC.md` (root) | the plan the quality harness and the V2 calculator were built from: the criteria, the measurement contract, the benchmark matrix (Russian) |
 | `README.md` | project index and quick start (Russian) |
 
 ## Layout
@@ -52,7 +83,12 @@ Model packs and profiles are named in the JSON under `C:/Basalt/models/`.
 The four `serve_reason-*.py` wrappers import the installed `serve` package from the working
 directory and set `modelfile.cache_root` to `<repo>\logs\basalt`. They exist only to force
 reasoning: a client's `thinking` field wins over the JSON default, so the `no`, `low`, `medium`
-and `xhigh` wrappers pin `enable_thinking` / `reasoning_effort` instead.
+and `xhigh` wrappers pin `enable_thinking` / `reasoning_effort` instead. The wrapper a launcher
+starts therefore decides the effort, ahead of both the client and the JSON's `reasoning-effort`:
+`start-basalt-nvfp4-dq6k-256k-reason-low-opt.bat` reads `low` in its JSON but starts
+`serve_reason-xhigh.py`, so it pins `xhigh`; both Mistral 5 Nano launchers (`reason-high` and
+`reason-max`) start `serve_reason-medium.py`, which Mistral's template maps to `high`, so the
+`reason-max` launcher does not run `max`.
 
 The target bench is Ryzen 9 9950X (16c/32t), 96 GB DDR5 (95.7 GiB as the system reports it), 2× RTX
 5060 Ti 16 GB (no NVLink/P2P), Windows 11 x64. Basalt 0.10.0 is the only engine version the
@@ -80,7 +116,8 @@ names, and the numbers describe that one instead.
 `route-tail-skip` is lossy. `start-basalt-nvfp4-dq6k-256k-reason-xhigh-opt.bat` is the lossless
 arm: `route-tail-skip`, `route-prior` and `relaxed-drafting` are off, the samplers are the project
 coding profile (0.6/0.8) and one slot replaces four. The measurements for both arms are in
-`basalt/BAT_NOTES.md`.
+`basalt/BAT_NOTES.md`. `route-tail-skip` is set only by the four IQ configs and the NVFP4
+reason-low and reason-medium ones; the other six carry no lossy flag.
 
 ### Quality A/B
 
@@ -93,10 +130,29 @@ do not start another server. The harness starts the launchers' install (`INSTALL
 `bench/quality_live.py` and `bench/route_tail_skip.py`). `--resume` compares the protocol, not the
 engine version: a run document written on another engine version must not be resumed on it.
 
+How the modules split the work in `basalt/bench/`:
+
+- `quality_ab.py` is the command line, the budget ledger and the run document.
+- `quality_plan.py` builds the request order and the time estimate without the engine, and
+  names the stages in `STAGES`: B0 smoke, B1 A/A repeatability, B2 paired quality, the
+  single-factor B3-thinking / B3-drafting / B3-sampling, and B4–B6.
+- `quality_live.py` owns the HTTP/SSE client, the Windows Job Object and the GPU telemetry,
+  and names the install. The baseline arm is the xhigh-opt config with `serve_reason-xhigh.py`
+  (`BASE_CONFIG`, `BASE_WRAPPER`); the candidate starts from the same files, changed with
+  `--candidate`, `--candidate-wrapper` and `--set`.
+- `quality_core.py` holds the deterministic checkers: no generated code is executed and no
+  model judges. `quality_stats.py` scores the rows and validates the document; its bootstrap
+  resamples by task, not by seed.
+
+A run reaches the V2 calculator only through `--publish` into
+`basalt/bench/results/quality-ab-index.json`, as aggregates without prompts or replies. That
+index is empty: B0, B1 and two attempts at B2 are all that have run, and they establish no
+quality effect.
+
 ### Claude Code as the client
 
 Configurations define their own window: 204800 tokens (IQ3_XXS and IQ4_XS 200k), 262144 (both
-IQ4_XS 256k, the four NVFP4-DQ6_K and Mistral 5 Nano) and 512000 (Qwen4-35B-A3B). Only the
+IQ4_XS 256k and the five NVFP4-DQ6_K), 512000 (Qwen4-35B-A3B) and 524288 (Mistral 5 Nano). Only the
 NVFP4-DQ6_K, Qwen4 and Mistral 5 Nano configs define an alias — `qwen3.8-fn-nvfp4`,
 `qwen4-35b-a3b` and `mistral5-nano`; the IQ3_XXS and IQ4_XS configs have no `alias` key.
 
@@ -113,6 +169,8 @@ The known-good pairs (output is 32768 in all of them):
 | 262144 | 229376 | 32768 |
 | 512000 | 479232 | 32768 |
 
+No pair is recorded for the 524288 Mistral 5 Nano window; the 229376 one is still below it.
+
 32768 is Claude Code's hard output ceiling, not a hint: a longer answer is cut off with
 `Claude's response exceeded the N output token maximum`. 16384 is too small for these models.
 
@@ -126,7 +184,9 @@ the whole `env` block. Verify with `/context`: it must show the configured windo
 
 Reasoning is not controlled from the client side. Claude Code always sends
 `thinking: {"type": "adaptive"}`, which bypasses the JSON default, so the launcher's wrapper is
-what guarantees no / low / medium / xhigh. Details and measurements are in `basalt/BAT_NOTES.md`.
+what guarantees no / low / medium / xhigh. Mistral 5 Nano always reasons: it has no `no` level,
+and its template maps `medium` to `high` and `xhigh` to `max`. Details and measurements are in
+`basalt/BAT_NOTES.md`.
 
 ## Editing conventions
 
