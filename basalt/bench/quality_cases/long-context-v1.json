@@ -1,0 +1,337 @@
+{
+ "suiteId": "long-context-v1",
+ "version": "1.0.0",
+ "seed": 20261213,
+ "cases": [
+  {
+   "caseId": "long-01",
+   "criterion": "context_understanding",
+   "also": [],
+   "lang": "en",
+   "tier": "long",
+   "split": "pilot",
+   "family": "needle",
+   "stratum": "start",
+   "keySource": "computed",
+   "longContext": {
+    "targetTokens": 8192,
+    "needle": "start",
+    "seed": 20261213,
+    "needles": [
+     [
+      "Ember",
+      "ORBIT-9600"
+     ],
+     [
+      "Falcon",
+      "ORBIT-8699"
+     ],
+     [
+      "Juniper",
+      "ORBIT-8586"
+     ]
+    ]
+   },
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "ORBIT-9600"
+    ]
+   }
+  },
+  {
+   "caseId": "long-02",
+   "criterion": "context_understanding",
+   "also": [],
+   "lang": "en",
+   "tier": "long",
+   "split": "pilot",
+   "family": "needle",
+   "stratum": "middle",
+   "keySource": "computed",
+   "longContext": {
+    "targetTokens": 8192,
+    "needle": "middle",
+    "seed": 20261213,
+    "needles": [
+     [
+      "Juniper",
+      "ORBIT-6640"
+     ],
+     [
+      "Borealis",
+      "ORBIT-4430"
+     ],
+     [
+      "Halcyon",
+      "ORBIT-6192"
+     ]
+    ]
+   },
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "ORBIT-4430"
+    ]
+   }
+  },
+  {
+   "caseId": "long-03",
+   "criterion": "context_understanding",
+   "also": [],
+   "lang": "en",
+   "tier": "long",
+   "split": "pilot",
+   "family": "needle",
+   "stratum": "end",
+   "keySource": "computed",
+   "longContext": {
+    "targetTokens": 8192,
+    "needle": "end",
+    "seed": 20261213,
+    "needles": [
+     [
+      "Juniper",
+      "ORBIT-1145"
+     ],
+     [
+      "Borealis",
+      "ORBIT-1929"
+     ],
+     [
+      "Halcyon",
+      "ORBIT-2682"
+     ]
+    ]
+   },
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "ORBIT-2682"
+    ]
+   }
+  },
+  {
+   "caseId": "long-04",
+   "criterion": "context_understanding",
+   "also": [],
+   "lang": "en",
+   "tier": "long",
+   "split": "pilot",
+   "family": "needle",
+   "stratum": "start",
+   "keySource": "computed",
+   "longContext": {
+    "targetTokens": 32768,
+    "needle": "start",
+    "seed": 20261213,
+    "needles": [
+     [
+      "Deltoid",
+      "ORBIT-5455"
+     ],
+     [
+      "Falcon",
+      "ORBIT-2113"
+     ],
+     [
+      "Halcyon",
+      "ORBIT-3147"
+     ]
+    ]
+   },
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "ORBIT-5455"
+    ]
+   }
+  },
+  {
+   "caseId": "long-05",
+   "criterion": "context_understanding",
+   "also": [],
+   "lang": "en",
+   "tier": "long",
+   "split": "pilot",
+   "family": "needle",
+   "stratum": "middle",
+   "keySource": "computed",
+   "longContext": {
+    "targetTokens": 32768,
+    "needle": "middle",
+    "seed": 20261213,
+    "needles": [
+     [
+      "Halcyon",
+      "ORBIT-2155"
+     ],
+     [
+      "Ivory",
+      "ORBIT-6578"
+     ],
+     [
+      "Granite",
+      "ORBIT-2846"
+     ]
+    ]
+   },
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "ORBIT-6578"
+    ]
+   }
+  },
+  {
+   "caseId": "long-06",
+   "criterion": "context_understanding",
+   "also": [],
+   "lang": "en",
+   "tier": "long",
+   "split": "pilot",
+   "family": "needle",
+   "stratum": "end",
+   "keySource": "computed",
+   "longContext": {
+    "targetTokens": 32768,
+    "needle": "end",
+    "seed": 20261213,
+    "needles": [
+     [
+      "Deltoid",
+      "ORBIT-4127"
+     ],
+     [
+      "Borealis",
+      "ORBIT-7853"
+     ],
+     [
+      "Halcyon",
+      "ORBIT-4424"
+     ]
+    ]
+   },
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "ORBIT-4424"
+    ]
+   }
+  },
+  {
+   "caseId": "long-07",
+   "criterion": "context_understanding",
+   "also": [],
+   "lang": "en",
+   "tier": "long",
+   "split": "pilot",
+   "family": "needle",
+   "stratum": "start",
+   "keySource": "computed",
+   "longContext": {
+    "targetTokens": 120000,
+    "needle": "start",
+    "seed": 20261213,
+    "needles": [
+     [
+      "Ivory",
+      "ORBIT-2017"
+     ],
+     [
+      "Borealis",
+      "ORBIT-7400"
+     ],
+     [
+      "Halcyon",
+      "ORBIT-5641"
+     ]
+    ]
+   },
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "ORBIT-2017"
+    ]
+   }
+  },
+  {
+   "caseId": "long-08",
+   "criterion": "context_understanding",
+   "also": [],
+   "lang": "en",
+   "tier": "long",
+   "split": "pilot",
+   "family": "needle",
+   "stratum": "middle",
+   "keySource": "computed",
+   "longContext": {
+    "targetTokens": 120000,
+    "needle": "middle",
+    "seed": 20261213,
+    "needles": [
+     [
+      "Falcon",
+      "ORBIT-1070"
+     ],
+     [
+      "Ember",
+      "ORBIT-2591"
+     ],
+     [
+      "Cascade",
+      "ORBIT-1150"
+     ]
+    ]
+   },
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "ORBIT-2591"
+    ]
+   }
+  },
+  {
+   "caseId": "long-09",
+   "criterion": "context_understanding",
+   "also": [],
+   "lang": "en",
+   "tier": "long",
+   "split": "pilot",
+   "family": "needle",
+   "stratum": "end",
+   "keySource": "computed",
+   "longContext": {
+    "targetTokens": 120000,
+    "needle": "end",
+    "seed": 20261213,
+    "needles": [
+     [
+      "Harbor",
+      "ORBIT-2414"
+     ],
+     [
+      "Borealis",
+      "ORBIT-7539"
+     ],
+     [
+      "Falcon",
+      "ORBIT-2324"
+     ]
+    ]
+   },
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "ORBIT-2324"
+    ]
+   }
+  }
+ ],
+ "holdout": [],
+ "answerLine": {
+  "en": "\n\nEnd your reply with a single line of the form \"ANSWER: <value>\"."
+ },
+ "note": "No text is stored: quality_long.render_case builds each prompt and sizes it with the server's tokenizer.",
+ "sha256": "2018dd90aab73d57096053670954017b7d477e6e56bfe5c1417abba2b620fe62"
+}

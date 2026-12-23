@@ -1,0 +1,153 @@
+{
+ "base": "quality-ab-fixture-valid.json",
+ "cases": {
+  "unknown-schema": [
+   {
+    "path": [
+     "schemaVersion"
+    ],
+    "value": 2
+   }
+  ],
+  "nan": [
+   {
+    "path": [
+     "metrics",
+     "A",
+     "accuracy",
+     "value"
+    ],
+    "value": {
+     "nan": true
+    }
+   }
+  ],
+  "zero-denominator": [
+   {
+    "path": [
+     "metrics",
+     "A",
+     "accuracy",
+     "denominator"
+    ],
+    "value": 0
+   }
+  ],
+  "duplicate-row": [
+   {
+    "path": [
+     "rows"
+    ],
+    "appendCopyOf": 0
+   }
+  ],
+  "unverified-essential": [
+   {
+    "path": [
+     "arms",
+     1,
+     "effective",
+     "temperature",
+     "verified"
+    ],
+    "value": false
+   }
+  ],
+  "unknown-essential": [
+   {
+    "path": [
+     "arms",
+     1,
+     "effective",
+     "kv"
+    ],
+    "remove": true
+   }
+  ],
+  "delta-sign": [
+   {
+    "path": [
+     "metrics",
+     "delta",
+     "accuracy",
+     "value"
+    ],
+    "value": 5.0
+   }
+  ],
+  "wrong-unit": [
+   {
+    "path": [
+     "metrics",
+     "delta",
+     "accuracy",
+     "unit"
+    ],
+    "value": "proportion"
+   }
+  ],
+  "metrics-disagree": [
+   {
+    "path": [
+     "metrics",
+     "A",
+     "accuracy",
+     "value"
+    ],
+    "value": 0.99
+   }
+  ],
+  "outcome-unknown": [
+   {
+    "path": [
+     "rows",
+     0,
+     "outcome"
+    ],
+    "value": "fine"
+   }
+  ],
+  "overconfident": [
+   {
+    "path": [
+     "rows",
+     0,
+     "confidence"
+    ],
+    "value": 140
+   }
+  ],
+  "demo": [
+   {
+    "path": [
+     "kind"
+    ],
+    "value": "demo"
+   },
+   {
+    "path": [
+     "verification"
+    ],
+    "value": "unverified"
+   },
+   {
+    "path": [
+     "engine"
+    ],
+    "value": {}
+   },
+   {
+    "path": [
+     "pack"
+    ],
+    "value": {}
+   },
+   {
+    "path": [
+     "template"
+    ],
+    "value": {}
+   }
+  ]
+ }
+}

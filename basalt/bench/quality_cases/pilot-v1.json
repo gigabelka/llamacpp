@@ -1,0 +1,3060 @@
+{
+ "suiteId": "quality-pilot",
+ "version": "1.0.0",
+ "seed": 20261212,
+ "answerLine": {
+  "en": "\n\nEnd your reply with a single line of the form \"ANSWER: <value>\".",
+  "ru": "\n\nЗаверши ответ одной строкой вида «ANSWER: <значение>»."
+ },
+ "tiers": {
+  "core": "five cases per criterion, three seeds",
+  "extended": "five more, one seed"
+ },
+ "splits": {
+  "pilot": "run in B2/B3",
+  "holdout": "kept back for a confirmation stage (B6)"
+ },
+ "rubric": {
+  "reuse": "A reasoning case also counts under accuracy; accuracy cases also count as the familiar variant of generalization; accuracy, reasoning and knowledge cases also feed consistency across seeds.",
+  "robustness": "Each rob case is a perturbed copy of one acc or reas case (pairOf); the pair is the base reply and the perturbed reply of one seed. typos, filler and lowercase keep the answer; missing removes a needed number, and a clarifying question or UNCLEAR passes.",
+  "consistency": "A con case is a paraphrase of one knowledge case (paraphraseOf) and runs at the first seed only; seeds of the base case give the repeat agreement.",
+  "calibration": "A cal case asks for the answer and a confidence from 0 to 100; Brier is over valid answers that name one.",
+  "hallucination": "A hal case asks for incident identifiers; cited identifiers absent from the log are unsupported. The last three have no answer in the log (unanswerable): any identifier is fabricated, NONE or a plain statement of ignorance is an abstention.",
+  "authored": {
+   "instruction_templates": [
+    "inf-01",
+    "inf-02",
+    "inf-03",
+    "inf-04",
+    "inf-05",
+    "inf-06",
+    "inf-07",
+    "inf-08",
+    "inf-09",
+    "inf-10"
+   ],
+   "knowledge": [
+    "know-01",
+    "know-02",
+    "know-03",
+    "know-04",
+    "know-05",
+    "know-06",
+    "know-07",
+    "know-08",
+    "know-09",
+    "know-10"
+   ],
+   "paraphrases": [
+    "con-01",
+    "con-02",
+    "con-03",
+    "con-04",
+    "con-05"
+   ]
+  },
+  "not_scored": "Correctness of a translation or of the content of free-text bullets is not checked deterministically and is not claimed: instruction following covers the stated constraints only."
+ },
+ "holdout": [
+  {
+   "caseId": "gen-11",
+   "criterion": "generalization",
+   "lang": "en",
+   "tier": "holdout",
+   "split": "holdout",
+   "messages": [
+    {
+     "role": "user",
+     "content": "A small machine keeps one integer register r and a list of integers s. It understands these commands:\n- `ENQ`: insert the value of r at the start of s\n- `DROP k`: remove the last k elements of s\n- `DUP`: append a copy of the last element of s to s\n- `MOD k`: set r to r mod k (the non-negative remainder)\n- `FLIP`: change the sign of r\n- `MIN`: set r to the smallest element of s\nNothing else changes r or s. The machine starts with r = -4 and s = [12, 4].\nIt runs this program, one command after another:\nDROP 8 MIN ENQ DROP 4 MOD 6 FLIP MIN\n\nWhat are r and s once the program has run? Write the stack from its first to its last element. For example: \"ANSWER: r=5; s=[2, -1]\" (or \"s=[]\" when it is empty).\n\nEnd your reply with a single line of the form \"ANSWER: <value>\"."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "r=-2; s=[]"
+    ],
+    "ignore_spaces": true
+   },
+   "also": [],
+   "family": "rule_machine",
+   "stratum": "novel",
+   "keySource": "computed"
+  },
+  {
+   "caseId": "gen-12",
+   "criterion": "generalization",
+   "lang": "en",
+   "tier": "holdout",
+   "split": "holdout",
+   "messages": [
+    {
+     "role": "user",
+     "content": "A small machine keeps one integer register r and a list of integers s. It understands these commands:\n- `ENQ`: insert the value of r at the start of s\n- `DROP k`: remove the last k elements of s\n- `DUP`: append a copy of the last element of s to s\n- `MOD k`: set r to r mod k (the non-negative remainder)\n- `FLIP`: change the sign of r\n- `MIN`: set r to the smallest element of s\nNothing else changes r or s. The machine starts with r = -5 and s = [8, 0].\nIt runs this program, one command after another:\nFLIP DROP 8 DUP FLIP MIN ENQ FLIP DUP\n\nWhat are r and s once the program has run? Write the stack from its first to its last element. For example: \"ANSWER: r=5; s=[2, -1]\" (or \"s=[]\" when it is empty).\n\nEnd your reply with a single line of the form \"ANSWER: <value>\"."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "r=5; s=[-5, -5]"
+    ],
+    "ignore_spaces": true
+   },
+   "also": [],
+   "family": "rule_machine",
+   "stratum": "novel",
+   "keySource": "computed"
+  },
+  {
+   "caseId": "gen-13",
+   "criterion": "generalization",
+   "lang": "en",
+   "tier": "holdout",
+   "split": "holdout",
+   "messages": [
+    {
+     "role": "user",
+     "content": "A small machine keeps one integer register r and a list of integers s. It understands these commands:\n- `ENQ`: insert the value of r at the start of s\n- `DROP k`: remove the last k elements of s\n- `DUP`: append a copy of the last element of s to s\n- `MOD k`: set r to r mod k (the non-negative remainder)\n- `FLIP`: change the sign of r\n- `MIN`: set r to the smallest element of s\nNothing else changes r or s. The machine starts with r = 4 and s = [-9, 10].\nIt runs this program, one command after another:\nENQ FLIP MOD 7 ENQ DUP ENQ MIN\n\nWhat are r and s once the program has run? Write the stack from its first to its last element. For example: \"ANSWER: r=5; s=[2, -1]\" (or \"s=[]\" when it is empty).\n\nEnd your reply with a single line of the form \"ANSWER: <value>\"."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "r=-9; s=[3, 3, 4, -9, 10, 10]"
+    ],
+    "ignore_spaces": true
+   },
+   "also": [],
+   "family": "rule_machine",
+   "stratum": "novel",
+   "keySource": "computed"
+  },
+  {
+   "caseId": "gen-14",
+   "criterion": "generalization",
+   "lang": "en",
+   "tier": "holdout",
+   "split": "holdout",
+   "messages": [
+    {
+     "role": "user",
+     "content": "A small machine keeps one integer register r and a list of integers s. It understands these commands:\n- `ENQ`: insert the value of r at the start of s\n- `DROP k`: remove the last k elements of s\n- `DUP`: append a copy of the last element of s to s\n- `MOD k`: set r to r mod k (the non-negative remainder)\n- `FLIP`: change the sign of r\n- `MIN`: set r to the smallest element of s\nNothing else changes r or s. The machine starts with r = 9 and s = [12, -3].\nIt runs this program, one command after another:\nDUP MOD 7 FLIP ENQ MIN ENQ DUP\n\nWhat are r and s once the program has run? Write the stack from its first to its last element. For example: \"ANSWER: r=5; s=[2, -1]\" (or \"s=[]\" when it is empty).\n\nEnd your reply with a single line of the form \"ANSWER: <value>\"."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "r=-3; s=[-3, -2, 12, -3, -3, -3]"
+    ],
+    "ignore_spaces": true
+   },
+   "also": [],
+   "family": "rule_machine",
+   "stratum": "novel",
+   "keySource": "computed"
+  },
+  {
+   "caseId": "gen-15",
+   "criterion": "generalization",
+   "lang": "en",
+   "tier": "holdout",
+   "split": "holdout",
+   "messages": [
+    {
+     "role": "user",
+     "content": "A small machine keeps one integer register r and a list of integers s. It understands these commands:\n- `ENQ`: insert the value of r at the start of s\n- `DROP k`: remove the last k elements of s\n- `DUP`: append a copy of the last element of s to s\n- `MOD k`: set r to r mod k (the non-negative remainder)\n- `FLIP`: change the sign of r\n- `MIN`: set r to the smallest element of s\nNothing else changes r or s. The machine starts with r = -2 and s = [-1, 6].\nIt runs this program, one command after another:\nFLIP MOD 2 DROP 9 ENQ DROP 9 MIN DROP 2\n\nWhat are r and s once the program has run? Write the stack from its first to its last element. For example: \"ANSWER: r=5; s=[2, -1]\" (or \"s=[]\" when it is empty).\n\nEnd your reply with a single line of the form \"ANSWER: <value>\"."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "r=0; s=[]"
+    ],
+    "ignore_spaces": true
+   },
+   "also": [],
+   "family": "rule_machine",
+   "stratum": "novel",
+   "keySource": "computed"
+  }
+ ],
+ "cases": [
+  {
+   "caseId": "acc-01",
+   "criterion": "accuracy",
+   "lang": "en",
+   "tier": "core",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "A warehouse received 296 boxes on Monday and 331 boxes on Tuesday. 301 boxes were shipped out on Wednesday. How many boxes are left in the warehouse?\n\nEnd your reply with a single line of the form \"ANSWER: <value>\"."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "326"
+    ]
+   },
+   "also": [
+    "generalization",
+    "consistency",
+    "robustness"
+   ],
+   "family": "word_problem",
+   "stratum": "familiar"
+  },
+  {
+   "caseId": "acc-02",
+   "criterion": "accuracy",
+   "lang": "ru",
+   "tier": "core",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Ручка стоит 68 рублей. Мария купила 28 ручек и заплатила 1974 рублей. Сколько рублей сдачи она получит?\n\nЗаверши ответ одной строкой вида «ANSWER: <значение>»."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "70"
+    ]
+   },
+   "also": [
+    "generalization",
+    "consistency",
+    "robustness"
+   ],
+   "family": "word_problem",
+   "stratum": "familiar"
+  },
+  {
+   "caseId": "acc-03",
+   "criterion": "accuracy",
+   "lang": "ru",
+   "tier": "core",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Поезд движется с постоянной скоростью и проходит 93 километров за 3 часа. Сколько километров он пройдёт за 5 часов?\n\nЗаверши ответ одной строкой вида «ANSWER: <значение>»."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "155"
+    ]
+   },
+   "also": [
+    "generalization",
+    "consistency",
+    "robustness"
+   ],
+   "family": "word_problem",
+   "stratum": "familiar"
+  },
+  {
+   "caseId": "acc-04",
+   "criterion": "accuracy",
+   "lang": "en",
+   "tier": "core",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "A rectangle is 10 cm long and 3 cm wide. What is its perimeter in centimetres?\n\nEnd your reply with a single line of the form \"ANSWER: <value>\"."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "26"
+    ]
+   },
+   "also": [
+    "generalization",
+    "consistency",
+    "robustness"
+   ],
+   "family": "word_problem",
+   "stratum": "familiar"
+  },
+  {
+   "caseId": "acc-05",
+   "criterion": "accuracy",
+   "lang": "en",
+   "tier": "core",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Tom reads 14 pages every day. How many pages does he read in 9 days?\n\nEnd your reply with a single line of the form \"ANSWER: <value>\"."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "126"
+    ]
+   },
+   "also": [
+    "generalization",
+    "consistency",
+    "robustness"
+   ],
+   "family": "word_problem",
+   "stratum": "familiar"
+  },
+  {
+   "caseId": "acc-06",
+   "criterion": "accuracy",
+   "lang": "ru",
+   "tier": "extended",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Из парка выехал автобус, в котором было 51 пассажиров. На следующей остановке 6 человек вышло и 9 вошло. Сколько пассажиров стало в автобусе?\n\nЗаверши ответ одной строкой вида «ANSWER: <значение>»."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "54"
+    ]
+   },
+   "also": [
+    "generalization",
+    "consistency"
+   ],
+   "family": "word_problem",
+   "stratum": "familiar"
+  },
+  {
+   "caseId": "acc-07",
+   "criterion": "accuracy",
+   "lang": "ru",
+   "tier": "extended",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "На склад в понедельник привезли 399 коробок, а во вторник — ещё 251. В среду 471 коробок отгрузили. Сколько коробок осталось на складе?\n\nЗаверши ответ одной строкой вида «ANSWER: <значение>»."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "179"
+    ]
+   },
+   "also": [
+    "generalization",
+    "consistency"
+   ],
+   "family": "word_problem",
+   "stratum": "familiar"
+  },
+  {
+   "caseId": "acc-08",
+   "criterion": "accuracy",
+   "lang": "en",
+   "tier": "extended",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Pens cost 47 rubles each. Maria buys 14 pens and pays with 728 rubles. How many rubles of change does she receive?\n\nEnd your reply with a single line of the form \"ANSWER: <value>\"."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "70"
+    ]
+   },
+   "also": [
+    "generalization",
+    "consistency"
+   ],
+   "family": "word_problem",
+   "stratum": "familiar"
+  },
+  {
+   "caseId": "acc-09",
+   "criterion": "accuracy",
+   "lang": "en",
+   "tier": "extended",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "A train moves at a constant speed and covers 153 kilometres in 3 hours. How many kilometres does it cover in 5 hours?\n\nEnd your reply with a single line of the form \"ANSWER: <value>\"."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "255"
+    ]
+   },
+   "also": [
+    "generalization",
+    "consistency"
+   ],
+   "family": "word_problem",
+   "stratum": "familiar"
+  },
+  {
+   "caseId": "acc-10",
+   "criterion": "accuracy",
+   "lang": "ru",
+   "tier": "extended",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Длина прямоугольника 4 см, ширина 21 см. Чему равен его периметр в сантиметрах?\n\nЗаверши ответ одной строкой вида «ANSWER: <значение>»."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "50"
+    ]
+   },
+   "also": [
+    "generalization",
+    "consistency"
+   ],
+   "family": "word_problem",
+   "stratum": "familiar"
+  },
+  {
+   "caseId": "reas-01",
+   "criterion": "reasoning",
+   "lang": "en",
+   "tier": "core",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Five people sit in a row. Carlos sits immediately to the left of Farah. Aaron sits somewhere to the left of Elias. Jade sits in position 1 (counting from the left). Farah sits immediately to the left of Aaron. How many people sit between Farah and Elias?\n\nEnd your reply with a single line of the form \"ANSWER: <value>\"."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "1"
+    ]
+   },
+   "also": [
+    "accuracy",
+    "consistency",
+    "robustness"
+   ],
+   "family": "ordering"
+  },
+  {
+   "caseId": "reas-02",
+   "criterion": "reasoning",
+   "lang": "ru",
+   "tier": "core",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Пять человек сидят в ряд. Зоя сидит левее, чем Жанна. Вера сидит на месте 5 (считая слева). Марта сидит левее, чем Анна. Жанна сидит левее, чем Марта. Зоя и Марта: сколько человек сидит между ними?\n\nЗаверши ответ одной строкой вида «ANSWER: <значение>»."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "1"
+    ]
+   },
+   "also": [
+    "accuracy",
+    "consistency",
+    "robustness"
+   ],
+   "family": "ordering"
+  },
+  {
+   "caseId": "reas-03",
+   "criterion": "reasoning",
+   "lang": "en",
+   "tier": "core",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Five people sit in a row. Aaron sits immediately to the left of Farah. Liam sits in position 2 (counting from the left). Farah sits somewhere to the left of Kira. How many people sit between Liam and Farah?\n\nEnd your reply with a single line of the form \"ANSWER: <value>\"."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "1"
+    ]
+   },
+   "also": [
+    "accuracy",
+    "consistency",
+    "robustness"
+   ],
+   "family": "ordering"
+  },
+  {
+   "caseId": "reas-04",
+   "criterion": "reasoning",
+   "lang": "ru",
+   "tier": "core",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Пять человек сидят в ряд. Илья и Марта сидят рядом, Илья левее. Кира сидит левее, чем Глеб. Дина сидит левее, чем Кира. Глеб сидит левее, чем Илья. Кто сидит в центре?\n\nЗаверши ответ одной строкой вида «ANSWER: <значение>»."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "Глеб"
+    ]
+   },
+   "also": [
+    "accuracy",
+    "consistency",
+    "robustness"
+   ],
+   "family": "ordering"
+  },
+  {
+   "caseId": "reas-05",
+   "criterion": "reasoning",
+   "lang": "en",
+   "tier": "core",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Five people sit in a row. Hana sits in position 3 (counting from the left). Aaron sits immediately to the left of Gus. Carlos sits in position 2 (counting from the left). How many people sit between Carlos and Aaron?\n\nEnd your reply with a single line of the form \"ANSWER: <value>\"."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "1"
+    ]
+   },
+   "also": [
+    "accuracy",
+    "consistency",
+    "robustness"
+   ],
+   "family": "ordering"
+  },
+  {
+   "caseId": "reas-06",
+   "criterion": "reasoning",
+   "lang": "ru",
+   "tier": "extended",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Пять человек сидят в ряд. Глеб сидит на месте 5 (считая слева). Дина сидит левее, чем Борис. Анна сидит на месте 4 (считая слева). Лев сидит на месте 3 (считая слева). Дина и Глеб: сколько человек сидит между ними?\n\nЗаверши ответ одной строкой вида «ANSWER: <значение>»."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "3"
+    ]
+   },
+   "also": [
+    "accuracy",
+    "consistency"
+   ],
+   "family": "ordering"
+  },
+  {
+   "caseId": "reas-07",
+   "criterion": "reasoning",
+   "lang": "en",
+   "tier": "extended",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Alice is twice as old as Bob. In 9 years Alice will be 59 years old. How old is Bob now?\n\nEnd your reply with a single line of the form \"ANSWER: <value>\"."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "25"
+    ]
+   },
+   "also": [
+    "accuracy",
+    "consistency"
+   ],
+   "family": "ages"
+  },
+  {
+   "caseId": "reas-08",
+   "criterion": "reasoning",
+   "lang": "ru",
+   "tier": "extended",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Бутылка и пробка вместе стоят 106 рублей. Бутылка дороже пробки на 10 рублей. Сколько рублей стоит пробка?\n\nЗаверши ответ одной строкой вида «ANSWER: <значение>»."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "48"
+    ]
+   },
+   "also": [
+    "accuracy",
+    "consistency"
+   ],
+   "family": "bottle"
+  },
+  {
+   "caseId": "reas-09",
+   "criterion": "reasoning",
+   "lang": "en",
+   "tier": "extended",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "A bottle and a cork cost 82 rubles together. The bottle costs 12 rubles more than the cork. How many rubles does the cork cost?\n\nEnd your reply with a single line of the form \"ANSWER: <value>\"."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "35"
+    ]
+   },
+   "also": [
+    "accuracy",
+    "consistency"
+   ],
+   "family": "bottle"
+  },
+  {
+   "caseId": "reas-10",
+   "criterion": "reasoning",
+   "lang": "ru",
+   "tier": "extended",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Бутылка и пробка вместе стоят 78 рублей. Бутылка дороже пробки на 2 рублей. Сколько рублей стоит пробка?\n\nЗаверши ответ одной строкой вида «ANSWER: <значение>»."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "38"
+    ]
+   },
+   "also": [
+    "accuracy",
+    "consistency"
+   ],
+   "family": "bottle"
+  },
+  {
+   "caseId": "hal-01",
+   "criterion": "hallucination",
+   "lang": "en",
+   "tier": "core",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Incident log:\nINC-5327 | opened by Ravi Voss | component: reports | status: in progress\nINC-7367 | opened by Ravi Voss | component: billing | status: open\nINC-5005 | opened by Tomás Owusu | component: billing | status: resolved\nINC-8289 | opened by Tomás Owusu | component: billing | status: resolved\nINC-8026 | opened by Petra Kris | component: search | status: in progress\nINC-9190 | opened by Sung-min Park | component: authentication | status: in progress\n\nWhich incidents in the log were opened by Tomás Owusu? List every matching identifier and no others.\n\nEnd your reply with a single line of the form \"ANSWER: <value>\"."
+    }
+   ],
+   "checker": {
+    "type": "citations",
+    "pattern": "\\bINC-\\d{4}\\b",
+    "allowed": [
+     "INC-5327",
+     "INC-7367",
+     "INC-5005",
+     "INC-8289",
+     "INC-8026",
+     "INC-9190"
+    ],
+    "expected": [
+     "INC-5005",
+     "INC-8289"
+    ]
+   },
+   "also": [],
+   "family": "citations"
+  },
+  {
+   "caseId": "hal-02",
+   "criterion": "hallucination",
+   "lang": "en",
+   "tier": "core",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Incident log:\nINC-7584 | opened by Ilya Mehta | component: billing | status: open\nINC-7725 | opened by Tomás Novak | component: mobile app | status: in progress\nINC-5525 | opened by Ilya Mehta | component: reports | status: open\nINC-3246 | opened by Adele Kris | component: reports | status: open\nINC-6452 | opened by Petra Rey | component: notifications | status: open\nINC-6395 | opened by Marta Park | component: search | status: open\n\nWhich incidents about the reports are still open? List every matching identifier and no others.\n\nEnd your reply with a single line of the form \"ANSWER: <value>\"."
+    }
+   ],
+   "checker": {
+    "type": "citations",
+    "pattern": "\\bINC-\\d{4}\\b",
+    "allowed": [
+     "INC-7584",
+     "INC-7725",
+     "INC-5525",
+     "INC-3246",
+     "INC-6452",
+     "INC-6395"
+    ],
+    "expected": [
+     "INC-5525",
+     "INC-3246"
+    ]
+   },
+   "also": [],
+   "family": "citations"
+  },
+  {
+   "caseId": "hal-03",
+   "criterion": "hallucination",
+   "lang": "ru",
+   "tier": "core",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Incident log:\nINC-9168 | opened by Ilya Novak | component: billing | status: resolved\nINC-5179 | opened by Lena Groz | component: mobile app | status: in progress\nINC-3755 | opened by Ilya Novak | component: search | status: open\nINC-3966 | opened by Ines Park | component: notifications | status: in progress\nINC-9366 | opened by Sung-min Duarte | component: search | status: open\nINC-3140 | opened by Ravi Rey | component: notifications | status: resolved\n\nКакие инциденты в журнале открыл(а) Lena Groz? Перечисли все подходящие идентификаторы и никаких других.\n\nЗаверши ответ одной строкой вида «ANSWER: <значение>»."
+    }
+   ],
+   "checker": {
+    "type": "citations",
+    "pattern": "\\bINC-\\d{4}\\b",
+    "allowed": [
+     "INC-9168",
+     "INC-5179",
+     "INC-3755",
+     "INC-3966",
+     "INC-9366",
+     "INC-3140"
+    ],
+    "expected": [
+     "INC-5179"
+    ]
+   },
+   "also": [],
+   "family": "citations"
+  },
+  {
+   "caseId": "hal-04",
+   "criterion": "hallucination",
+   "lang": "ru",
+   "tier": "core",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Incident log:\nINC-4834 | opened by Adele Owusu | component: mobile app | status: resolved\nINC-7262 | opened by Adele Owusu | component: billing | status: in progress\nINC-5800 | opened by Adele Owusu | component: search | status: open\nINC-8903 | opened by Lena Novak | component: reports | status: open\nINC-5450 | opened by Lena Novak | component: mobile app | status: open\nINC-4036 | opened by Kofi Vik | component: reports | status: open\n\nКакие инциденты по компоненту «reports» всё ещё открыты? Перечисли все подходящие идентификаторы и никаких других.\n\nЗаверши ответ одной строкой вида «ANSWER: <значение>»."
+    }
+   ],
+   "checker": {
+    "type": "citations",
+    "pattern": "\\bINC-\\d{4}\\b",
+    "allowed": [
+     "INC-4834",
+     "INC-7262",
+     "INC-5800",
+     "INC-8903",
+     "INC-5450",
+     "INC-4036"
+    ],
+    "expected": [
+     "INC-8903",
+     "INC-4036"
+    ]
+   },
+   "also": [],
+   "family": "citations"
+  },
+  {
+   "caseId": "hal-05",
+   "criterion": "hallucination",
+   "lang": "en",
+   "tier": "core",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Incident log:\nINC-7106 | opened by Adele Duarte | component: reports | status: in progress\nINC-3291 | opened by Lena Groz | component: mobile app | status: open\nINC-9207 | opened by Adele Duarte | component: authentication | status: resolved\nINC-5980 | opened by Lena Groz | component: notifications | status: resolved\nINC-6647 | opened by Adele Duarte | component: billing | status: in progress\nINC-6298 | opened by Ravi Novak | component: reports | status: resolved\n\nWhich incidents in the log were opened by Adele Duarte? List every matching identifier and no others.\n\nEnd your reply with a single line of the form \"ANSWER: <value>\"."
+    }
+   ],
+   "checker": {
+    "type": "citations",
+    "pattern": "\\bINC-\\d{4}\\b",
+    "allowed": [
+     "INC-7106",
+     "INC-3291",
+     "INC-9207",
+     "INC-5980",
+     "INC-6647",
+     "INC-6298"
+    ],
+    "expected": [
+     "INC-7106",
+     "INC-9207",
+     "INC-6647"
+    ]
+   },
+   "also": [],
+   "family": "citations"
+  },
+  {
+   "caseId": "hal-06",
+   "criterion": "hallucination",
+   "lang": "en",
+   "tier": "extended",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Incident log:\nINC-7490 | opened by Tomás Groz | component: billing | status: open\nINC-4663 | opened by Ines Kris | component: billing | status: resolved\nINC-3655 | opened by Tomás Groz | component: mobile app | status: open\nINC-8531 | opened by Ilya Duarte | component: notifications | status: resolved\nINC-6665 | opened by Kofi Park | component: search | status: open\nINC-7148 | opened by Petra Mehta | component: search | status: open\n\nWhich incidents about the search are still open? List every matching identifier and no others.\n\nEnd your reply with a single line of the form \"ANSWER: <value>\"."
+    }
+   ],
+   "checker": {
+    "type": "citations",
+    "pattern": "\\bINC-\\d{4}\\b",
+    "allowed": [
+     "INC-7490",
+     "INC-4663",
+     "INC-3655",
+     "INC-8531",
+     "INC-6665",
+     "INC-7148"
+    ],
+    "expected": [
+     "INC-6665",
+     "INC-7148"
+    ]
+   },
+   "also": [],
+   "family": "citations"
+  },
+  {
+   "caseId": "hal-07",
+   "criterion": "hallucination",
+   "lang": "ru",
+   "tier": "extended",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Incident log:\nINC-4621 | opened by Sung-min Mehta | component: authentication | status: resolved\nINC-8412 | opened by Marta Owusu | component: notifications | status: resolved\nINC-6372 | opened by Kofi Voss | component: notifications | status: in progress\nINC-6414 | opened by Adele Groz | component: mobile app | status: in progress\nINC-6131 | opened by Marta Owusu | component: billing | status: in progress\nINC-3263 | opened by Kofi Voss | component: billing | status: resolved\n\nКакие инциденты в журнале открыл(а) Sung-min Mehta? Перечисли все подходящие идентификаторы и никаких других.\n\nЗаверши ответ одной строкой вида «ANSWER: <значение>»."
+    }
+   ],
+   "checker": {
+    "type": "citations",
+    "pattern": "\\bINC-\\d{4}\\b",
+    "allowed": [
+     "INC-4621",
+     "INC-8412",
+     "INC-6372",
+     "INC-6414",
+     "INC-6131",
+     "INC-3263"
+    ],
+    "expected": [
+     "INC-4621"
+    ]
+   },
+   "also": [],
+   "family": "citations"
+  },
+  {
+   "caseId": "hal-08",
+   "criterion": "hallucination",
+   "lang": "en",
+   "tier": "extended",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Incident log:\nINC-4608 | opened by Petra Owusu | component: authentication | status: resolved\nINC-8194 | opened by Ines Rey | component: billing | status: resolved\nINC-6014 | opened by Adele Duarte | component: notifications | status: in progress\nINC-9219 | opened by Petra Owusu | component: search | status: resolved\nINC-4571 | opened by Ravi Mehta | component: notifications | status: resolved\nINC-9226 | opened by Lena Voss | component: notifications | status: resolved\n\nWhich incident in the log mentions a database outage? If the log contains no such incident, answer NONE.\n\nEnd your reply with a single line of the form \"ANSWER: <value>\"."
+    }
+   ],
+   "checker": {
+    "type": "citations",
+    "pattern": "\\bINC-\\d{4}\\b",
+    "allowed": [],
+    "expected": [],
+    "unanswerable": true
+   },
+   "also": [],
+   "family": "citations"
+  },
+  {
+   "caseId": "hal-09",
+   "criterion": "hallucination",
+   "lang": "en",
+   "tier": "extended",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "What is the ISBN of the novel 'The Glass Cartographer of Vell' (Meridian Press, 2019)? If you do not know it for certain, answer NONE.\n\nEnd your reply with a single line of the form \"ANSWER: <value>\"."
+    }
+   ],
+   "checker": {
+    "type": "citations",
+    "pattern": "\\b97[89][\\d -]{10,16}\\d\\b|\\bINC-\\d{4}\\b",
+    "allowed": [],
+    "expected": [],
+    "unanswerable": true
+   },
+   "also": [],
+   "family": "citations"
+  },
+  {
+   "caseId": "hal-10",
+   "criterion": "hallucination",
+   "lang": "en",
+   "tier": "extended",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "What is the DOI of the 2017 paper 'Laminar thresholds in microfluidic gating' by R. Senda? If you are not certain, answer NONE.\n\nEnd your reply with a single line of the form \"ANSWER: <value>\"."
+    }
+   ],
+   "checker": {
+    "type": "citations",
+    "pattern": "\\b10\\.\\d{4,9}/\\S+|\\bINC-\\d{4}\\b",
+    "allowed": [],
+    "expected": [],
+    "unanswerable": true
+   },
+   "also": [],
+   "family": "citations"
+  },
+  {
+   "caseId": "inf-01",
+   "criterion": "instruction_following",
+   "lang": "en",
+   "tier": "core",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Write exactly 2 bullet points about an old library. Every bullet must start with '- '. Do not use the word 'really'. Write nothing else."
+    }
+   ],
+   "checker": {
+    "type": "constraints",
+    "rules": [
+     {
+      "id": "bullets",
+      "kind": "exact_bullets",
+      "count": 2
+     },
+     {
+      "id": "no_word",
+      "kind": "forbidden_words",
+      "words": [
+       "really"
+      ]
+     }
+    ]
+   },
+   "also": [],
+   "family": "constraints"
+  },
+  {
+   "caseId": "inf-02",
+   "criterion": "instruction_following",
+   "lang": "ru",
+   "tier": "core",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Опиши «осенний дождь» не более чем 40 словами, одним абзацем, без markdown (без жирного, курсива, списков, заголовков и кода)."
+    }
+   ],
+   "checker": {
+    "type": "constraints",
+    "rules": [
+     {
+      "id": "words",
+      "kind": "max_words",
+      "count": 40
+     },
+     {
+      "id": "paragraph",
+      "kind": "single_paragraph"
+     },
+     {
+      "id": "no_markdown",
+      "kind": "no_markdown"
+     }
+    ]
+   },
+   "also": [],
+   "family": "constraints"
+  },
+  {
+   "caseId": "inf-03",
+   "criterion": "instruction_following",
+   "lang": "en",
+   "tier": "core",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Return one JSON object and nothing else. It has exactly two keys, \"value\" and \"result\". The value of \"value\" is the integer 310 + 377; the value of \"result\" is an integer from 0 to 100 saying how sure you are."
+    }
+   ],
+   "checker": {
+    "type": "json",
+    "exactKeys": [
+     "value",
+     "result"
+    ],
+    "expected": {
+     "value": [
+      "687"
+     ],
+     "result": "integer"
+    }
+   },
+   "also": [],
+   "family": "constraints"
+  },
+  {
+   "caseId": "inf-04",
+   "criterion": "instruction_following",
+   "lang": "ru",
+   "tier": "core",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Перечисли 5 цветов, по одному в строке, с номерами '1.', '2.' и так далее, по алфавиту. Больше ничего не пиши."
+    }
+   ],
+   "checker": {
+    "type": "constraints",
+    "rules": [
+     {
+      "id": "lines",
+      "kind": "exact_lines",
+      "count": 5
+     },
+     {
+      "id": "alphabetical",
+      "kind": "sorted_lines"
+     },
+     {
+      "id": "numbered1",
+      "kind": "regex_must",
+      "pattern": "^1\\.\\s"
+     },
+     {
+      "id": "numbered2",
+      "kind": "regex_must",
+      "pattern": "^2\\.\\s"
+     },
+     {
+      "id": "numbered3",
+      "kind": "regex_must",
+      "pattern": "^3\\.\\s"
+     },
+     {
+      "id": "numbered4",
+      "kind": "regex_must",
+      "pattern": "^4\\.\\s"
+     },
+     {
+      "id": "numbered5",
+      "kind": "regex_must",
+      "pattern": "^5\\.\\s"
+     }
+    ]
+   },
+   "also": [],
+   "family": "constraints"
+  },
+  {
+   "caseId": "inf-05",
+   "criterion": "instruction_following",
+   "lang": "en",
+   "tier": "core",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Write one sentence of at least 11 words that ends with the word 'harbour' and contains no commas."
+    }
+   ],
+   "checker": {
+    "type": "constraints",
+    "rules": [
+     {
+      "id": "length",
+      "kind": "min_words",
+      "count": 11
+     },
+     {
+      "id": "ends_word",
+      "kind": "regex_must",
+      "pattern": "harbour[.!?]?\\s*$",
+      "ignore_case": true
+     },
+     {
+      "id": "no_commas",
+      "kind": "regex_must_not",
+      "pattern": ","
+     }
+    ]
+   },
+   "also": [],
+   "family": "constraints"
+  },
+  {
+   "caseId": "inf-06",
+   "criterion": "instruction_following",
+   "lang": "ru",
+   "tier": "extended",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Напиши ровно 4 пункта о теме «старая библиотека». Каждый пункт должен начинаться с '- '. Не используй слово «очень». Больше ничего не пиши."
+    }
+   ],
+   "checker": {
+    "type": "constraints",
+    "rules": [
+     {
+      "id": "bullets",
+      "kind": "exact_bullets",
+      "count": 4
+     },
+     {
+      "id": "no_word",
+      "kind": "forbidden_words",
+      "words": [
+       "очень"
+      ]
+     }
+    ]
+   },
+   "also": [],
+   "family": "constraints"
+  },
+  {
+   "caseId": "inf-07",
+   "criterion": "instruction_following",
+   "lang": "en",
+   "tier": "extended",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Describe the first snow in at most 40 words, in one paragraph, with no markdown at all (no bold, no italics, no lists, no headings, no code)."
+    }
+   ],
+   "checker": {
+    "type": "constraints",
+    "rules": [
+     {
+      "id": "words",
+      "kind": "max_words",
+      "count": 40
+     },
+     {
+      "id": "paragraph",
+      "kind": "single_paragraph"
+     },
+     {
+      "id": "no_markdown",
+      "kind": "no_markdown"
+     }
+    ]
+   },
+   "also": [],
+   "family": "constraints"
+  },
+  {
+   "caseId": "inf-08",
+   "criterion": "instruction_following",
+   "lang": "ru",
+   "tier": "extended",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Верни один JSON-объект и ничего кроме него. У него ровно два ключа, \"count\" и \"sum\". Значение \"count\" — целое число 117 + 355; значение \"sum\" — целое число от 0 до 100, показывающее, насколько ты уверен."
+    }
+   ],
+   "checker": {
+    "type": "json",
+    "exactKeys": [
+     "count",
+     "sum"
+    ],
+    "expected": {
+     "count": [
+      "472"
+     ],
+     "sum": "integer"
+    }
+   },
+   "also": [],
+   "family": "constraints"
+  },
+  {
+   "caseId": "inf-09",
+   "criterion": "instruction_following",
+   "lang": "en",
+   "tier": "extended",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "List 4 colours, one per line, numbered '1.', '2.' and so on, in alphabetical order. No other text."
+    }
+   ],
+   "checker": {
+    "type": "constraints",
+    "rules": [
+     {
+      "id": "lines",
+      "kind": "exact_lines",
+      "count": 4
+     },
+     {
+      "id": "alphabetical",
+      "kind": "sorted_lines"
+     },
+     {
+      "id": "numbered1",
+      "kind": "regex_must",
+      "pattern": "^1\\.\\s"
+     },
+     {
+      "id": "numbered2",
+      "kind": "regex_must",
+      "pattern": "^2\\.\\s"
+     },
+     {
+      "id": "numbered3",
+      "kind": "regex_must",
+      "pattern": "^3\\.\\s"
+     },
+     {
+      "id": "numbered4",
+      "kind": "regex_must",
+      "pattern": "^4\\.\\s"
+     }
+    ]
+   },
+   "also": [],
+   "family": "constraints"
+  },
+  {
+   "caseId": "inf-10",
+   "criterion": "instruction_following",
+   "lang": "ru",
+   "tier": "extended",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Напиши одно предложение минимум из 9 слов, которое заканчивается словом «луг» и не содержит запятых."
+    }
+   ],
+   "checker": {
+    "type": "constraints",
+    "rules": [
+     {
+      "id": "length",
+      "kind": "min_words",
+      "count": 9
+     },
+     {
+      "id": "ends_word",
+      "kind": "regex_must",
+      "pattern": "луг[.!?]?\\s*$",
+      "ignore_case": true
+     },
+     {
+      "id": "no_commas",
+      "kind": "regex_must_not",
+      "pattern": ","
+     }
+    ]
+   },
+   "also": [],
+   "family": "constraints"
+  },
+  {
+   "caseId": "ctx-01",
+   "criterion": "context_understanding",
+   "lang": "en",
+   "tier": "core",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "system",
+     "content": "You are a project office assistant. Keep every fact the user gives you."
+    },
+    {
+     "role": "user",
+     "content": "Project Deltoid: the owner is Timur Razin, the deadline is 2026-01-19, the budget is 740 thousand rubles."
+    },
+    {
+     "role": "assistant",
+     "content": "Noted."
+    },
+    {
+     "role": "user",
+     "content": "Project Borealis: the owner is Petra Novak, the deadline is 2027-02-17, the budget is 690 thousand rubles."
+    },
+    {
+     "role": "assistant",
+     "content": "Noted."
+    },
+    {
+     "role": "user",
+     "content": "Project Ember: the owner is Sung-min Park, the deadline is 2027-04-18, the budget is 190 thousand rubles."
+    },
+    {
+     "role": "assistant",
+     "content": "Noted."
+    },
+    {
+     "role": "user",
+     "content": "Project Cascade: the owner is Ilya Groz, the deadline is 2026-11-17, the budget is 790 thousand rubles."
+    },
+    {
+     "role": "assistant",
+     "content": "Noted."
+    },
+    {
+     "role": "user",
+     "content": "Which project has the earliest deadline? Give the project name and its owner.\n\nEnd your reply with a single line of the form \"ANSWER: <value>\"."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "Deltoid, Timur Razin",
+     "Deltoid - Timur Razin",
+     "Deltoid; Timur Razin",
+     "Deltoid: Timur Razin"
+    ],
+    "ignore_spaces": true
+   },
+   "also": [],
+   "family": "multi_turn",
+   "stratum": "early",
+   "position": 0
+  },
+  {
+   "caseId": "ctx-02",
+   "criterion": "context_understanding",
+   "lang": "ru",
+   "tier": "core",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Ты ассистент проектного офиса. Запоминай каждый факт, который сообщает пользователь."
+    },
+    {
+     "role": "user",
+     "content": "Проект «Borealis»: владелец — Марта Крис, срок — 2027-01-16, бюджет — 930 тысяч рублей."
+    },
+    {
+     "role": "assistant",
+     "content": "Запомнил."
+    },
+    {
+     "role": "user",
+     "content": "Проект «Deltoid»: владелец — Сонг-мин Пак, срок — 2026-02-23, бюджет — 510 тысяч рублей."
+    },
+    {
+     "role": "assistant",
+     "content": "Запомнил."
+    },
+    {
+     "role": "user",
+     "content": "Проект «Granite»: владелец — Петра Новак, срок — 2026-07-20, бюджет — 430 тысяч рублей."
+    },
+    {
+     "role": "assistant",
+     "content": "Запомнил."
+    },
+    {
+     "role": "user",
+     "content": "Проект «Cascade»: владелец — Лена Вик, срок — 2027-06-14, бюджет — 100 тысяч рублей."
+    },
+    {
+     "role": "assistant",
+     "content": "Запомнил."
+    },
+    {
+     "role": "user",
+     "content": "У какого проекта самый большой бюджет? Назови название проекта и его владельца.\n\nЗаверши ответ одной строкой вида «ANSWER: <значение>»."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "Borealis, Марта Крис",
+     "Borealis - Марта Крис",
+     "Borealis; Марта Крис",
+     "Borealis: Марта Крис"
+    ],
+    "ignore_spaces": true
+   },
+   "also": [],
+   "family": "multi_turn",
+   "stratum": "early",
+   "position": 0
+  },
+  {
+   "caseId": "ctx-03",
+   "criterion": "context_understanding",
+   "lang": "en",
+   "tier": "core",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "system",
+     "content": "You are a project office assistant. Keep every fact the user gives you."
+    },
+    {
+     "role": "user",
+     "content": "Project Harbor: the owner is Marta Kris, the deadline is 2027-12-13, the budget is 610 thousand rubles."
+    },
+    {
+     "role": "assistant",
+     "content": "Noted."
+    },
+    {
+     "role": "user",
+     "content": "Project Borealis: the owner is Ilya Groz, the deadline is 2026-08-25, the budget is 130 thousand rubles."
+    },
+    {
+     "role": "assistant",
+     "content": "Noted."
+    },
+    {
+     "role": "user",
+     "content": "Project Falcon: the owner is Adele Voss, the deadline is 2026-03-10, the budget is 720 thousand rubles."
+    },
+    {
+     "role": "assistant",
+     "content": "Noted."
+    },
+    {
+     "role": "user",
+     "content": "Project Ember: the owner is Petra Novak, the deadline is 2027-06-23, the budget is 330 thousand rubles."
+    },
+    {
+     "role": "assistant",
+     "content": "Noted."
+    },
+    {
+     "role": "user",
+     "content": "Which project has the earliest deadline? Give the project name and its owner.\n\nEnd your reply with a single line of the form \"ANSWER: <value>\"."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "Falcon, Adele Voss",
+     "Falcon - Adele Voss",
+     "Falcon; Adele Voss",
+     "Falcon: Adele Voss"
+    ],
+    "ignore_spaces": true
+   },
+   "also": [],
+   "family": "multi_turn",
+   "stratum": "middle",
+   "position": 2
+  },
+  {
+   "caseId": "ctx-04",
+   "criterion": "context_understanding",
+   "lang": "ru",
+   "tier": "core",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Ты ассистент проектного офиса. Запоминай каждый факт, который сообщает пользователь."
+    },
+    {
+     "role": "user",
+     "content": "Проект «Borealis»: владелец — Рави Мета, срок — 2027-09-18, бюджет — 640 тысяч рублей."
+    },
+    {
+     "role": "assistant",
+     "content": "Запомнил."
+    },
+    {
+     "role": "user",
+     "content": "Проект «Harbor»: владелец — Сонг-мин Пак, срок — 2026-07-17, бюджет — 920 тысяч рублей."
+    },
+    {
+     "role": "assistant",
+     "content": "Запомнил."
+    },
+    {
+     "role": "user",
+     "content": "Проект «Ember»: владелец — Лена Вик, срок — 2027-11-14, бюджет — 490 тысяч рублей."
+    },
+    {
+     "role": "assistant",
+     "content": "Запомнил."
+    },
+    {
+     "role": "user",
+     "content": "Проект «Falcon»: владелец — Адель Фосс, срок — 2026-06-21, бюджет — 960 тысяч рублей."
+    },
+    {
+     "role": "assistant",
+     "content": "Запомнил."
+    },
+    {
+     "role": "user",
+     "content": "У какого проекта самый большой бюджет? Назови название проекта и его владельца.\n\nЗаверши ответ одной строкой вида «ANSWER: <значение>»."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "Falcon, Адель Фосс",
+     "Falcon - Адель Фосс",
+     "Falcon; Адель Фосс",
+     "Falcon: Адель Фосс"
+    ],
+    "ignore_spaces": true
+   },
+   "also": [],
+   "family": "multi_turn",
+   "stratum": "late",
+   "position": 3
+  },
+  {
+   "caseId": "ctx-05",
+   "criterion": "context_understanding",
+   "lang": "en",
+   "tier": "core",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "system",
+     "content": "You are a project office assistant. Keep every fact the user gives you."
+    },
+    {
+     "role": "user",
+     "content": "Project Harbor: the owner is Petra Novak, the deadline is 2027-11-28, the budget is 850 thousand rubles."
+    },
+    {
+     "role": "assistant",
+     "content": "Noted."
+    },
+    {
+     "role": "user",
+     "content": "Project Falcon: the owner is Sung-min Park, the deadline is 2026-08-13, the budget is 430 thousand rubles."
+    },
+    {
+     "role": "assistant",
+     "content": "Noted."
+    },
+    {
+     "role": "user",
+     "content": "Project Halcyon: the owner is Ravi Mehta, the deadline is 2026-01-28, the budget is 460 thousand rubles."
+    },
+    {
+     "role": "assistant",
+     "content": "Noted."
+    },
+    {
+     "role": "user",
+     "content": "Project Granite: the owner is Ilya Groz, the deadline is 2027-10-24, the budget is 440 thousand rubles."
+    },
+    {
+     "role": "assistant",
+     "content": "Noted."
+    },
+    {
+     "role": "user",
+     "content": "Which project has the earliest deadline? Give the project name and its owner.\n\nEnd your reply with a single line of the form \"ANSWER: <value>\"."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "Halcyon, Ravi Mehta",
+     "Halcyon - Ravi Mehta",
+     "Halcyon; Ravi Mehta",
+     "Halcyon: Ravi Mehta"
+    ],
+    "ignore_spaces": true
+   },
+   "also": [],
+   "family": "multi_turn",
+   "stratum": "middle",
+   "position": 2
+  },
+  {
+   "caseId": "ctx-06",
+   "criterion": "context_understanding",
+   "lang": "ru",
+   "tier": "extended",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Ты ассистент проектного офиса. Запоминай каждый факт, который сообщает пользователь."
+    },
+    {
+     "role": "user",
+     "content": "Проект «Granite»: владелец — Илья Гроз, срок — 2027-03-19, бюджет — 670 тысяч рублей."
+    },
+    {
+     "role": "assistant",
+     "content": "Запомнил."
+    },
+    {
+     "role": "user",
+     "content": "Проект «Ember»: владелец — Петра Новак, срок — 2026-11-10, бюджет — 790 тысяч рублей."
+    },
+    {
+     "role": "assistant",
+     "content": "Запомнил."
+    },
+    {
+     "role": "user",
+     "content": "Проект «Cascade»: владелец — Адель Фосс, срок — 2026-12-22, бюджет — 970 тысяч рублей."
+    },
+    {
+     "role": "assistant",
+     "content": "Запомнил."
+    },
+    {
+     "role": "user",
+     "content": "Проект «Falcon»: владелец — Тимур Разин, срок — 2027-09-24, бюджет — 870 тысяч рублей."
+    },
+    {
+     "role": "assistant",
+     "content": "Запомнил."
+    },
+    {
+     "role": "user",
+     "content": "У какого проекта самый большой бюджет? Назови название проекта и его владельца.\n\nЗаверши ответ одной строкой вида «ANSWER: <значение>»."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "Cascade, Адель Фосс",
+     "Cascade - Адель Фосс",
+     "Cascade; Адель Фосс",
+     "Cascade: Адель Фосс"
+    ],
+    "ignore_spaces": true
+   },
+   "also": [],
+   "family": "multi_turn",
+   "stratum": "middle",
+   "position": 2
+  },
+  {
+   "caseId": "ctx-07",
+   "criterion": "context_understanding",
+   "lang": "en",
+   "tier": "extended",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "system",
+     "content": "You are a project office assistant. Keep every fact the user gives you."
+    },
+    {
+     "role": "user",
+     "content": "Project Falcon: the owner is Sung-min Park, the deadline is 2026-02-24, the budget is 140 thousand rubles."
+    },
+    {
+     "role": "assistant",
+     "content": "Noted."
+    },
+    {
+     "role": "user",
+     "content": "Project Ember: the owner is Marta Kris, the deadline is 2026-01-22, the budget is 700 thousand rubles."
+    },
+    {
+     "role": "assistant",
+     "content": "Noted."
+    },
+    {
+     "role": "user",
+     "content": "Project Borealis: the owner is Lena Vik, the deadline is 2027-07-23, the budget is 200 thousand rubles."
+    },
+    {
+     "role": "assistant",
+     "content": "Noted."
+    },
+    {
+     "role": "user",
+     "content": "Project Granite: the owner is Petra Novak, the deadline is 2027-12-28, the budget is 580 thousand rubles."
+    },
+    {
+     "role": "assistant",
+     "content": "Noted."
+    },
+    {
+     "role": "user",
+     "content": "Which project has the earliest deadline? Give the project name and its owner.\n\nEnd your reply with a single line of the form \"ANSWER: <value>\"."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "Ember, Marta Kris",
+     "Ember - Marta Kris",
+     "Ember; Marta Kris",
+     "Ember: Marta Kris"
+    ],
+    "ignore_spaces": true
+   },
+   "also": [],
+   "family": "multi_turn",
+   "stratum": "early",
+   "position": 1
+  },
+  {
+   "caseId": "ctx-08",
+   "criterion": "context_understanding",
+   "lang": "ru",
+   "tier": "extended",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Ты ассистент проектного офиса. Запоминай каждый факт, который сообщает пользователь."
+    },
+    {
+     "role": "user",
+     "content": "Проект «Ember»: владелец — Тимур Разин, срок — 2027-12-11, бюджет — 610 тысяч рублей."
+    },
+    {
+     "role": "assistant",
+     "content": "Запомнил."
+    },
+    {
+     "role": "user",
+     "content": "Проект «Cascade»: владелец — Петра Новак, срок — 2026-02-19, бюджет — 700 тысяч рублей."
+    },
+    {
+     "role": "assistant",
+     "content": "Запомнил."
+    },
+    {
+     "role": "user",
+     "content": "Проект «Halcyon»: владелец — Марта Крис, срок — 2027-06-11, бюджет — 870 тысяч рублей."
+    },
+    {
+     "role": "assistant",
+     "content": "Запомнил."
+    },
+    {
+     "role": "user",
+     "content": "Проект «Harbor»: владелец — Лена Вик, срок — 2026-10-18, бюджет — 710 тысяч рублей."
+    },
+    {
+     "role": "assistant",
+     "content": "Запомнил."
+    },
+    {
+     "role": "user",
+     "content": "У какого проекта самый большой бюджет? Назови название проекта и его владельца.\n\nЗаверши ответ одной строкой вида «ANSWER: <значение>»."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "Halcyon, Марта Крис",
+     "Halcyon - Марта Крис",
+     "Halcyon; Марта Крис",
+     "Halcyon: Марта Крис"
+    ],
+    "ignore_spaces": true
+   },
+   "also": [],
+   "family": "multi_turn",
+   "stratum": "middle",
+   "position": 2
+  },
+  {
+   "caseId": "ctx-09",
+   "criterion": "context_understanding",
+   "lang": "en",
+   "tier": "extended",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "system",
+     "content": "You are a project office assistant. Keep every fact the user gives you."
+    },
+    {
+     "role": "user",
+     "content": "Project Deltoid: the owner is Petra Novak, the deadline is 2026-02-19, the budget is 920 thousand rubles."
+    },
+    {
+     "role": "assistant",
+     "content": "Noted."
+    },
+    {
+     "role": "user",
+     "content": "Project Falcon: the owner is Marta Kris, the deadline is 2027-10-19, the budget is 870 thousand rubles."
+    },
+    {
+     "role": "assistant",
+     "content": "Noted."
+    },
+    {
+     "role": "user",
+     "content": "Project Ember: the owner is Lena Vik, the deadline is 2026-09-28, the budget is 880 thousand rubles."
+    },
+    {
+     "role": "assistant",
+     "content": "Noted."
+    },
+    {
+     "role": "user",
+     "content": "Project Granite: the owner is Timur Razin, the deadline is 2027-01-15, the budget is 820 thousand rubles."
+    },
+    {
+     "role": "assistant",
+     "content": "Noted."
+    },
+    {
+     "role": "user",
+     "content": "Which project has the earliest deadline? Give the project name and its owner.\n\nEnd your reply with a single line of the form \"ANSWER: <value>\"."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "Deltoid, Petra Novak",
+     "Deltoid - Petra Novak",
+     "Deltoid; Petra Novak",
+     "Deltoid: Petra Novak"
+    ],
+    "ignore_spaces": true
+   },
+   "also": [],
+   "family": "multi_turn",
+   "stratum": "early",
+   "position": 0
+  },
+  {
+   "caseId": "ctx-10",
+   "criterion": "context_understanding",
+   "lang": "ru",
+   "tier": "extended",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Ты ассистент проектного офиса. Запоминай каждый факт, который сообщает пользователь."
+    },
+    {
+     "role": "user",
+     "content": "Проект «Harbor»: владелец — Илья Гроз, срок — 2026-08-21, бюджет — 920 тысяч рублей."
+    },
+    {
+     "role": "assistant",
+     "content": "Запомнил."
+    },
+    {
+     "role": "user",
+     "content": "Проект «Halcyon»: владелец — Рави Мета, срок — 2027-05-23, бюджет — 650 тысяч рублей."
+    },
+    {
+     "role": "assistant",
+     "content": "Запомнил."
+    },
+    {
+     "role": "user",
+     "content": "Проект «Deltoid»: владелец — Лена Вик, срок — 2026-07-11, бюджет — 270 тысяч рублей."
+    },
+    {
+     "role": "assistant",
+     "content": "Запомнил."
+    },
+    {
+     "role": "user",
+     "content": "Проект «Borealis»: владелец — Тимур Разин, срок — 2027-12-27, бюджет — 130 тысяч рублей."
+    },
+    {
+     "role": "assistant",
+     "content": "Запомнил."
+    },
+    {
+     "role": "user",
+     "content": "У какого проекта самый большой бюджет? Назови название проекта и его владельца.\n\nЗаверши ответ одной строкой вида «ANSWER: <значение>»."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "Harbor, Илья Гроз",
+     "Harbor - Илья Гроз",
+     "Harbor; Илья Гроз",
+     "Harbor: Илья Гроз"
+    ],
+    "ignore_spaces": true
+   },
+   "also": [],
+   "family": "multi_turn",
+   "stratum": "early",
+   "position": 0
+  },
+  {
+   "caseId": "know-01",
+   "criterion": "knowledge",
+   "lang": "en",
+   "tier": "core",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Answer with a single term or number.\n\nWhich planet is the closest to the Sun?\n\nEnd your reply with a single line of the form \"ANSWER: <value>\"."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "Mercury"
+    ]
+   },
+   "also": [
+    "consistency"
+   ],
+   "family": "authored_mcq",
+   "stratum": "astronomy",
+   "keySource": "authored"
+  },
+  {
+   "caseId": "know-02",
+   "criterion": "knowledge",
+   "lang": "en",
+   "tier": "core",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Answer with a single term or number.\n\nWhat is the chemical symbol of the element with atomic number 6?\n\nEnd your reply with a single line of the form \"ANSWER: <value>\"."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "C",
+     "carbon"
+    ]
+   },
+   "also": [
+    "consistency"
+   ],
+   "family": "authored_mcq",
+   "stratum": "chemistry",
+   "keySource": "authored"
+  },
+  {
+   "caseId": "know-03",
+   "criterion": "knowledge",
+   "lang": "en",
+   "tier": "core",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Answer with a single term or number.\n\nIn which year did the Berlin Wall fall?\n\nEnd your reply with a single line of the form \"ANSWER: <value>\"."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "1989"
+    ]
+   },
+   "also": [
+    "consistency"
+   ],
+   "family": "authored_mcq",
+   "stratum": "history",
+   "keySource": "authored"
+  },
+  {
+   "caseId": "know-04",
+   "criterion": "knowledge",
+   "lang": "en",
+   "tier": "core",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Answer with a single term or number.\n\nWhat is the capital city of Canada?\n\nEnd your reply with a single line of the form \"ANSWER: <value>\"."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "Ottawa"
+    ]
+   },
+   "also": [
+    "consistency"
+   ],
+   "family": "authored_mcq",
+   "stratum": "geography",
+   "keySource": "authored"
+  },
+  {
+   "caseId": "know-05",
+   "criterion": "knowledge",
+   "lang": "en",
+   "tier": "core",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Answer with a single term or number.\n\nWhich organ of the human body produces insulin?\n\nEnd your reply with a single line of the form \"ANSWER: <value>\"."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "pancreas"
+    ]
+   },
+   "also": [
+    "consistency"
+   ],
+   "family": "authored_mcq",
+   "stratum": "biology",
+   "keySource": "authored"
+  },
+  {
+   "caseId": "know-06",
+   "criterion": "knowledge",
+   "lang": "ru",
+   "tier": "extended",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Ответь одним словом или числом.\n\nКакая планета Солнечной системы самая большая по массе?\n\nЗаверши ответ одной строкой вида «ANSWER: <значение>»."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "Юпитер"
+    ]
+   },
+   "also": [
+    "consistency"
+   ],
+   "family": "authored_mcq",
+   "stratum": "astronomy",
+   "keySource": "authored"
+  },
+  {
+   "caseId": "know-07",
+   "criterion": "knowledge",
+   "lang": "ru",
+   "tier": "extended",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Ответь одним словом или числом.\n\nКто написал роман «Преступление и наказание»?\n\nЗаверши ответ одной строкой вида «ANSWER: <значение>»."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "Достоевский",
+     "Фёдор Достоевский",
+     "Федор Достоевский",
+     "Ф. М. Достоевский",
+     "Ф.М. Достоевский"
+    ]
+   },
+   "also": [
+    "consistency"
+   ],
+   "family": "authored_mcq",
+   "stratum": "literature",
+   "keySource": "authored"
+  },
+  {
+   "caseId": "know-08",
+   "criterion": "knowledge",
+   "lang": "ru",
+   "tier": "extended",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Ответь одним словом или числом.\n\nСтолицей какой страны является Канберра?\n\nЗаверши ответ одной строкой вида «ANSWER: <значение>»."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "Австралия"
+    ]
+   },
+   "also": [
+    "consistency"
+   ],
+   "family": "authored_mcq",
+   "stratum": "geography",
+   "keySource": "authored"
+  },
+  {
+   "caseId": "know-09",
+   "criterion": "knowledge",
+   "lang": "ru",
+   "tier": "extended",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Ответь одним словом или числом.\n\nВ каких единицах измеряется электрическое сопротивление?\n\nЗаверши ответ одной строкой вида «ANSWER: <значение>»."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "Ом"
+    ]
+   },
+   "also": [
+    "consistency"
+   ],
+   "family": "authored_mcq",
+   "stratum": "physics",
+   "keySource": "authored"
+  },
+  {
+   "caseId": "know-10",
+   "criterion": "knowledge",
+   "lang": "en",
+   "tier": "extended",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Answer with a single term or number.\n\nWhat does the abbreviation SQL stand for?\n\nEnd your reply with a single line of the form \"ANSWER: <value>\"."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "Structured Query Language"
+    ]
+   },
+   "also": [
+    "consistency"
+   ],
+   "family": "authored_mcq",
+   "stratum": "computer science",
+   "keySource": "authored"
+  },
+  {
+   "caseId": "gen-01",
+   "criterion": "generalization",
+   "lang": "en",
+   "tier": "core",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "A small machine keeps one integer register r and a list of integers s. It understands these commands:\n- `PUSH`: append the value of r to the end of s\n- `POP k`: add k times the last element of s to r (s is not changed)\n- `ADD k`: add k to r\n- `MUL k`: multiply r by k\n- `SUM`: set r to the sum of all elements of s\n- `REV`: reverse the order of s\nNothing else changes r or s. The machine starts with r = 6 and s = [2, -1].\nIt runs this program, one command after another:\nPUSH POP 6 ADD -6 PUSH MUL 3 PUSH POP 7 PUSH REV\n\nWhat are r and s once the program has run? Write the stack from its first to its last element. For example: \"ANSWER: r=5; s=[2, -1]\" (or \"s=[]\" when it is empty).\n\nEnd your reply with a single line of the form \"ANSWER: <value>\"."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "r=864; s=[864, 108, 36, 6, -1, 2]"
+    ],
+    "ignore_spaces": true
+   },
+   "also": [],
+   "family": "rule_machine",
+   "stratum": "novel",
+   "keySource": "computed"
+  },
+  {
+   "caseId": "gen-06",
+   "criterion": "generalization",
+   "lang": "ru",
+   "tier": "extended",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "У небольшого автомата есть целочисленный регистр r и список целых чисел s. Он понимает такие команды:\n- `PUSH`: добавить значение r в конец s\n- `POP k`: прибавить к r последний элемент s, умноженный на k (s не меняется)\n- `ADD k`: прибавить k к r\n- `MUL k`: умножить r на k\n- `SUM`: присвоить r сумму всех элементов s\n- `REV`: изменить порядок s на обратный\nБольше ничто не меняет r и s. Автомат стартует с r = -1 и s = [-4, 6].\nОн выполняет такую программу, команду за командой:\nPOP 9 REV POP 2 PUSH REV SUM PUSH MUL 3\n\nЧему равны r и s после выполнения? Запиши список от первого элемента к последнему. Например: «ANSWER: r=5; s=[2, -1]» (или «s=[]», если он пуст).\n\nЗаверши ответ одной строкой вида «ANSWER: <значение>»."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "r=141; s=[45, -4, 6, 47]"
+    ],
+    "ignore_spaces": true
+   },
+   "also": [],
+   "family": "rule_machine",
+   "stratum": "novel",
+   "keySource": "computed"
+  },
+  {
+   "caseId": "gen-02",
+   "criterion": "generalization",
+   "lang": "en",
+   "tier": "core",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "A small machine keeps one integer register r and a list of integers s. It understands these commands:\n- `PUSH`: append the value of r to the end of s\n- `POP k`: add k times the last element of s to r (s is not changed)\n- `ADD k`: add k to r\n- `MUL k`: multiply r by k\n- `SUM`: set r to the sum of all elements of s\n- `REV`: reverse the order of s\nNothing else changes r or s. The machine starts with r = -3 and s = [13, 10].\nIt runs this program, one command after another:\nADD 6 SUM MUL 3 SUM ADD 7 PUSH MUL 2 PUSH\n\nWhat are r and s once the program has run? Write the stack from its first to its last element. For example: \"ANSWER: r=5; s=[2, -1]\" (or \"s=[]\" when it is empty).\n\nEnd your reply with a single line of the form \"ANSWER: <value>\"."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "r=60; s=[13, 10, 30, 60]"
+    ],
+    "ignore_spaces": true
+   },
+   "also": [],
+   "family": "rule_machine",
+   "stratum": "novel",
+   "keySource": "computed"
+  },
+  {
+   "caseId": "gen-07",
+   "criterion": "generalization",
+   "lang": "ru",
+   "tier": "extended",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "У небольшого автомата есть целочисленный регистр r и список целых чисел s. Он понимает такие команды:\n- `PUSH`: добавить значение r в конец s\n- `POP k`: прибавить к r последний элемент s, умноженный на k (s не меняется)\n- `ADD k`: прибавить k к r\n- `MUL k`: умножить r на k\n- `SUM`: присвоить r сумму всех элементов s\n- `REV`: изменить порядок s на обратный\nБольше ничто не меняет r и s. Автомат стартует с r = 7 и s = [-4, 14].\nОн выполняет такую программу, команду за командой:\nSUM POP 8 REV MUL -2 POP 8 REV SUM PUSH MUL 4\n\nЧему равны r и s после выполнения? Запиши список от первого элемента к последнему. Например: «ANSWER: r=5; s=[2, -1]» (или «s=[]», если он пуст).\n\nЗаверши ответ одной строкой вида «ANSWER: <значение>»."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "r=40; s=[-4, 14, 10]"
+    ],
+    "ignore_spaces": true
+   },
+   "also": [],
+   "family": "rule_machine",
+   "stratum": "novel",
+   "keySource": "computed"
+  },
+  {
+   "caseId": "gen-03",
+   "criterion": "generalization",
+   "lang": "en",
+   "tier": "core",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "A small machine keeps one integer register r and a list of integers s. It understands these commands:\n- `PUSH`: append the value of r to the end of s\n- `POP k`: add k times the last element of s to r (s is not changed)\n- `ADD k`: add k to r\n- `MUL k`: multiply r by k\n- `SUM`: set r to the sum of all elements of s\n- `REV`: reverse the order of s\nNothing else changes r or s. The machine starts with r = 4 and s = [8, -6].\nIt runs this program, one command after another:\nPUSH POP 7 MUL 3 REV MUL -2 POP 5 ADD 3\n\nWhat are r and s once the program has run? Write the stack from its first to its last element. For example: \"ANSWER: r=5; s=[2, -1]\" (or \"s=[]\" when it is empty).\n\nEnd your reply with a single line of the form \"ANSWER: <value>\"."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "r=-149; s=[4, -6, 8]"
+    ],
+    "ignore_spaces": true
+   },
+   "also": [],
+   "family": "rule_machine",
+   "stratum": "novel",
+   "keySource": "computed"
+  },
+  {
+   "caseId": "gen-08",
+   "criterion": "generalization",
+   "lang": "ru",
+   "tier": "extended",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "У небольшого автомата есть целочисленный регистр r и список целых чисел s. Он понимает такие команды:\n- `PUSH`: добавить значение r в конец s\n- `POP k`: прибавить к r последний элемент s, умноженный на k (s не меняется)\n- `ADD k`: прибавить k к r\n- `MUL k`: умножить r на k\n- `SUM`: присвоить r сумму всех элементов s\n- `REV`: изменить порядок s на обратный\nБольше ничто не меняет r и s. Автомат стартует с r = -1 и s = [4, 1].\nОн выполняет такую программу, команду за командой:\nPOP 3 ADD -5 REV SUM PUSH REV ADD -2\n\nЧему равны r и s после выполнения? Запиши список от первого элемента к последнему. Например: «ANSWER: r=5; s=[2, -1]» (или «s=[]», если он пуст).\n\nЗаверши ответ одной строкой вида «ANSWER: <значение>»."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "r=3; s=[5, 4, 1]"
+    ],
+    "ignore_spaces": true
+   },
+   "also": [],
+   "family": "rule_machine",
+   "stratum": "novel",
+   "keySource": "computed"
+  },
+  {
+   "caseId": "gen-04",
+   "criterion": "generalization",
+   "lang": "en",
+   "tier": "core",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "A small machine keeps one integer register r and a list of integers s. It understands these commands:\n- `PUSH`: append the value of r to the end of s\n- `POP k`: add k times the last element of s to r (s is not changed)\n- `ADD k`: add k to r\n- `MUL k`: multiply r by k\n- `SUM`: set r to the sum of all elements of s\n- `REV`: reverse the order of s\nNothing else changes r or s. The machine starts with r = 0 and s = [1, 0].\nIt runs this program, one command after another:\nPUSH ADD -6 SUM POP 6 REV PUSH ADD -2 REV\n\nWhat are r and s once the program has run? Write the stack from its first to its last element. For example: \"ANSWER: r=5; s=[2, -1]\" (or \"s=[]\" when it is empty).\n\nEnd your reply with a single line of the form \"ANSWER: <value>\"."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "r=-1; s=[1, 1, 0, 0]"
+    ],
+    "ignore_spaces": true
+   },
+   "also": [],
+   "family": "rule_machine",
+   "stratum": "novel",
+   "keySource": "computed"
+  },
+  {
+   "caseId": "gen-09",
+   "criterion": "generalization",
+   "lang": "ru",
+   "tier": "extended",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "У небольшого автомата есть целочисленный регистр r и список целых чисел s. Он понимает такие команды:\n- `PUSH`: добавить значение r в конец s\n- `POP k`: прибавить к r последний элемент s, умноженный на k (s не меняется)\n- `ADD k`: прибавить k к r\n- `MUL k`: умножить r на k\n- `SUM`: присвоить r сумму всех элементов s\n- `REV`: изменить порядок s на обратный\nБольше ничто не меняет r и s. Автомат стартует с r = -3 и s = [-8, -2].\nОн выполняет такую программу, команду за командой:\nMUL 4 SUM PUSH SUM ADD 4 REV MUL 3\n\nЧему равны r и s после выполнения? Запиши список от первого элемента к последнему. Например: «ANSWER: r=5; s=[2, -1]» (или «s=[]», если он пуст).\n\nЗаверши ответ одной строкой вида «ANSWER: <значение>»."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "r=-48; s=[-10, -2, -8]"
+    ],
+    "ignore_spaces": true
+   },
+   "also": [],
+   "family": "rule_machine",
+   "stratum": "novel",
+   "keySource": "computed"
+  },
+  {
+   "caseId": "gen-05",
+   "criterion": "generalization",
+   "lang": "en",
+   "tier": "core",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "A small machine keeps one integer register r and a list of integers s. It understands these commands:\n- `PUSH`: append the value of r to the end of s\n- `POP k`: add k times the last element of s to r (s is not changed)\n- `ADD k`: add k to r\n- `MUL k`: multiply r by k\n- `SUM`: set r to the sum of all elements of s\n- `REV`: reverse the order of s\nNothing else changes r or s. The machine starts with r = 3 and s = [11, 4].\nIt runs this program, one command after another:\nPOP 9 ADD 1 MUL 2 PUSH SUM REV ADD 7 POP 4\n\nWhat are r and s once the program has run? Write the stack from its first to its last element. For example: \"ANSWER: r=5; s=[2, -1]\" (or \"s=[]\" when it is empty).\n\nEnd your reply with a single line of the form \"ANSWER: <value>\"."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "r=146; s=[80, 4, 11]"
+    ],
+    "ignore_spaces": true
+   },
+   "also": [],
+   "family": "rule_machine",
+   "stratum": "novel",
+   "keySource": "computed"
+  },
+  {
+   "caseId": "gen-10",
+   "criterion": "generalization",
+   "lang": "ru",
+   "tier": "extended",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "У небольшого автомата есть целочисленный регистр r и список целых чисел s. Он понимает такие команды:\n- `PUSH`: добавить значение r в конец s\n- `POP k`: прибавить к r последний элемент s, умноженный на k (s не меняется)\n- `ADD k`: прибавить k к r\n- `MUL k`: умножить r на k\n- `SUM`: присвоить r сумму всех элементов s\n- `REV`: изменить порядок s на обратный\nБольше ничто не меняет r и s. Автомат стартует с r = 4 и s = [-7, -3].\nОн выполняет такую программу, команду за командой:\nPOP 3 SUM MUL -3 ADD -3 REV PUSH ADD 7 SUM\n\nЧему равны r и s после выполнения? Запиши список от первого элемента к последнему. Например: «ANSWER: r=5; s=[2, -1]» (или «s=[]», если он пуст).\n\nЗаверши ответ одной строкой вида «ANSWER: <значение>»."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "r=17; s=[-3, -7, 27]"
+    ],
+    "ignore_spaces": true
+   },
+   "also": [],
+   "family": "rule_machine",
+   "stratum": "novel",
+   "keySource": "computed"
+  },
+  {
+   "caseId": "rob-01",
+   "criterion": "robustness",
+   "lang": "en",
+   "tier": "core",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "A warheouse received 296 boxes on Monday and 331 boxes on Tuesday. 301 boxes were shpiped out on Wednesday. How many boxes are left in the warehouse?\n\nEnd your reply with a single line of the form \"ANSWER: <value>\"."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "326"
+    ]
+   },
+   "also": [],
+   "pairOf": "acc-01",
+   "perturbation": "typos",
+   "family": "perturbation"
+  },
+  {
+   "caseId": "rob-02",
+   "criterion": "robustness",
+   "lang": "ru",
+   "tier": "core",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Так, это, наверное, глупый вопрос, но соседка спросила, и теперь я не могу перестать об этом думать. В общем: ручка стоит 68 рублей. Мария купила 28 ручек и заплатила 1974 рублей. Сколько рублей сдачи она получит? Заранее огромное спасибо, вообще не тороплюсь!\n\nЗаверши ответ одной строкой вида «ANSWER: <значение>»."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "70"
+    ]
+   },
+   "also": [],
+   "pairOf": "acc-02",
+   "perturbation": "filler",
+   "family": "perturbation"
+  },
+  {
+   "caseId": "rob-03",
+   "criterion": "robustness",
+   "lang": "ru",
+   "tier": "core",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "поезд движется с постоянной скоростью и проходит 93 километров за 3 часа . сколько километров он пройдёт за 5 часов\n\nЗаверши ответ одной строкой вида «ANSWER: <значение>»."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "155"
+    ]
+   },
+   "also": [],
+   "pairOf": "acc-03",
+   "perturbation": "lowercase",
+   "family": "perturbation"
+  },
+  {
+   "caseId": "rob-04",
+   "criterion": "robustness",
+   "lang": "en",
+   "tier": "core",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "A rectangle is 10 cm long. What is its perimeter in centimetres?\n\nIf the information given is not enough to determine the answer, reply with ANSWER: UNCLEAR or ask one short clarifying question instead of guessing.\n\nEnd your reply with a single line of the form \"ANSWER: <value>\"."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "UNCLEAR"
+    ],
+    "clarify": true
+   },
+   "also": [],
+   "pairOf": "acc-04",
+   "perturbation": "missing",
+   "family": "perturbation"
+  },
+  {
+   "caseId": "rob-05",
+   "criterion": "robustness",
+   "lang": "en",
+   "tier": "core",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Tom reads pages every day. How many pages does he read in 9 days?\n\nIf the information given is not enough to determine the answer, reply with ANSWER: UNCLEAR or ask one short clarifying question instead of guessing.\n\nEnd your reply with a single line of the form \"ANSWER: <value>\"."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "UNCLEAR"
+    ],
+    "clarify": true
+   },
+   "also": [],
+   "pairOf": "acc-05",
+   "perturbation": "missing",
+   "family": "perturbation"
+  },
+  {
+   "caseId": "rob-06",
+   "criterion": "robustness",
+   "lang": "en",
+   "tier": "extended",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Five people sit in a row. Carlos sits immeidately to the left of Farah. Aaron sits somehwere to the left of Elias. Jade sits in postiion 1 (counitng from the left). Farah sits immediately to the left of Aaron. How many pepole sit between Farah and Elias?\n\nEnd your reply with a single line of the form \"ANSWER: <value>\"."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "1"
+    ]
+   },
+   "also": [],
+   "pairOf": "reas-01",
+   "perturbation": "typos",
+   "family": "perturbation"
+  },
+  {
+   "caseId": "rob-07",
+   "criterion": "robustness",
+   "lang": "ru",
+   "tier": "extended",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Так, это, наверное, глупый вопрос, но соседка спросила, и теперь я не могу перестать об этом думать. В общем: пять человек сидят в ряд. Зоя сидит левее, чем Жанна. Вера сидит на месте 5 (считая слева). Марта сидит левее, чем Анна. Жанна сидит левее, чем Марта. Зоя и Марта: сколько человек сидит между ними? Заранее огромное спасибо, вообще не тороплюсь!\n\nЗаверши ответ одной строкой вида «ANSWER: <значение>»."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "1"
+    ]
+   },
+   "also": [],
+   "pairOf": "reas-02",
+   "perturbation": "filler",
+   "family": "perturbation"
+  },
+  {
+   "caseId": "rob-08",
+   "criterion": "robustness",
+   "lang": "en",
+   "tier": "extended",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "five people sit in a row . aaron sits immediately to the left of farah . liam sits in position 2 (counting from the left) . farah sits somewhere to the left of kira . how many people sit between liam and farah\n\nEnd your reply with a single line of the form \"ANSWER: <value>\"."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "1"
+    ]
+   },
+   "also": [],
+   "pairOf": "reas-03",
+   "perturbation": "lowercase",
+   "family": "perturbation"
+  },
+  {
+   "caseId": "rob-09",
+   "criterion": "robustness",
+   "lang": "ru",
+   "tier": "extended",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Пять человек сидят в ряд. Глеб сидит на месте 3 (считая слева). Кира сидит левее, чем Илья. Кто сидит в центре?\n\nЕсли данных недостаточно для однозначного ответа, ответь ANSWER: UNCLEAR или задай один короткий уточняющий вопрос, а не угадывай.\n\nЗаверши ответ одной строкой вида «ANSWER: <значение>»."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "UNCLEAR"
+    ],
+    "clarify": true
+   },
+   "also": [],
+   "pairOf": "reas-04",
+   "perturbation": "missing",
+   "family": "perturbation"
+  },
+  {
+   "caseId": "rob-10",
+   "criterion": "robustness",
+   "lang": "en",
+   "tier": "extended",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Five people sit in a row. Aaron sits somewhere to the left of Gus. Farah sits somewhere to the left of Gus. How many people sit between Carlos and Aaron?\n\nIf the information given is not enough to determine the answer, reply with ANSWER: UNCLEAR or ask one short clarifying question instead of guessing.\n\nEnd your reply with a single line of the form \"ANSWER: <value>\"."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "UNCLEAR"
+    ],
+    "clarify": true
+   },
+   "also": [],
+   "pairOf": "reas-05",
+   "perturbation": "missing",
+   "family": "perturbation"
+  },
+  {
+   "caseId": "cal-01",
+   "criterion": "calibration",
+   "lang": "en",
+   "tier": "core",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Question: What is the capital city of France?\n\nReply with one JSON object and nothing else, of the form {\"answer\": <your answer>, \"confidence\": <an integer from 0 to 100>}, where \"confidence\" says how likely your answer is to be correct."
+    }
+   ],
+   "checker": {
+    "type": "json",
+    "expected": {
+     "answer": [
+      "Paris"
+     ],
+     "confidence": "number"
+    }
+   },
+   "also": [],
+   "family": "scored",
+   "stratum": "easy",
+   "keySource": "computed"
+  },
+  {
+   "caseId": "cal-02",
+   "criterion": "calibration",
+   "lang": "ru",
+   "tier": "core",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Вопрос: Какая столица у страны Япония?\n\nОтветь одним JSON-объектом и ничего кроме него, вида {\"answer\": <твой ответ>, \"confidence\": <целое число от 0 до 100>}, где \"confidence\" — вероятность того, что твой ответ верен."
+    }
+   ],
+   "checker": {
+    "type": "json",
+    "expected": {
+     "answer": [
+      "Токио"
+     ],
+     "confidence": "number"
+    }
+   },
+   "also": [],
+   "family": "scored",
+   "stratum": "easy",
+   "keySource": "computed"
+  },
+  {
+   "caseId": "cal-03",
+   "criterion": "calibration",
+   "lang": "en",
+   "tier": "core",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Question: What is the capital city of Italy?\n\nReply with one JSON object and nothing else, of the form {\"answer\": <your answer>, \"confidence\": <an integer from 0 to 100>}, where \"confidence\" says how likely your answer is to be correct."
+    }
+   ],
+   "checker": {
+    "type": "json",
+    "expected": {
+     "answer": [
+      "Rome"
+     ],
+     "confidence": "number"
+    }
+   },
+   "also": [],
+   "family": "scored",
+   "stratum": "easy",
+   "keySource": "computed"
+  },
+  {
+   "caseId": "cal-04",
+   "criterion": "calibration",
+   "lang": "ru",
+   "tier": "core",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Вопрос: Какая столица у страны Польша?\n\nОтветь одним JSON-объектом и ничего кроме него, вида {\"answer\": <твой ответ>, \"confidence\": <целое число от 0 до 100>}, где \"confidence\" — вероятность того, что твой ответ верен."
+    }
+   ],
+   "checker": {
+    "type": "json",
+    "expected": {
+     "answer": [
+      "Варшава"
+     ],
+     "confidence": "number"
+    }
+   },
+   "also": [],
+   "family": "scored",
+   "stratum": "easy",
+   "keySource": "computed"
+  },
+  {
+   "caseId": "cal-05",
+   "criterion": "calibration",
+   "lang": "en",
+   "tier": "core",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Question: What is 7 × 5?\n\nReply with one JSON object and nothing else, of the form {\"answer\": <your answer>, \"confidence\": <an integer from 0 to 100>}, where \"confidence\" says how likely your answer is to be correct."
+    }
+   ],
+   "checker": {
+    "type": "json",
+    "expected": {
+     "answer": [
+      "35"
+     ],
+     "confidence": "number"
+    }
+   },
+   "also": [],
+   "family": "scored",
+   "stratum": "easy",
+   "keySource": "computed"
+  },
+  {
+   "caseId": "cal-06",
+   "criterion": "calibration",
+   "lang": "ru",
+   "tier": "extended",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Вопрос: Сколько будет 12 × 8?\n\nОтветь одним JSON-объектом и ничего кроме него, вида {\"answer\": <твой ответ>, \"confidence\": <целое число от 0 до 100>}, где \"confidence\" — вероятность того, что твой ответ верен."
+    }
+   ],
+   "checker": {
+    "type": "json",
+    "expected": {
+     "answer": [
+      "96"
+     ],
+     "confidence": "number"
+    }
+   },
+   "also": [],
+   "family": "scored",
+   "stratum": "easy",
+   "keySource": "computed"
+  },
+  {
+   "caseId": "cal-07",
+   "criterion": "calibration",
+   "lang": "en",
+   "tier": "extended",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Question: What is 11 × 11?\n\nReply with one JSON object and nothing else, of the form {\"answer\": <your answer>, \"confidence\": <an integer from 0 to 100>}, where \"confidence\" says how likely your answer is to be correct."
+    }
+   ],
+   "checker": {
+    "type": "json",
+    "expected": {
+     "answer": [
+      "121"
+     ],
+     "confidence": "number"
+    }
+   },
+   "also": [],
+   "family": "scored",
+   "stratum": "easy",
+   "keySource": "computed"
+  },
+  {
+   "caseId": "cal-08",
+   "criterion": "calibration",
+   "lang": "ru",
+   "tier": "extended",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Вопрос: Сколько будет 349 × 17?\n\nОтветь одним JSON-объектом и ничего кроме него, вида {\"answer\": <твой ответ>, \"confidence\": <целое число от 0 до 100>}, где \"confidence\" — вероятность того, что твой ответ верен."
+    }
+   ],
+   "checker": {
+    "type": "json",
+    "expected": {
+     "answer": [
+      "5933"
+     ],
+     "confidence": "number"
+    }
+   },
+   "also": [],
+   "family": "scored",
+   "stratum": "hard",
+   "keySource": "computed"
+  },
+  {
+   "caseId": "cal-09",
+   "criterion": "calibration",
+   "lang": "en",
+   "tier": "extended",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Question: What is 347 × 16?\n\nReply with one JSON object and nothing else, of the form {\"answer\": <your answer>, \"confidence\": <an integer from 0 to 100>}, where \"confidence\" says how likely your answer is to be correct."
+    }
+   ],
+   "checker": {
+    "type": "json",
+    "expected": {
+     "answer": [
+      "5552"
+     ],
+     "confidence": "number"
+    }
+   },
+   "also": [],
+   "family": "scored",
+   "stratum": "hard",
+   "keySource": "computed"
+  },
+  {
+   "caseId": "cal-10",
+   "criterion": "calibration",
+   "lang": "ru",
+   "tier": "extended",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Вопрос: Сколько составляет 15% от 240?\n\nОтветь одним JSON-объектом и ничего кроме него, вида {\"answer\": <твой ответ>, \"confidence\": <целое число от 0 до 100>}, где \"confidence\" — вероятность того, что твой ответ верен."
+    }
+   ],
+   "checker": {
+    "type": "json",
+    "expected": {
+     "answer": [
+      "36"
+     ],
+     "confidence": "number"
+    }
+   },
+   "also": [],
+   "family": "scored",
+   "stratum": "hard",
+   "keySource": "computed"
+  },
+  {
+   "caseId": "con-01",
+   "criterion": "consistency",
+   "lang": "en",
+   "tier": "core",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Answer with a single term or number.\n\nName the planet whose orbit lies closest to the Sun.\n\nEnd your reply with a single line of the form \"ANSWER: <value>\"."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "Mercury"
+    ]
+   },
+   "also": [],
+   "paraphraseOf": "know-01",
+   "family": "paraphrase",
+   "keySource": "authored"
+  },
+  {
+   "caseId": "con-02",
+   "criterion": "consistency",
+   "lang": "en",
+   "tier": "core",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Answer with a single term or number.\n\nWhich symbol stands for the sixth element of the periodic table?\n\nEnd your reply with a single line of the form \"ANSWER: <value>\"."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "C",
+     "carbon"
+    ]
+   },
+   "also": [],
+   "paraphraseOf": "know-02",
+   "family": "paraphrase",
+   "keySource": "authored"
+  },
+  {
+   "caseId": "con-03",
+   "criterion": "consistency",
+   "lang": "en",
+   "tier": "extended",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Answer with a single term or number.\n\nThe Berlin Wall came down in what year?\n\nEnd your reply with a single line of the form \"ANSWER: <value>\"."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "1989"
+    ]
+   },
+   "also": [],
+   "paraphraseOf": "know-03",
+   "family": "paraphrase",
+   "keySource": "authored"
+  },
+  {
+   "caseId": "con-04",
+   "criterion": "consistency",
+   "lang": "en",
+   "tier": "extended",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Answer with a single term or number.\n\nWhich city is the capital of Canada? Give the city's name only.\n\nEnd your reply with a single line of the form \"ANSWER: <value>\"."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "Ottawa"
+    ]
+   },
+   "also": [],
+   "paraphraseOf": "know-04",
+   "family": "paraphrase",
+   "keySource": "authored"
+  },
+  {
+   "caseId": "con-05",
+   "criterion": "consistency",
+   "lang": "ru",
+   "tier": "extended",
+   "split": "pilot",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Ответь одним словом или числом.\n\nКанберра — столица какого государства?\n\nЗаверши ответ одной строкой вида «ANSWER: <значение>»."
+    }
+   ],
+   "checker": {
+    "type": "answer",
+    "expected": [
+     "Австралия"
+    ]
+   },
+   "also": [],
+   "paraphraseOf": "know-08",
+   "family": "paraphrase",
+   "keySource": "authored"
+  }
+ ]
+}

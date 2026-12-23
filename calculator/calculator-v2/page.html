@@ -1,0 +1,124 @@
+<div class="page">
+<header class="top">
+  <div class="brand">
+    <span class="mark" aria-hidden="true">FX</span>
+    <div>
+      <h1>Калькулятор Flash-Next <span class="ver">V2</span></h1>
+      <p class="sub">Basalt · Qwen3.8-Flash-Next · <b>качество ответа и работа движка</b> · NVFP4-DQ6_K · 262144</p>
+    </div>
+  </div>
+  <div class="badges" aria-label="Стенд">
+    <span class="chip">2× RTX 5060 Ti 16 GB</span>
+    <span class="chip">Правила 0.7.3</span>
+    <span class="chip hot">Якоря скорости: история 0.7.0</span>
+    <span class="chip" id="chip-measurements">Замеров: 0</span>
+  </div>
+  <div class="tools">
+    <button class="btn" id="btn-theme" type="button">Тема</button>
+    <button class="btn" id="btn-reset" type="button">Сброс</button>
+    <button class="btn" id="btn-pin" type="button">Закрепить эталон</button>
+    <button class="btn" id="btn-unpin" type="button">Вернуть эталон</button>
+    <button class="btn" id="btn-copy" type="button">Скопировать состояние</button>
+    <button class="btn" id="btn-paste" type="button">Вставить состояние</button>
+    <button class="btn primary" id="btn-selftest" type="button">Проверить модель</button>
+  </div>
+</header>
+
+<div class="note" role="note" id="v2-note">
+  <b>V2 не выводит качество ответа из настроек.</b> Раздел «Качество ответа» даёт десять критериев с определениями, механизмами и источниками. Число в нём появляется только из подтверждённого A/B-замера на Basalt 0.7.3 с тем же паком, когда конфигурация совпадает с измеренным плечом. Настройка, изменение которой не измерено, не получает числа. Десять критериев не складываются в общий балл. Скорость и задержка — оценка по исторической модели (якоря Basalt 0.7.0).
+</div>
+
+<section class="summary" aria-label="Сводка ресурсов">
+  <article class="metric"><div class="k">Скорость decode</div><div class="v"><span id="v-speed">—</span><span class="u">tok/s</span></div><div class="s" id="s-speed">—</div><div class="r">на один поток · историческая модель 0.7.0</div></article>
+  <article class="metric"><div class="k">До первого токена</div><div class="v"><span id="v-ttft">—</span><span class="u">с</span></div><div class="s" id="s-ttft">—</div><div class="r">TTFT · историческая модель</div></article>
+  <article class="metric"><div class="k">До видимой части</div><div class="v"><span id="v-ttfa">—</span><span class="u">с</span></div><div class="s" id="s-ttfa">—</div><div class="r">TTFA · историческая модель</div></article>
+  <article class="metric"><div class="k">Завершение</div><div class="v"><span id="v-done">—</span><span class="u">с</span></div><div class="s" id="s-done">—</div><div class="r">от прибытия · историческая модель</div></article>
+  <article class="metric"><div class="k">Остаток окна</div><div class="v"><span id="v-room">—</span><span class="u">ток.</span></div><div class="s" id="s-room">—</div><div class="r">после промпта и 8 служебных</div></article>
+  <article class="metric"><div class="k">Качество ответа</div><div class="v"><span id="v-q">—</span></div><div class="s" id="s-q">—</div><div class="r">не индекс: см. раздел ниже</div></article>
+</section>
+<div class="sr" id="aria-summary" aria-live="polite"></div>
+
+<div class="workspace">
+  <aside class="panelbox controls" aria-label="Параметры">
+    <div class="scenario-menu"><label for="scenario-select">Шаблон нагрузки<select id="scenario-select"></select></label></div>
+    <div id="controls"></div>
+    <p class="help" style="margin-top:10px">Настройки меняют то, с каким плечом замера сравнивается конфигурация. Они не создают оценку качества.</p>
+    <details class="paste" id="paste-box" hidden>
+      <summary class="sub" style="cursor:pointer">Состояние в JSON</summary>
+      <textarea id="state-text" spellcheck="false" aria-label="Состояние в JSON"></textarea>
+      <div style="display:flex;gap:8px;align-items:center;margin-top:6px"><button class="btn" id="btn-apply" type="button">Применить</button><span class="msg" id="paste-msg"></span></div>
+    </details>
+  </aside>
+
+  <section class="panelbox analysis" aria-label="Анализ">
+    <div class="analysis-head">
+      <div class="tabs" role="tablist" aria-label="Разделы">
+        <button class="tab" role="tab" data-tab="quality" aria-selected="true">Качество ответа</button>
+        <button class="tab" role="tab" data-tab="resources" aria-selected="false">Ресурсы и задержка</button>
+        <button class="tab" role="tab" data-tab="deps" aria-selected="false">Зависимости</button>
+      </div>
+    </div>
+    <div class="chart deps" id="p-quality" role="tabpanel" aria-label="Качество ответа">
+      <h3>Десять критериев качества ответа</h3>
+      <p class="sub">Определения — дословно из задачи. Число — только из сопоставимого замера; иначе «нет сопоставимого замера» с первым несовпадением. «Описано» подтверждает, что делает настройка, а не что она полезна.</p>
+      <div class="ab-picker">
+        <label for="ab-select">Замер A/B<select id="ab-select"></select></label>
+        <button class="btn" id="btn-run-toggle" type="button">Вставить документ замера</button>
+        <details class="paste" id="run-box" hidden>
+          <textarea id="run-text" spellcheck="false" aria-label="Документ замера в JSON"></textarea>
+          <div style="display:flex;gap:8px;align-items:center;margin-top:6px"><button class="btn" id="btn-run-apply" type="button">Проверить и добавить</button><span class="msg" id="run-msg"></span></div>
+        </details>
+      </div>
+      <p class="sub">Для холодного пилота выберите сценарий «Пилот качества» и установите prompt-cache = 0 (без корневых checkpoints). Этот сценарий использует seed набора, не ручной seed.</p>
+      <p class="sub" id="ab-status" aria-live="polite"></p>
+      <div class="table-wrap" role="region" tabindex="0" aria-label="Критерии качества"><table class="data-table q-table" role="table"><thead><tr><th>Критерий</th><th>Определение и проверка</th><th>Метрика</th><th>Влияющие настройки</th><th>Сопоставимый замер</th></tr></thead><tbody id="q-rows"></tbody></table></div>
+    </div>
+    <div class="chart" id="p-resources" role="tabpanel" hidden aria-label="Ресурсы и задержка">
+      <h3>Бюджет запроса и этапы</h3>
+      <div class="note" id="stand-note"></div>
+      <p class="sub" id="memory-resources"></p>
+      <div id="timing-resources" class="timing"></div>
+      <h3>Decode от длины контекста</h3>
+      <div class="sub">Линия исторической модели (0.7.0), полоса ±8%, точки — исторические якоря xhigh-opt.</div>
+      <div id="chart-context"></div>
+    </div>
+    <div class="chart deps" id="p-deps" role="tabpanel" hidden aria-label="Зависимости">
+      <h3>Какие настройки на что влияют</h3>
+      <p class="sub">Каталог параметров пака, шаблона, запроса, обёртки, движка и железа с уровнем доказательности. «Описано» — семантика флага; число у параметра появляется только при валидном однофакторном сравнении.</p>
+      <div class="dep-filters">
+        <label for="dep-search">Найти настройку<input id="dep-search" type="search" placeholder="Например: temperature, kv, seed"></label>
+        <label for="dep-criterion">Критерий<select id="dep-criterion"><option value="">Все</option></select></label>
+        <label for="dep-level">Доказательность<select id="dep-level"><option value="">Все</option></select></label>
+      </div>
+      <div class="table-wrap" role="region" tabindex="0" aria-label="Таблица параметров"><table class="data-table" role="table"><thead><tr><th>Параметр</th><th>Что меняет</th><th>Дефолт</th><th>Критерии</th><th>Доказательства</th></tr></thead><tbody id="dep-rows"></tbody></table></div>
+      <div class="dep-page"><button id="dep-prev" class="btn" type="button">Назад</button><button id="dep-next" class="btn" type="button">Далее</button><span id="dep-count" class="sub" aria-live="polite"></span></div>
+      <div id="dep-flags"></div>
+    </div>
+  </section>
+</div>
+
+<section class="block" aria-label="Предупреждения">
+  <div class="block-head"><h2>Предупреждения</h2><span class="hint">Допуск, лимиты и lossy-флаги по текущему состоянию</span></div>
+  <ul class="warnings" id="warnings-list"></ul>
+</section>
+
+<section class="block" aria-label="Профили конфигурации">
+  <div class="block-head"><h2>Профили конфигурации</h2><span class="hint">Ресурсы — историческая модель; последний столбец — совпадение профиля с плечом активного замера</span></div>
+  <p class="sub">Все строки считаются на одном сценарии. Профиль меняет настройки движка и сервера, нагрузку он не меняет.</p>
+  <div class="preset-grid" id="presets-grid"></div>
+  <div class="table-wrap"><table class="data-table" id="presets-table"><thead><tr><th>Профиль</th><th>decode</th><th>Δ decode</th><th>TTFT</th><th>TTFA</th><th>завершение</th><th>A/B-замер</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section class="block" aria-label="Методика">
+  <h2>Методика и допущения</h2>
+  <details class="method"><summary>Что здесь число, якоря, источники и чего модель не знает</summary><div class="body" id="method-body"></div></details>
+</section>
+
+<section class="block" aria-label="Самопроверка">
+  <div class="block-head"><h2>Самопроверка</h2><span class="hint">Бюджет окна, сопоставление с замером, валидатор документов; не качество движка</span></div>
+  <div class="selftest-out" id="selftest-summary"></div>
+  <div class="table-wrap"><table class="data-table" id="selftest-table"><thead><tr><th>Проверка</th><th>Результат</th><th>Детали</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<footer class="foot">Офлайн, один файл, без внешних запросов. Правила: Basalt 0.7.3. Историческая модель: 2× RTX 5060 Ti 16 GB, Basalt 0.7.0, NVFP4-DQ6_K, 262144, замеры 2026-12-06. Замеры качества: Basalt 0.7.3, тот же стенд и пак. Числа не переносятся на другое железо, версию или пак. V1 — <span class="mono">qwen38-flash-next-config-calculator.html</span>.</footer>
+</div>

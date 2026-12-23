@@ -1,0 +1,1827 @@
+{
+ "schemaVersion": 1,
+ "note": "One row per setting that can reach an answer or the engine's work on this pack. `changes` says what the setting changes: `input` (what the model sees), `distribution` (how the next token is drawn), `path` (which computation runs), `resources` (memory and time only). `evidence.level` is one of the levels in sources.json: `documented` confirms what a flag does, never that it helps. `status`: `overridden` (a client or the wrapper replaces the profile's value), `ignored` (no effect in this profile), `unsupported` (refused or absent on this pack or system). A parameter without a valid single-factor comparison gets no number.",
+ "parameters": [
+  {
+   "key": "pack.experts",
+   "scope": "pack",
+   "unit": "format",
+   "default": {
+    "value": "NVFP4 (E2M1 codes, UE4M3 scale per 16) + FP32 tail",
+    "version": "Qwen3.8-FN-NVFP4-DQ6_K.basalt"
+   },
+   "changes": "path",
+   "appliesTo": "every request",
+   "sources": [
+    "doc-pack",
+    "doc-precision",
+    "local-pack"
+   ],
+   "interactions": [
+    "route_tail_skip",
+    "route_prior",
+    "resident_experts"
+   ],
+   "criteria": [
+    "accuracy",
+    "knowledge",
+    "generalization"
+   ],
+   "evidence": [
+    {
+     "level": "documented",
+     "source": "doc-pack",
+     "note": "NVIDIA's expert codes and scales, bit for bit."
+    },
+    {
+     "level": "author_measured",
+     "source": "doc-precision",
+     "note": "NVFP4 pack against a BF16 base: KLD 0.0614, top-1 91.81 % (100 chunks): a proxy, not a task score."
+    }
+   ],
+   "status": null
+  },
+  {
+   "key": "pack.dense",
+   "scope": "pack",
+   "unit": "format",
+   "default": {
+    "value": "Q6_K (DQ6_K)",
+    "version": "Qwen3.8-FN-NVFP4-DQ6_K.basalt"
+   },
+   "changes": "path",
+   "appliesTo": "every request",
+   "sources": [
+    "doc-precision"
+   ],
+   "interactions": [],
+   "criteria": [
+    "accuracy",
+    "knowledge",
+    "reasoning"
+   ],
+   "evidence": [
+    {
+     "level": "author_measured",
+     "source": "doc-precision",
+     "note": "Q6_K against Q8_0 dense: dKLD -0.0059 [-0.0074, -0.0043], top-1 +0.55 points; the only default rounding with a measurable cost."
+    }
+   ],
+   "status": null
+  },
+  {
+   "key": "pack.ngram",
+   "scope": "pack",
+   "unit": "format",
+   "default": {
+    "value": "n-gram embedding table, 20,000,000 entries",
+    "version": "Qwen3.8-FN-NVFP4-DQ6_K.basalt"
+   },
+   "changes": "input",
+   "appliesTo": "every request",
+   "sources": [
+    "hf-card"
+   ],
+   "interactions": [
+    "ram_reserve_mib"
+   ],
+   "criteria": [
+    "knowledge"
+   ],
+   "evidence": [
+    {
+     "level": "documented",
+     "source": "hf-card",
+     "note": "51B parameters of bigrams and trigrams at layer 2; no separate measurement."
+    }
+   ],
+   "status": null
+  },
+  {
+   "key": "template.chat_template",
+   "scope": "template",
+   "unit": "text",
+   "default": {
+    "value": "checkpoint template (system turn with the effort instruction, <think> header)",
+    "version": "revision 812d96e"
+   },
+   "changes": "input",
+   "appliesTo": "every request",
+   "sources": [
+    "hf-template",
+    "doc-model"
+   ],
+   "interactions": [
+    "reasoning_effort",
+    "chat_template_kwargs_preserve_reasoning"
+   ],
+   "criteria": [
+    "instruction_following",
+    "context_understanding",
+    "reasoning"
+   ],
+   "evidence": [
+    {
+     "level": "documented",
+     "source": "hf-template",
+     "note": "The effort is an instruction in the system turn: a longer or shorter think prompt, not a different computation."
+    }
+   ],
+   "status": null
+  },
+  {
+   "key": "reasoning_effort",
+   "scope": "frontend",
+   "unit": "level",
+   "default": {
+    "value": "xhigh",
+    "version": "xhigh-opt via serve_reason-xhigh.py"
+   },
+   "changes": "input",
+   "appliesTo": "every request",
+   "sources": [
+    "hf-effort",
+    "hf-template",
+    "wrapper-xhigh",
+    "wrapper-low",
+    "serve-frontend",
+    "serve-service"
+   ],
+   "interactions": [
+    "max_tokens",
+    "reasoning_budget_tokens",
+    "answer_room"
+   ],
+   "criteria": [
+    "accuracy",
+    "reasoning",
+    "instruction_following",
+    "generalization",
+    "calibration"
+   ],
+   "evidence": [
+    {
+     "level": "documented",
+     "source": "serve-service",
+     "note": "The wrapper forces the level: a request's own effort, and Claude Code's thinking field, are replaced."
+    },
+    {
+     "level": "documented",
+     "source": "hf-effort",
+     "note": "Levels xhigh, medium, low; medium adds no instruction text."
+    },
+    {
+     "level": "no_data",
+     "source": "local-stand",
+     "note": "No A/B of one level against another on this stand."
+    }
+   ],
+   "status": "overridden"
+  },
+  {
+   "key": "max_tokens",
+   "scope": "request",
+   "unit": "tokens",
+   "default": {
+    "value": "the client's value; 0 or -1 takes the rest of the context",
+    "version": "Basalt 0.7.3"
+   },
+   "changes": "input",
+   "appliesTo": "every request",
+   "sources": [
+    "doc-sampling",
+    "doc-config-index"
+   ],
+   "interactions": [
+    "fit_max_tokens",
+    "answer_room",
+    "reasoning_budget_tokens",
+    "max_context",
+    "input_length"
+   ],
+   "criteria": [
+    "accuracy",
+    "reasoning",
+    "instruction_following",
+    "calibration"
+   ],
+   "evidence": [
+    {
+     "level": "documented",
+     "source": "doc-sampling",
+     "note": "The cap covers thinking and answer; answer-room limits thinking so the answer keeps its reserve. A reply cut at the cap ends with finish_reason length."
+    },
+    {
+     "level": "documented",
+     "source": "serve-finish",
+     "note": "length means the token cap or the context room; an engine error also reads stop."
+    }
+   ],
+   "status": "overridden"
+  },
+  {
+   "key": "reasoning_budget_tokens",
+   "scope": "request",
+   "unit": "tokens",
+   "default": {
+    "value": "none (0)",
+    "version": "xhigh-opt (the key is absent)"
+   },
+   "changes": "input",
+   "appliesTo": "requests that think",
+   "sources": [
+    "doc-sampling"
+   ],
+   "interactions": [
+    "max_tokens",
+    "answer_room",
+    "reasoning_effort"
+   ],
+   "criteria": [
+    "reasoning",
+    "accuracy"
+   ],
+   "evidence": [
+    {
+     "level": "documented",
+     "source": "doc-sampling",
+     "note": "A request's budget wins over answer-room and names a level when none is given; a non-positive explicit budget opts out."
+    }
+   ],
+   "status": null
+  },
+  {
+   "key": "answer_room",
+   "scope": "frontend",
+   "unit": "tokens",
+   "default": {
+    "value": "auto: min(max(512, cap/4), cap/2)",
+    "version": "Basalt 0.7.3"
+   },
+   "changes": "input",
+   "appliesTo": "requests that think",
+   "sources": [
+    "doc-sampling"
+   ],
+   "interactions": [
+    "max_tokens",
+    "reasoning_budget_tokens"
+   ],
+   "criteria": [
+    "reasoning",
+    "accuracy"
+   ],
+   "evidence": [
+    {
+     "level": "documented",
+     "source": "doc-sampling",
+     "note": "Reserved space does not guarantee a complete answer; no measured effect on quality."
+    }
+   ],
+   "status": null
+  },
+  {
+   "key": "thinking_loop_tokens",
+   "scope": "frontend",
+   "unit": "repeats",
+   "default": {
+    "value": 256,
+    "version": "Basalt 0.7.3"
+   },
+   "changes": "input",
+   "appliesTo": "requests that think",
+   "sources": [
+    "doc-sampling"
+   ],
+   "interactions": [
+    "reasoning_effort"
+   ],
+   "criteria": [
+    "reasoning"
+   ],
+   "evidence": [
+    {
+     "level": "documented",
+     "source": "doc-sampling",
+     "note": "Ends the thinking when one token repeats this often; finish_reason stays honest."
+    }
+   ],
+   "status": null
+  },
+  {
+   "key": "temperature",
+   "scope": "request",
+   "unit": "number",
+   "default": {
+    "value": 0.6,
+    "version": "xhigh-opt (the checkpoint recommends 1.0 for thinking)"
+   },
+   "changes": "distribution",
+   "appliesTo": "sampled requests",
+   "sources": [
+    "doc-sampling",
+    "hf-sampling",
+    "notes-history"
+   ],
+   "interactions": [
+    "top_p",
+    "top_k",
+    "min_p",
+    "relaxed_drafting",
+    "seed"
+   ],
+   "criteria": [
+    "accuracy",
+    "reasoning",
+    "hallucination",
+    "instruction_following",
+    "generalization",
+    "robustness",
+    "consistency",
+    "calibration"
+   ],
+   "evidence": [
+    {
+     "level": "documented",
+     "source": "doc-sampling",
+     "note": "0 is greedy and stays exact under every other setting; the request's field wins over the profile's."
+    },
+    {
+     "level": "documented",
+     "source": "hf-sampling",
+     "note": "The card recommends 1.0 with top_p 0.95 for thinking; xhigh-opt's 0.6 / 0.8 is a project choice for code."
+    },
+    {
+     "level": "no_data",
+     "source": "local-stand",
+     "note": "No single-factor A/B on this stand."
+    }
+   ],
+   "status": "overridden"
+  },
+  {
+   "key": "top_p",
+   "scope": "request",
+   "unit": "probability",
+   "default": {
+    "value": 0.8,
+    "version": "xhigh-opt"
+   },
+   "changes": "distribution",
+   "appliesTo": "sampled requests",
+   "sources": [
+    "doc-sampling",
+    "hf-sampling"
+   ],
+   "interactions": [
+    "temperature",
+    "top_k",
+    "min_p"
+   ],
+   "criteria": [
+    "accuracy",
+    "reasoning",
+    "hallucination",
+    "consistency",
+    "calibration"
+   ],
+   "evidence": [
+    {
+     "level": "documented",
+     "source": "doc-sampling",
+     "note": "Applied after top-k, before temperature; 1 is off."
+    },
+    {
+     "level": "no_data",
+     "source": "local-stand",
+     "note": "No single-factor A/B on this stand."
+    }
+   ],
+   "status": "overridden"
+  },
+  {
+   "key": "top_k",
+   "scope": "request",
+   "unit": "tokens",
+   "default": {
+    "value": 20,
+    "version": "xhigh-opt"
+   },
+   "changes": "distribution",
+   "appliesTo": "sampled requests",
+   "sources": [
+    "doc-sampling"
+   ],
+   "interactions": [
+    "temperature",
+    "top_p",
+    "min_p"
+   ],
+   "criteria": [
+    "accuracy",
+    "reasoning",
+    "consistency"
+   ],
+   "evidence": [
+    {
+     "level": "documented",
+     "source": "doc-sampling",
+     "note": "0 or -1 is off; 1 is greedy."
+    }
+   ],
+   "status": "overridden"
+  },
+  {
+   "key": "min_p",
+   "scope": "request",
+   "unit": "ratio",
+   "default": {
+    "value": 0.0,
+    "version": "xhigh-opt"
+   },
+   "changes": "distribution",
+   "appliesTo": "sampled requests",
+   "sources": [
+    "doc-sampling"
+   ],
+   "interactions": [
+    "temperature",
+    "top_p",
+    "top_k"
+   ],
+   "criteria": [
+    "accuracy",
+    "reasoning",
+    "consistency"
+   ],
+   "evidence": [
+    {
+     "level": "documented",
+     "source": "doc-sampling",
+     "note": "Drops tokens below min_p times the top token's probability."
+    }
+   ],
+   "status": null
+  },
+  {
+   "key": "presence_penalty",
+   "scope": "request",
+   "unit": "number",
+   "default": {
+    "value": 0.0,
+    "version": "xhigh-opt"
+   },
+   "changes": "distribution",
+   "appliesTo": "sampled requests",
+   "sources": [
+    "doc-sampling",
+    "hf-sampling",
+    "serve-service"
+   ],
+   "interactions": [
+    "frequency_penalty",
+    "repetition_penalty",
+    "temperature"
+   ],
+   "criteria": [
+    "accuracy",
+    "reasoning",
+    "hallucination"
+   ],
+   "evidence": [
+    {
+     "level": "documented",
+     "source": "serve-service",
+     "note": "A greedy request takes no default penalty; its own stays."
+    },
+    {
+     "level": "documented",
+     "source": "hf-sampling",
+     "note": "The card allows 0 to 2 against endless repetition and warns of language mixing and a slight loss."
+    }
+   ],
+   "status": null
+  },
+  {
+   "key": "frequency_penalty",
+   "scope": "request",
+   "unit": "number",
+   "default": {
+    "value": 0.0,
+    "version": "Basalt default (absent from xhigh-opt)"
+   },
+   "changes": "distribution",
+   "appliesTo": "sampled requests",
+   "sources": [
+    "doc-sampling"
+   ],
+   "interactions": [
+    "presence_penalty",
+    "repetition_penalty"
+   ],
+   "criteria": [
+    "accuracy",
+    "reasoning"
+   ],
+   "evidence": [
+    {
+     "level": "documented",
+     "source": "doc-sampling",
+     "note": "Flat and count-based penalties; 0 is off."
+    }
+   ],
+   "status": null
+  },
+  {
+   "key": "repetition_penalty",
+   "scope": "request",
+   "unit": "number",
+   "default": {
+    "value": 1.0,
+    "version": "xhigh-opt"
+   },
+   "changes": "distribution",
+   "appliesTo": "sampled requests",
+   "sources": [
+    "doc-sampling"
+   ],
+   "interactions": [
+    "presence_penalty",
+    "penalty_last_n"
+   ],
+   "criteria": [
+    "accuracy",
+    "reasoning",
+    "generalization",
+    "robustness"
+   ],
+   "evidence": [
+    {
+     "level": "documented",
+     "source": "doc-sampling",
+     "note": "Multiplicative, first in the fixed chain; 1 is off."
+    }
+   ],
+   "status": null
+  },
+  {
+   "key": "seed",
+   "scope": "request",
+   "unit": "integer",
+   "default": {
+    "value": "none",
+    "version": "Basalt 0.7.3"
+   },
+   "changes": "distribution",
+   "appliesTo": "sampled requests",
+   "sources": [
+    "doc-sampling",
+    "doc-adaptive"
+   ],
+   "interactions": [
+    "session_id",
+    "max_running",
+    "spec",
+    "adapt_every"
+   ],
+   "criteria": [
+    "consistency"
+   ],
+   "evidence": [
+    {
+     "level": "documented",
+     "source": "doc-sampling",
+     "note": "Repeats a sampled reply on Flash-Next for the same session history, the same order, one request at a time."
+    }
+   ],
+   "status": null
+  },
+  {
+   "key": "relaxed_drafting",
+   "scope": "engine",
+   "unit": "probability",
+   "default": {
+    "value": "off",
+    "version": "xhigh-opt"
+   },
+   "changes": "distribution",
+   "appliesTo": "sampled text requests",
+   "sources": [
+    "doc-precision",
+    "doc-config-index"
+   ],
+   "interactions": [
+    "temperature",
+    "top_k",
+    "response_format",
+    "logit_bias"
+   ],
+   "criteria": [
+    "accuracy",
+    "reasoning",
+    "consistency"
+   ],
+   "evidence": [
+    {
+     "level": "documented",
+     "source": "doc-config-index",
+     "note": "Keeps a draft the model gives probability P or more; greedy, logit_bias, JSON and tool calls stay exact."
+    },
+    {
+     "level": "author_measured",
+     "source": "doc-precision",
+     "note": "IQ3_S at temperature 1.0: gsm8k 0.947 to 0.973 at P=0.5 (+0.027 ± 0.020); what it costs is diversity, which those tasks do not measure."
+    }
+   ],
+   "status": null
+  },
+  {
+   "key": "route_tail_skip",
+   "scope": "engine",
+   "unit": "rank",
+   "default": {
+    "value": "off",
+    "version": "xhigh-opt"
+   },
+   "changes": "path",
+   "appliesTo": "decode windows",
+   "sources": [
+    "doc-quality",
+    "doc-precision",
+    "notes-tail-skip"
+   ],
+   "interactions": [
+    "route_prior",
+    "resident_experts",
+    "gpu_mode"
+   ],
+   "criteria": [
+    "accuracy",
+    "reasoning",
+    "knowledge"
+   ],
+   "evidence": [
+    {
+     "level": "documented",
+     "source": "doc-quality",
+     "note": "Skips an expert no GPU holds when every window entry ranks it R or lower; needs the device MoE tail."
+    },
+    {
+     "level": "author_measured",
+     "source": "doc-precision",
+     "note": "With route-prior 1.5 on NVFP4: KLD 0.0614 to 0.2240; bare route-tail-skip is not measured."
+    },
+    {
+     "level": "stand_measured",
+     "source": "notes-tail-skip",
+     "note": "History, another build: 72/72 expressions at R=6 and off, +21 % decode; not a quality measurement."
+    }
+   ],
+   "status": null
+  },
+  {
+   "key": "route_prior",
+   "scope": "engine",
+   "unit": "lambda",
+   "default": {
+    "value": "off",
+    "version": "xhigh-opt"
+   },
+   "changes": "distribution",
+   "appliesTo": "decode windows",
+   "sources": [
+    "doc-quality",
+    "doc-precision"
+   ],
+   "interactions": [
+    "route_tail_skip",
+    "resident_experts"
+   ],
+   "criteria": [
+    "accuracy",
+    "reasoning",
+    "knowledge"
+   ],
+   "evidence": [
+    {
+     "level": "documented",
+     "source": "doc-quality",
+     "note": "Adds LAMBDA to held experts' router logits; bare default 0.5 on Flash-Next, not measured."
+    }
+   ],
+   "status": null
+  },
+  {
+   "key": "spec",
+   "scope": "engine",
+   "unit": "tokens",
+   "default": {
+    "value": 8,
+    "version": "xhigh-opt"
+   },
+   "changes": "path",
+   "appliesTo": "decode",
+   "sources": [
+    "doc-model",
+    "doc-precision",
+    "doc-sampling"
+   ],
+   "interactions": [
+    "suffix_draft",
+    "seed",
+    "max_running"
+   ],
+   "criteria": [
+    "consistency"
+   ],
+   "evidence": [
+    {
+     "level": "author_measured",
+     "source": "doc-precision",
+     "note": "275 of 275 greedy prompts identical with and without drafting, tiers pinned; the window length sets which random draw a sampled position uses."
+    }
+   ],
+   "status": null
+  },
+  {
+   "key": "suffix_draft",
+   "scope": "engine",
+   "unit": "tokens",
+   "default": {
+    "value": 3,
+    "version": "xhigh-opt"
+   },
+   "changes": "path",
+   "appliesTo": "decode",
+   "sources": [
+    "doc-config-index",
+    "doc-model"
+   ],
+   "interactions": [
+    "spec",
+    "max_context"
+   ],
+   "criteria": [
+    "consistency"
+   ],
+   "evidence": [
+    {
+     "level": "documented",
+     "source": "doc-model",
+     "note": "Prompt lookup from an earlier repeat; output is exactly plain decoding's."
+    }
+   ],
+   "status": null
+  },
+  {
+   "key": "reproducible",
+   "scope": "engine",
+   "unit": "boolean",
+   "default": {
+    "value": false,
+    "version": "Basalt 0.7.3"
+   },
+   "changes": "path",
+   "appliesTo": "whole run",
+   "sources": [
+    "doc-changelog-073",
+    "doc-quality"
+   ],
+   "interactions": [
+    "spec",
+    "adapt_every",
+    "adapt_swaps"
+   ],
+   "criteria": [
+    "consistency"
+   ],
+   "evidence": [
+    {
+     "level": "documented",
+     "source": "doc-quality",
+     "note": "Decisions that follow measured times take fixed costs; greedy requests replayed one at a time then repeat their text."
+    }
+   ],
+   "status": null
+  },
+  {
+   "key": "kv",
+   "scope": "engine",
+   "unit": "format",
+   "default": {
+    "value": "int8",
+    "version": "xhigh-opt"
+   },
+   "changes": "path",
+   "appliesTo": "every token",
+   "sources": [
+    "doc-config-index",
+    "doc-precision"
+   ],
+   "interactions": [
+    "max_context",
+    "max_running",
+    "kv_resident"
+   ],
+   "criteria": [
+    "accuracy",
+    "context_understanding",
+    "hallucination"
+   ],
+   "evidence": [
+    {
+     "level": "author_measured",
+     "source": "doc-precision",
+     "note": "int8 against fp16: dKLD +0.0000 [-0.0010, +0.0010], top-1 +0.15 points: lossless by the KLD gate. k8v4 and q4_0 are measurable."
+    },
+    {
+     "level": "no_data",
+     "source": "local-stand",
+     "note": "No KV-format A/B on this stand."
+    }
+   ],
+   "status": null
+  },
+  {
+   "key": "max_context",
+   "scope": "engine",
+   "unit": "tokens",
+   "default": {
+    "value": 262144,
+    "version": "xhigh-opt (the trained length)"
+   },
+   "changes": "resources",
+   "appliesTo": "every request",
+   "sources": [
+    "hf-card",
+    "doc-model"
+   ],
+   "interactions": [
+    "max_tokens",
+    "fit_max_tokens",
+    "max_running",
+    "input_length"
+   ],
+   "criteria": [
+    "context_understanding"
+   ],
+   "evidence": [
+    {
+     "level": "documented",
+     "source": "doc-model",
+     "note": "The KV cache grows with it; above the trained length rope-scaling would change every position."
+    }
+   ],
+   "status": null
+  },
+  {
+   "key": "fit_max_tokens",
+   "scope": "frontend",
+   "unit": "boolean",
+   "default": {
+    "value": true,
+    "version": "xhigh-opt"
+   },
+   "changes": "resources",
+   "appliesTo": "requests past the room",
+   "sources": [
+    "doc-config-index"
+   ],
+   "interactions": [
+    "max_tokens",
+    "max_context"
+   ],
+   "criteria": [],
+   "evidence": [
+    {
+     "level": "documented",
+     "source": "doc-config-index",
+     "note": "Clamps max_tokens to the remaining context instead of a 400."
+    }
+   ],
+   "status": null
+  },
+  {
+   "key": "input_length",
+   "scope": "request",
+   "unit": "tokens",
+   "default": {
+    "value": "the conversation's",
+    "version": "n/a"
+   },
+   "changes": "input",
+   "appliesTo": "every request",
+   "sources": [
+    "doc-precision",
+    "doc-model"
+   ],
+   "interactions": [
+    "max_context",
+    "kv",
+    "prefix_reuse",
+    "prefill"
+   ],
+   "criteria": [
+    "context_understanding",
+    "accuracy",
+    "hallucination"
+   ],
+   "evidence": [
+    {
+     "level": "documented",
+     "source": "doc-model",
+     "note": "A part of 64 tokens or fewer is read through decode windows; longer prompts read in chunks whose boundaries move the rounding."
+    }
+   ],
+   "status": null
+  },
+  {
+   "key": "prefix_reuse",
+   "scope": "request",
+   "unit": "tokens",
+   "default": {
+    "value": "0 (cold: a new session per request)",
+    "version": "this A/B"
+   },
+   "changes": "path",
+   "appliesTo": "repeated conversations",
+   "sources": [
+    "doc-running",
+    "doc-adaptive"
+   ],
+   "interactions": [
+    "prompt_cache",
+    "session_id",
+    "max_running"
+   ],
+   "criteria": [
+    "consistency",
+    "context_understanding"
+   ],
+   "evidence": [
+    {
+     "level": "documented",
+     "source": "doc-adaptive",
+     "note": "A different history places experts differently and can change even greedy output; cold and warm are separate strata."
+    }
+   ],
+   "status": null
+  },
+  {
+   "key": "prompt_cache",
+   "scope": "engine",
+   "unit": "checkpoints",
+   "default": {
+    "value": 6,
+    "version": "xhigh-opt"
+   },
+   "changes": "resources",
+   "appliesTo": "continuing conversations",
+   "sources": [
+    "doc-config-index"
+   ],
+   "interactions": [
+    "checkpoint_pool_mib",
+    "prefix_reuse"
+   ],
+   "criteria": [],
+   "evidence": [
+    {
+     "level": "documented",
+     "source": "doc-config-index",
+     "note": "About 118 MB of RAM each on Flash-Next; it saves prompt reading, not context."
+    }
+   ],
+   "status": null
+  },
+  {
+   "key": "checkpoint_pool_mib",
+   "scope": "engine",
+   "unit": "MiB",
+   "default": {
+    "value": 2048,
+    "version": "xhigh-opt"
+   },
+   "changes": "resources",
+   "appliesTo": "continuing conversations",
+   "sources": [
+    "notes-history"
+   ],
+   "interactions": [
+    "prompt_cache",
+    "ram_reserve_mib"
+   ],
+   "criteria": [],
+   "evidence": [
+    {
+     "level": "stand_measured",
+     "source": "notes-history",
+     "note": "History, 0.7.0: changed with slots and samplers at once; not isolated."
+    }
+   ],
+   "status": null
+  },
+  {
+   "key": "max_running",
+   "scope": "engine",
+   "unit": "slots",
+   "default": {
+    "value": 1,
+    "version": "xhigh-opt (the default since 0.7.2)"
+   },
+   "changes": "path",
+   "appliesTo": "concurrent requests",
+   "sources": [
+    "doc-running",
+    "doc-model",
+    "doc-changelog-072",
+    "notes-history"
+   ],
+   "interactions": [
+    "max_context",
+    "kv",
+    "spec"
+   ],
+   "criteria": [
+    "consistency",
+    "context_understanding"
+   ],
+   "evidence": [
+    {
+     "level": "documented",
+     "source": "doc-running",
+     "note": "A token's bits can depend on where its experts ran: outputs can differ alone and batched with an expert cache."
+    },
+    {
+     "level": "stand_measured",
+     "source": "notes-history",
+     "note": "History, 0.7.0: one slot against four gave 83.22 against 71.18 tok/s with three other settings changed."
+    }
+   ],
+   "status": null
+  },
+  {
+   "key": "gpu_mode",
+   "scope": "engine",
+   "unit": "mode",
+   "default": {
+    "value": "peer, gpu 0,1",
+    "version": "xhigh-opt"
+   },
+   "changes": "path",
+   "appliesTo": "whole run",
+   "sources": [
+    "doc-changelog-073",
+    "doc-precision"
+   ],
+   "interactions": [
+    "route_tail_skip",
+    "resident_experts"
+   ],
+   "criteria": [
+    "consistency"
+   ],
+   "evidence": [
+    {
+     "level": "author_measured",
+     "source": "doc-precision",
+     "note": "Peer on two cards against one: dKLD -0.0005 [-0.0013, +0.0004]; each card's own cuBLAS algorithms differ in the last bits."
+    }
+   ],
+   "status": null
+  },
+  {
+   "key": "resident_experts",
+   "scope": "engine",
+   "unit": "boolean",
+   "default": {
+    "value": true,
+    "version": "xhigh-opt"
+   },
+   "changes": "path",
+   "appliesTo": "decode",
+   "sources": [
+    "doc-config-index",
+    "doc-precision"
+   ],
+   "interactions": [
+    "ram_reserve_mib",
+    "adapt_swaps",
+    "route_tail_skip"
+   ],
+   "criteria": [
+    "consistency"
+   ],
+   "evidence": [
+    {
+     "level": "author_measured",
+     "source": "doc-precision",
+     "note": "CPU tier against GPU tiers: dKLD -0.0005 [-0.0015, +0.0005], lossless; which experts sit where changes the last bits."
+    }
+   ],
+   "status": null
+  },
+  {
+   "key": "adapt_every",
+   "scope": "engine",
+   "unit": "windows",
+   "default": {
+    "value": 1,
+    "version": "Basalt default"
+   },
+   "changes": "path",
+   "appliesTo": "decode",
+   "sources": [
+    "doc-adaptive"
+   ],
+   "interactions": [
+    "adapt_swaps",
+    "resident_experts",
+    "seed"
+   ],
+   "criteria": [
+    "consistency"
+   ],
+   "evidence": [
+    {
+     "level": "documented",
+     "source": "doc-adaptive",
+     "note": "Rounds count windows and follow the drafts' outcomes: the same history repeats, another history may not."
+    }
+   ],
+   "status": null
+  },
+  {
+   "key": "adapt_swaps",
+   "scope": "engine",
+   "unit": "experts",
+   "default": {
+    "value": 96,
+    "version": "Basalt default"
+   },
+   "changes": "path",
+   "appliesTo": "decode",
+   "sources": [
+    "doc-adaptive"
+   ],
+   "interactions": [
+    "adapt_every",
+    "resident_experts"
+   ],
+   "criteria": [
+    "consistency"
+   ],
+   "evidence": [
+    {
+     "level": "documented",
+     "source": "doc-adaptive",
+     "note": "0 with peer-adapt-swaps 0 pins the placement for identity checks."
+    }
+   ],
+   "status": null
+  },
+  {
+   "key": "prefill",
+   "scope": "engine",
+   "unit": "tokens",
+   "default": {
+    "value": "auto:32768",
+    "version": "xhigh-opt"
+   },
+   "changes": "path",
+   "appliesTo": "prompts",
+   "sources": [
+    "doc-model",
+    "doc-precision",
+    "notes-history"
+   ],
+   "interactions": [
+    "input_length",
+    "gpu_mode"
+   ],
+   "criteria": [
+    "context_understanding"
+   ],
+   "evidence": [
+    {
+     "level": "author_measured",
+     "source": "doc-precision",
+     "note": "Rounding moves with the chunk boundaries; FP4 tensor cores against MMQ at 2,049 tokens: dKLD +0.0018 [+0.0002, +0.0035]."
+    }
+   ],
+   "status": null
+  },
+  {
+   "key": "vram_reserve_mib",
+   "scope": "engine",
+   "unit": "MiB",
+   "default": {
+    "value": 1024,
+    "version": "xhigh-opt"
+   },
+   "changes": "resources",
+   "appliesTo": "whole run",
+   "sources": [
+    "doc-config-index"
+   ],
+   "interactions": [
+    "peer_reserve_mib",
+    "max_context"
+   ],
+   "criteria": [],
+   "evidence": [
+    {
+     "level": "documented",
+     "source": "doc-config-index",
+     "note": "Free VRAM for graphs and scratch; a floor applies on Windows (256 MiB)."
+    }
+   ],
+   "status": null
+  },
+  {
+   "key": "peer_reserve_mib",
+   "scope": "engine",
+   "unit": "MiB",
+   "default": {
+    "value": 800,
+    "version": "xhigh-opt"
+   },
+   "changes": "resources",
+   "appliesTo": "whole run",
+   "sources": [
+    "doc-config-index"
+   ],
+   "interactions": [
+    "vram_reserve_mib"
+   ],
+   "criteria": [],
+   "evidence": [
+    {
+     "level": "documented",
+     "source": "doc-config-index",
+     "note": "VRAM the second card keeps free after its experts."
+    }
+   ],
+   "status": null
+  },
+  {
+   "key": "ram_reserve_mib",
+   "scope": "engine",
+   "unit": "MiB",
+   "default": {
+    "value": 4096,
+    "version": "xhigh-opt"
+   },
+   "changes": "resources",
+   "appliesTo": "whole run",
+   "sources": [
+    "doc-config-index"
+   ],
+   "interactions": [
+    "resident_experts",
+    "checkpoint_pool_mib"
+   ],
+   "criteria": [],
+   "evidence": [
+    {
+     "level": "documented",
+     "source": "doc-config-index",
+     "note": "RAM left free for the system; the expert tiers take what is above it."
+    }
+   ],
+   "status": null
+  },
+  {
+   "key": "expert_profile_save",
+   "scope": "engine",
+   "unit": "path",
+   "default": {
+    "value": "C:/Basalt/models/qwen38-nvfp4-learned.prof",
+    "version": "xhigh-opt"
+   },
+   "changes": "path",
+   "appliesTo": "between runs",
+   "sources": [
+    "doc-adaptive"
+   ],
+   "interactions": [
+    "adapt_every",
+    "adapt_swaps"
+   ],
+   "criteria": [
+    "consistency"
+   ],
+   "evidence": [
+    {
+     "level": "documented",
+     "source": "doc-adaptive",
+     "note": "A continuing workload starts on the saved placement, a different one starts wrong. Every A/B arm here starts from the shipped profile."
+    }
+   ],
+   "status": "ignored"
+  },
+  {
+   "key": "vision",
+   "scope": "engine",
+   "unit": "mode",
+   "default": {
+    "value": "dynamic",
+    "version": "xhigh-opt"
+   },
+   "changes": "resources",
+   "appliesTo": "requests with images",
+   "sources": [
+    "doc-config-index"
+   ],
+   "interactions": [
+    "vram_reserve_mib"
+   ],
+   "criteria": [],
+   "evidence": [
+    {
+     "level": "documented",
+     "source": "doc-config-index",
+     "note": "Image input needs a projector; the pilot sends text only."
+    }
+   ],
+   "status": "ignored"
+  },
+  {
+   "key": "grammar",
+   "scope": "frontend",
+   "unit": "boolean",
+   "default": {
+    "value": true,
+    "version": "xhigh-opt (the default)"
+   },
+   "changes": "distribution",
+   "appliesTo": "JSON and tool calls",
+   "sources": [
+    "doc-sampling",
+    "doc-precision"
+   ],
+   "interactions": [
+    "response_format",
+    "gbnf_grammar"
+   ],
+   "criteria": [
+    "instruction_following"
+   ],
+   "evidence": [
+    {
+     "level": "documented",
+     "source": "doc-precision",
+     "note": "The grammar is checked after each window; the first refused token is redrawn. Relaxed drafting is off for a request with a grammar."
+    }
+   ],
+   "status": null
+  },
+  {
+   "key": "response_format",
+   "scope": "request",
+   "unit": "format",
+   "default": {
+    "value": "none",
+    "version": "this A/B"
+   },
+   "changes": "distribution",
+   "appliesTo": "requests that ask for it",
+   "sources": [
+    "doc-sampling"
+   ],
+   "interactions": [
+    "grammar",
+    "gbnf_grammar"
+   ],
+   "criteria": [
+    "instruction_following"
+   ],
+   "evidence": [
+    {
+     "level": "documented",
+     "source": "doc-sampling",
+     "note": "Holds the text to a JSON or JSON Schema format; validity does not make the answer right. The pilot asks for JSON in words and sends none."
+    }
+   ],
+   "status": null
+  },
+  {
+   "key": "gbnf_grammar",
+   "scope": "request",
+   "unit": "text",
+   "default": {
+    "value": "off",
+    "version": "Basalt default"
+   },
+   "changes": "distribution",
+   "appliesTo": "requests that send one",
+   "sources": [
+    "doc-sampling"
+   ],
+   "interactions": [
+    "grammar"
+   ],
+   "criteria": [
+    "instruction_following"
+   ],
+   "evidence": [
+    {
+     "level": "documented",
+     "source": "doc-sampling",
+     "note": "A request's own GBNF or JSON Schema needs the flag; without it the request gets a 400."
+    }
+   ],
+   "status": "unsupported"
+  },
+  {
+   "key": "logit_bias",
+   "scope": "request",
+   "unit": "logits",
+   "default": {
+    "value": "none",
+    "version": "this A/B"
+   },
+   "changes": "distribution",
+   "appliesTo": "requests that send it",
+   "sources": [
+    "doc-precision"
+   ],
+   "interactions": [
+    "relaxed_drafting"
+   ],
+   "criteria": [
+    "accuracy"
+   ],
+   "evidence": [
+    {
+     "level": "documented",
+     "source": "doc-precision",
+     "note": "Applied on every verified row; relaxed drafting stays exact."
+    }
+   ],
+   "status": null
+  },
+  {
+   "key": "thinking_temperature",
+   "scope": "request",
+   "unit": "number",
+   "default": {
+    "value": "none",
+    "version": "Basalt 0.7.3"
+   },
+   "changes": "distribution",
+   "appliesTo": "the thinking block",
+   "sources": [
+    "doc-changelog-073",
+    "doc-sampling"
+   ],
+   "interactions": [
+    "temperature",
+    "reasoning_effort"
+   ],
+   "criteria": [
+    "reasoning"
+   ],
+   "evidence": [
+    {
+     "level": "documented",
+     "source": "doc-sampling",
+     "note": "The thinking's own temperature; without temperature the answer is greedy."
+    }
+   ],
+   "status": null
+  },
+  {
+   "key": "logprobs",
+   "scope": "request",
+   "unit": "boolean",
+   "default": {
+    "value": false,
+    "version": "this A/B except the identity stages"
+   },
+   "changes": "resources",
+   "appliesTo": "requests that ask",
+   "sources": [
+    "doc-sampling"
+   ],
+   "interactions": [],
+   "criteria": [
+    "calibration"
+   ],
+   "evidence": [
+    {
+     "level": "documented",
+     "source": "doc-sampling",
+     "note": "Computed from the full head logits before temperature and masks; the reply's tokens are the same; decode stays within a few percent."
+    }
+   ],
+   "status": null
+  },
+  {
+   "key": "session_id",
+   "scope": "request",
+   "unit": "id",
+   "default": {
+    "value": "a new one per request",
+    "version": "this A/B"
+   },
+   "changes": "input",
+   "appliesTo": "requests of one conversation",
+   "sources": [
+    "doc-running"
+   ],
+   "interactions": [
+    "max_running",
+    "prefix_reuse"
+   ],
+   "criteria": [
+    "context_understanding",
+    "consistency"
+   ],
+   "evidence": [
+    {
+     "level": "documented",
+     "source": "doc-running",
+     "note": "Picks the slot that keeps the conversation, so the next turn continues its K/V."
+    }
+   ],
+   "status": null
+  },
+  {
+   "key": "chat_template_kwargs_preserve_reasoning",
+   "scope": "request",
+   "unit": "boolean",
+   "default": {
+    "value": "true (the template's default)",
+    "version": "revision 812d96e"
+   },
+   "changes": "input",
+   "appliesTo": "multi-turn conversations",
+   "sources": [
+    "doc-sampling",
+    "hf-card"
+   ],
+   "interactions": [
+    "template.chat_template",
+    "prefix_reuse"
+   ],
+   "criteria": [
+    "context_understanding"
+   ],
+   "evidence": [
+    {
+     "level": "documented",
+     "source": "doc-sampling",
+     "note": "Keeps earlier turns' thinking in the prompt: a longer prompt with other content."
+    }
+   ],
+   "status": null
+  },
+  {
+   "key": "kv_resident",
+   "scope": "engine",
+   "unit": "cells",
+   "default": {
+    "value": "off",
+    "version": "xhigh-opt"
+   },
+   "changes": "path",
+   "appliesTo": "long contexts",
+   "sources": [
+    "doc-config-index"
+   ],
+   "interactions": [
+    "kv",
+    "max_context"
+   ],
+   "criteria": [
+    "context_understanding"
+   ],
+   "evidence": [
+    {
+     "level": "documented",
+     "source": "doc-config-index",
+     "note": "Keeps N cells in VRAM and the rest in pinned RAM; the output is bitwise the resident cache's."
+    }
+   ],
+   "status": "ignored"
+  },
+  {
+   "key": "mirostat",
+   "scope": "request",
+   "unit": "number",
+   "default": {
+    "value": "not supported",
+    "version": "Basalt 0.7.3"
+   },
+   "changes": "distribution",
+   "appliesTo": "requests that ask",
+   "sources": [
+    "doc-sampling"
+   ],
+   "interactions": [],
+   "criteria": [
+    "consistency"
+   ],
+   "evidence": [
+    {
+     "level": "documented",
+     "source": "doc-sampling",
+     "note": "A request with mirostat above 0 is a 400."
+    }
+   ],
+   "status": "unsupported"
+  },
+  {
+   "key": "rope_scaling",
+   "scope": "engine",
+   "unit": "mode",
+   "default": {
+    "value": "off (262144 is the trained length)",
+    "version": "xhigh-opt"
+   },
+   "changes": "input",
+   "appliesTo": "runs past the trained length",
+   "sources": [
+    "doc-config-index",
+    "hf-card"
+   ],
+   "interactions": [
+    "max_context"
+   ],
+   "criteria": [
+    "context_understanding",
+    "accuracy"
+   ],
+   "evidence": [
+    {
+     "level": "documented",
+     "source": "doc-config-index",
+     "note": "Changes every position's rotation, short prompts too; not used at or below 262,144."
+    }
+   ],
+   "status": "ignored"
+  },
+  {
+   "key": "hardware.gpus",
+   "scope": "hardware",
+   "unit": "cards",
+   "default": {
+    "value": "2x RTX 5060 Ti 16 GB, no NVLink or P2P",
+    "version": "this stand"
+   },
+   "changes": "resources",
+   "appliesTo": "whole run",
+   "sources": [
+    "local-stand",
+    "doc-precision"
+   ],
+   "interactions": [
+    "gpu_mode",
+    "resident_experts"
+   ],
+   "criteria": [
+    "consistency"
+   ],
+   "evidence": [
+    {
+     "level": "documented",
+     "source": "doc-precision",
+     "note": "The authors measured on an RTX 5090 at 400 W with an RTX 5060 Ti as peer: another placement and another share of experts in RAM."
+    }
+   ],
+   "status": null
+  },
+  {
+   "key": "hardware.ram",
+   "scope": "hardware",
+   "unit": "GiB",
+   "default": {
+    "value": 95.7,
+    "version": "this stand"
+   },
+   "changes": "resources",
+   "appliesTo": "whole run",
+   "sources": [
+    "local-stand"
+   ],
+   "interactions": [
+    "resident_experts",
+    "ram_reserve_mib"
+   ],
+   "criteria": [],
+   "evidence": [
+    {
+     "level": "stand_measured",
+     "source": "local-stand",
+     "note": "How many experts stay in RAM depends on it; the stand description said 64 GB until 2026-12-12."
+    }
+   ],
+   "status": null
+  },
+  {
+   "key": "stall_seconds",
+   "scope": "engine",
+   "unit": "seconds",
+   "default": {
+    "value": 120,
+    "version": "xhigh-opt"
+   },
+   "changes": "resources",
+   "appliesTo": "a request whose heartbeat stops",
+   "sources": [
+    "doc-config-index"
+   ],
+   "interactions": [],
+   "criteria": [],
+   "evidence": [
+    {
+     "level": "documented",
+     "source": "doc-config-index",
+     "note": "Ends the engine when a served request's heartbeat stops for this long; no effect on a reply that is being made."
+    }
+   ],
+   "status": null
+  },
+  {
+   "key": "gpu",
+   "scope": "engine",
+   "unit": "cards",
+   "default": {
+    "value": "0,1",
+    "version": "xhigh-opt"
+   },
+   "changes": "path",
+   "appliesTo": "whole run",
+   "sources": [
+    "doc-config-index",
+    "doc-precision"
+   ],
+   "interactions": [
+    "gpu_mode",
+    "hardware.gpus"
+   ],
+   "criteria": [
+    "consistency"
+   ],
+   "evidence": [
+    {
+     "level": "documented",
+     "source": "doc-config-index",
+     "note": "Cards as nvidia-smi numbers them; the first is the main card."
+    }
+   ],
+   "status": null
+  },
+  {
+   "key": "alias",
+   "scope": "frontend",
+   "unit": "name",
+   "default": {
+    "value": "qwen3.8-fn-nvfp4",
+    "version": "xhigh-opt"
+   },
+   "changes": "resources",
+   "appliesTo": "the API's model name",
+   "sources": [
+    "doc-config-index"
+   ],
+   "interactions": [],
+   "criteria": [],
+   "evidence": [
+    {
+     "level": "documented",
+     "source": "doc-config-index",
+     "note": "The model name the API reports; it does not reach the reply."
+    }
+   ],
+   "status": null
+  },
+  {
+   "key": "prompt_cache_root",
+   "scope": "engine",
+   "unit": "tokens",
+   "default": {
+    "value": 2048,
+    "version": "xhigh-opt"
+   },
+   "changes": "resources",
+   "appliesTo": "a system prompt at least this long",
+   "sources": [
+    "doc-config-index"
+   ],
+   "interactions": [
+    "prompt_cache"
+   ],
+   "criteria": [],
+   "evidence": [
+    {
+     "level": "documented",
+     "source": "doc-config-index",
+     "note": "Checkpoint the end of the system prompt when it is at least this long: a shorter repeat read, not a different reply."
+    }
+   ],
+   "status": null
+  }
+ ]
+}
