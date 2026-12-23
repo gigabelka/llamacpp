@@ -4,15 +4,16 @@
 // and the published measurements. Every measurement is validated with the same JavaScript that the page carries, and
 // reduced to a compact aggregate: no row, no prompt and no answer is embedded. Standard library only.
 //
-//   node basalt/bench/build-calculator-v2.mjs            write basalt/qwen38-flash-next-config-calculator-v2.html
-//   node basalt/bench/build-calculator-v2.mjs --check    fail when the written file differs from its sources
+//   node calculator/build-calculator-v2.mjs            write calculator/qwen38-flash-next-config-calculator-v2.html
+//   node calculator/build-calculator-v2.mjs --check    fail when the written file differs from its sources
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const repo = resolve(here, "..", "..");
+const repo = resolve(here, "..");
+const bench = resolve(repo, "basalt", "bench");
 const parts = resolve(here, "calculator-v2");
 const read = path => readFileSync(path, "utf8");
 const between = (text, start, end) => {
@@ -23,7 +24,7 @@ const between = (text, start, end) => {
 const fail = message => { console.error("FAIL: " + message); process.exit(1); };
 
 // ---------------------------------------------------------------- V1, copied not retyped
-const v1 = read(resolve(repo, "basalt", "qwen38-flash-next-config-calculator.html"));
+const v1 = read(resolve(here, "qwen38-flash-next-config-calculator.html"));
 const css = between(v1, "<style>", "</style>").slice(7, -8);
 const model = between(v1, "/* ===== MODEL_START ===== */", "/* ===== MODEL_END ===== */");
 const quality = between(read(resolve(parts, "quality-model.js")), "/* ===== QUALITY_START ===== */", "/* ===== QUALITY_END ===== */");
@@ -36,11 +37,11 @@ const Q = ctx.QwenCalcQuality, M = ctx.QwenCalcModel;
 if (!Q || !M) fail("model or quality block did not export");
 
 // ---------------------------------------------------------------- catalog
-const sources = JSON.parse(read(resolve(here, "catalog", "sources.json")));
+const sources = JSON.parse(read(resolve(bench, "catalog", "sources.json")));
 const catalog = {
   schemaVersion: 1, target: sources.target, levels: sources.levels, sources: sources.sources,
-  criteria: JSON.parse(read(resolve(here, "catalog", "criteria.json"))).criteria,
-  parameters: JSON.parse(read(resolve(here, "catalog", "parameters.json"))).parameters
+  criteria: JSON.parse(read(resolve(bench, "catalog", "criteria.json"))).criteria,
+  parameters: JSON.parse(read(resolve(bench, "catalog", "parameters.json"))).parameters
 };
 {
   const ids = catalog.criteria.map(c => c.id);
@@ -72,11 +73,11 @@ const catalog = {
 }
 
 // ---------------------------------------------------------------- measurements
-const indexFile = resolve(here, "results", "quality-ab-index.json");
+const indexFile = resolve(bench, "results", "quality-ab-index.json");
 const runs = [];
 if (existsSync(indexFile)) {
   for (const entry of JSON.parse(read(indexFile)).runs || []) {
-    const path = resolve(here, "results", entry.file);
+    const path = resolve(bench, "results", entry.file);
     if (!existsSync(path)) fail(`index names a missing file: ${entry.file}`);
     const run = JSON.parse(read(path));
     const errors = Q.validateRun(run);
@@ -112,7 +113,7 @@ const html = [
 ].join("\n") + "\n";
 
 new vm.Script(quality + "\n" + app, { filename: "calculator-v2-app.js" });
-const out = resolve(repo, "basalt", "qwen38-flash-next-config-calculator-v2.html");
+const out = resolve(here, "qwen38-flash-next-config-calculator-v2.html");
 if (process.argv.includes("--check")) {
   if (!existsSync(out) || read(out) !== html) fail("the written calculator differs from its sources; run the build");
   console.log(`OK: ${out} is up to date`);

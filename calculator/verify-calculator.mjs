@@ -11,7 +11,7 @@ if (process.argv.includes("--v2")) {
   await import("./verify-calculator-v2.mjs");
   process.exit(process.exitCode ?? 0);
 }
-const htmlPath = resolve(here, "..", "qwen38-flash-next-config-calculator.html");
+const htmlPath = resolve(here, "qwen38-flash-next-config-calculator.html");
 const html = readFileSync(htmlPath, "utf8");
 const START = "/* ===== MODEL_START ===== */";
 const END = "/* ===== MODEL_END ===== */";
@@ -101,7 +101,7 @@ check("catalog unique and all rows mark five criteria", byName.size === catalog.
 for (const g of MODEL.controls) for (const it of g.items) {
   check("control covered " + it.id, catalog.some(e => e.control === it.id && e.help && e.confidence));
 }
-const cfg = JSON.parse(readFileSync(resolve(here,"..","qwen38-flash-next-nvfp4-dq6k-256k-reason-xhigh-opt.json"),"utf8"));
+const cfg = JSON.parse(readFileSync(resolve(here,"..","basalt","qwen38-flash-next-nvfp4-dq6k-256k-reason-xhigh-opt.json"),"utf8"));
 for (const k of ["version", ...Object.keys(cfg.models[0]), ...Object.keys(cfg.engine), ...Object.keys(cfg.server)]) {
   check("xhigh-opt key documented: " + k, byName.has(k));
 }

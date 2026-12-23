@@ -88,7 +88,7 @@ downloaded on 2026-12-22 from `jesdga/Mistral-5-Nano-Basalt` with a detached `cu
 its section below). On that date `C:\Basalt\models\` held the IQ4_XS, NVFP4-DQ6_K, Qwen4 and
 Mistral files; no `Qwen3.8-FN-UD-IQ3_XXS.basalt` was there.
 
-## basalt/iq3xxs-200k-reason-no.cmd
+## basalt/qwen38-flash-next-iq3xxs-200k-reason-no.cmd
 
 Starts the installed Qwen3.8-Flash-Next UD-IQ3_XXS pack with
 `qwen38-flash-next-iq3xxs-200k-reason-no.json`.
@@ -114,7 +114,7 @@ open the UI on launch. Stop with Ctrl+C in the launch console. The engine log is
 port 8080 and both GPUs. Token totals are stored in
 `logs/basalt/coding-reason-no.totals.json`.
 
-## basalt/iq4xs-200k-reason-no.cmd
+## basalt/qwen38-flash-next-iq4xs-200k-reason-no.cmd
 
 Starts the Qwen3.8-Flash-Next UD-IQ4_XS pack with
 `qwen38-flash-next-iq4xs-200k-reason-no.json`. It is the IQ3_XXS launcher's
@@ -163,7 +163,7 @@ packs, IQ4_XS is 7% slower (106.2 against 114.2 t/s) at the same draft acceptanc
 The first request after loading IQ4_XS, a 213-token answer, ran at 56.0 t/s, and a
 500-token prose answer with the JSON's sampling defaults at 77.4 t/s (acc 71%).
 
-## basalt/iq4xs-256k-reason-no.cmd
+## basalt/qwen38-flash-next-iq4xs-256k-reason-no.cmd
 
 Starts the Qwen3.8-Flash-Next UD-IQ4_XS pack with
 `qwen38-flash-next-iq4xs-256k-reason-no.json`. It is the 200K IQ4_XS launcher with two
@@ -236,7 +236,7 @@ the hard-coded `low` is a valid template value.
 Strata's `STRATA_ALLOW_THINKING=1` gate and its `effort_position: "end"` have no
 Basalt equivalent; this wrapper is the equivalent of the gate.
 
-## basalt/iq4xs-256k-reason-low.cmd
+## basalt/qwen38-flash-next-iq4xs-256k-reason-low.cmd
 
 Starts the Qwen3.8-Flash-Next UD-IQ4_XS pack with
 `qwen38-flash-next-iq4xs-256k-reason-low.json` and `serve_reason-low.py`: the
@@ -300,7 +300,7 @@ At 262144 the start reports 3143 main-card slots (7.22 GiB), 31.0 GiB of expert 
 262144 (`context.elastic_kv_ceiling`), so 256K fits. The 198k request grew the backed KV
 to 217,088 cells and shrank the expert cache from 3143 to 2340 slots without an error.
 
-## basalt/nvfp4-dq6k-256k-reason-low.cmd
+## basalt/qwen38-flash-next-nvfp4-dq6k-256k-reason-low.cmd
 
 Starts the Qwen3.8-Flash-Next NVIDIA NVFP4-DQ6_K pack with
 `qwen38-flash-next-nvfp4-dq6k-256k-reason-low.json` and `serve_reason-low.py`, so thinking
@@ -385,7 +385,7 @@ override also wins over a client's explicit `enable_thinking: false`. Flash-Next
 accepts `low`, `medium` and `xhigh`; `high` and `max` are mapped to `xhigh`, so `medium` is a
 valid template value and no mapping is involved.
 
-## basalt/nvfp4-dq6k-256k-reason-medium.cmd
+## basalt/qwen38-flash-next-nvfp4-dq6k-256k-reason-medium.cmd
 
 Starts the Qwen3.8-Flash-Next NVIDIA NVFP4-DQ6_K pack with
 `qwen38-flash-next-nvfp4-dq6k-256k-reason-medium.json` and `serve_reason-medium.py`, so
@@ -426,7 +426,7 @@ which would bypass it. The override also wins over a client's explicit `enable_t
 Flash-Next's template accepts `low`, `medium` and `xhigh` directly; `high` and `max` are mapped
 to `xhigh`, so `xhigh` skips that mapping and is the deepest level the template renders.
 
-## basalt/nvfp4-dq6k-256k-reason-xhigh.cmd
+## basalt/qwen38-flash-next-nvfp4-dq6k-256k-reason-xhigh.cmd
 
 Starts the Qwen3.8-Flash-Next NVIDIA NVFP4-DQ6_K pack with
 `qwen38-flash-next-nvfp4-dq6k-256k-reason-xhigh.json` and `serve_reason-xhigh.py`, so thinking
@@ -469,7 +469,7 @@ port 8080 was free.
 The engine's `answer-room auto` (see the IQ4_XS reason-low section) applies here unchanged,
 since neither the JSON nor the wrapper sets `reasoning-budget-tokens`.
 
-## basalt/nvfp4-dq6k-256k-reason-xhigh-opt.cmd
+## basalt/qwen38-flash-next-nvfp4-dq6k-256k-reason-xhigh-opt.cmd
 
 Starts the Qwen3.8-Flash-Next NVIDIA NVFP4-DQ6_K pack with
 `qwen38-flash-next-nvfp4-dq6k-256k-reason-xhigh-opt.json` and `serve_reason-xhigh.py`, so
@@ -844,7 +844,11 @@ padding to the window width); it is cut to the window width so it never wraps.
 - A line ending in `no growth for N s` means the size has not changed; the script does
   not restart anything.
 
-## basalt/qwen38-flash-next-config-calculator.html
+## calculator/qwen38-flash-next-config-calculator.html
+
+Both calculators, V2's sources (`calculator-v2/`) and their build and check scripts live in
+`calculator/` at the repository root. The catalog, the fixtures and the run documents they read
+stay in `basalt/bench/`.
 
 An offline, single-file calculator for Qwen3.8-Flash-Next NVFP4-DQ6_K on the two-card
 bench. Open the HTML directly in a browser. Basalt 0.7.3 supplies the rules and the settings
@@ -895,10 +899,10 @@ use the copy/paste UI to carry state between browsers.
 Verification from the repository root:
 
 ```
-node basalt\bench\verify-calculator.mjs
-node basalt\bench\verify-calculator.mjs "C:/Basalt/basalt-v0.7.3-windows-x64/docs"
-node basalt\bench\verify-calculator-cdp.mjs
-powershell -ExecutionPolicy Bypass -File basalt\bench\verify-calculator.ps1
+node calculator\verify-calculator.mjs
+node calculator\verify-calculator.mjs "C:/Basalt/basalt-v0.7.3-windows-x64/docs"
+node calculator\verify-calculator-cdp.mjs
+powershell -ExecutionPolicy Bypass -File calculator\verify-calculator.ps1
 ```
 
 The second command additionally checks coverage against the local 0.7.3 docs. Its path stays on
@@ -1043,7 +1047,7 @@ arm and no OOM, TDR or SSD spill occurred. The `r6` needle run in this file also
 92.3 tok/s decode at 198,081 tokens and 2,311.8 t/s prefill, so the launcher takes `6`.
 One server at a time: the harness starts and stops its own engine.
 
-## basalt/qwen38-flash-next-config-calculator-v2.html
+## calculator/qwen38-flash-next-config-calculator-v2.html
 
 A separate offline page based on the unchanged V1 model code. The Answer Quality tab shows ten criteria and their
 checks, mechanisms and sources; it never uses V1's heuristic indices and never combines criteria into a total.
@@ -1059,9 +1063,9 @@ mismatch; lack of observations and a measured zero are different. B−A always r
 No verified quality A/B is embedded yet. B0 is an admission test, B1 is a repeatability diagnostic, and neither attempt
 of B2 reached arm B. The browser comparison path uses a test fixture, never part of the shipped measurement index.
 
-## basalt/bench/build-calculator-v2.mjs
+## calculator/build-calculator-v2.mjs
 
-Builds the single-file page from V1's style and model, `basalt/bench/calculator-v2/`, `basalt/bench/catalog/` and the local
+Builds the single-file page from V1's style and model, `calculator/calculator-v2/`, `basalt/bench/catalog/` and the local
 verified-run index. It checks the inline application syntax and validates the data with the same code the browser uses.
 Run it without options to rebuild or with `--check` to compare the page byte for byte with that build. The embedded form
 retains aggregates and effective settings, not prompts, replies, or per-row data.
@@ -1135,18 +1139,18 @@ separate nine-case long-context suite can be checked without GPU; its live token
 Python tests without a live inference engine: scorers, statistics, fixture validation, planning and a loopback API stub.
 Run `python -I basalt/bench/test_quality_ab.py`. The `basalt/bench/fixtures/` documents are synthetic and never embedded.
 
-## basalt/bench/verify-calculator-v2.mjs
+## calculator/verify-calculator-v2.mjs
 
 Checks V1 model identity, reproducible HTML build, validators, import, profile/scenario matching and offline size and
-network constraints. Run directly or via `node basalt/bench/verify-calculator.mjs --v2`.
+network constraints. Run directly or via `node calculator/verify-calculator.mjs --v2`.
 
-## basalt/bench/verify-calculator-v2-cdp.mjs
+## calculator/verify-calculator-v2-cdp.mjs
 
 Exercises the built page using Chrome/Edge at desktop and mobile widths, including import, A/B mismatch and recovery,
 keyboard handling and unavailable storage. Screenshots stay in ignored logs. Run directly or via
-`node basalt/bench/verify-calculator-cdp.mjs --v2`. The PowerShell check runs both versions.
+`node calculator/verify-calculator-cdp.mjs --v2`. The PowerShell check runs both versions.
 
-## basalt/bench/load-models.mjs
+## calculator/load-models.mjs
 
 Loads the model and quality blocks in a fresh Node VM for the checks, without loading the page in a browser.
 

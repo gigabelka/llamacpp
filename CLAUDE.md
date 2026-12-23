@@ -14,10 +14,12 @@ other four projects (llama.cpp, vLLM, gittensor and Strata) are not on this bran
 `main`.
 
 - `basalt/` — the `.cmd` launchers and their JSON configurations, the four
-  `serve_reason-*.py` wrappers, two offline single-file HTML calculators (V1 and the V2 that
-  shows answer quality only from measured A/B runs), the bench harness with its results, the
+  `serve_reason-*.py` wrappers, the bench harness with its results, the
   quality A/B runner (`bench/quality_ab.py`) with its case set and catalog, `download-progress.ps1`
   and `BAT_NOTES.md`.
+- `calculator/` — the two offline single-file HTML calculators (V1 and the V2 that
+  shows answer quality only from measured A/B runs), V2's sources in `calculator-v2/`, and the
+  build and check scripts.
 - `logs/` — engine logs, conversation caches and token totals; `.gitignore` excludes it
   (`/logs/`, `*.log`). Never commit logs.
 
@@ -35,12 +37,12 @@ library.
 | `python -I basalt\bench\test_quality_ab.py` | the quality harness tests (43, about 17 s) |
 | `python -I basalt\bench\test_quality_ab.py Scoring` | one test class |
 | `python -I basalt\bench\test_quality_ab.py Checkers.test_answer_line_and_spellings` | one test |
-| `node basalt\bench\verify-calculator.mjs` | V1 calculator model checks |
-| `node basalt\bench\verify-calculator.mjs --v2` | V2 calculator model checks |
-| `node basalt\bench\build-calculator-v2.mjs` | rebuilds the V2 page from its sources |
-| `node basalt\bench\build-calculator-v2.mjs --check` | fails when the V2 page differs from its sources |
-| `node basalt\bench\verify-calculator-cdp.mjs` (`--v2`) | the browser checks of V1 (V2) over CDP |
-| `powershell -ExecutionPolicy Bypass -File basalt\bench\verify-calculator.ps1` | all four calculator checks |
+| `node calculator\verify-calculator.mjs` | V1 calculator model checks |
+| `node calculator\verify-calculator.mjs --v2` | V2 calculator model checks |
+| `node calculator\build-calculator-v2.mjs` | rebuilds the V2 page from its sources |
+| `node calculator\build-calculator-v2.mjs --check` | fails when the V2 page differs from its sources |
+| `node calculator\verify-calculator-cdp.mjs` (`--v2`) | the browser checks of V1 (V2) over CDP |
+| `powershell -ExecutionPolicy Bypass -File calculator\verify-calculator.ps1` | all four calculator checks |
 | `python -I basalt\bench\quality_ab.py --dry-run --stage B2` | prints the A/B plan and its time estimate; starts nothing |
 
 Test names are `unittest` names (`Class.test_method`), listed by the `class` and `def test_`
@@ -48,9 +50,10 @@ lines of `basalt/bench/test_quality_ab.py`. The CDP checks need Edge or Chrome a
 screenshots to `logs\calc-verify`.
 
 The V2 page is generated, not edited: `build-calculator-v2.mjs` assembles it from V1's style and
-model block, `basalt/bench/calculator-v2/`, the catalog in `basalt/bench/catalog/` and the
+model block, `calculator/calculator-v2/`, the catalog in `basalt/bench/catalog/` and the
 verified-run index `basalt/bench/results/quality-ab-index.json`. Change one of those, then
-rebuild.
+rebuild. The catalog, the fixtures and the run documents are the quality harness's and stay in
+`basalt/bench/`; the calculator scripts read them from there.
 
 The live commands — the launchers, `quality_ab.py` without `--dry-run`, and
 `basalt/bench/route_tail_skip.py` (the speed/accuracy A/B of `route-tail-skip`; usage is in its
@@ -85,7 +88,7 @@ directory and set `modelfile.cache_root` to `<repo>\logs\basalt`. They exist onl
 reasoning: a client's `thinking` field wins over the JSON default, so the `no`, `low`, `medium`
 and `xhigh` wrappers pin `enable_thinking` / `reasoning_effort` instead. The wrapper a launcher
 starts therefore decides the effort, ahead of both the client and the JSON's `reasoning-effort`:
-`nvfp4-dq6k-256k-reason-low-opt.cmd` reads `low` in its JSON but starts
+`qwen38-flash-next-nvfp4-dq6k-256k-reason-low-opt.cmd` reads `low` in its JSON but starts
 `serve_reason-xhigh.py`, so it pins `xhigh`. The Mistral 5 Nano launchers, including the text-only
 `reason-high-tensor` variant, start `serve_reason-medium.py`, which Mistral's template maps to
 `high`. The `reason-max` launcher therefore does not run `max`.
@@ -99,7 +102,7 @@ Create its own `.venv` before the first launch; setup and rollback are in `basal
 ## Running
 
 ```bat
-basalt\iq3xxs-200k-reason-no.cmd
+basalt\qwen38-flash-next-iq3xxs-200k-reason-no.cmd
 ```
 
 The server comes up at `http://127.0.0.1:8080` (Web UI, `/v1/chat/completions`, `/v1/status`,
@@ -111,7 +114,7 @@ Measure only with the cards free. A foreign server, or LM Studio parking VRAM at
 leaves the engine with less memory; it then fits a different configuration than the launcher
 names, and the numbers describe that one instead.
 
-`route-tail-skip` is lossy. `nvfp4-dq6k-256k-reason-xhigh-opt.cmd` is the lossless
+`route-tail-skip` is lossy. `qwen38-flash-next-nvfp4-dq6k-256k-reason-xhigh-opt.cmd` is the lossless
 arm: `route-tail-skip`, `route-prior` and `relaxed-drafting` are off, the samplers are the project
 coding profile (0.6/0.8) and one slot replaces four. The measurements for both arms are in
 `basalt/BAT_NOTES.md`. `route-tail-skip` is set only by the four IQ configs and the NVFP4

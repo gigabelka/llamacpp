@@ -4,7 +4,7 @@
 // localStorage throws, and the rule that a changed setting replaces a number by its reason. Screenshots and the browser
 // profile stay under logs/calc-verify/. Standard library and Node 24's WebSocket; no Basalt server.
 //
-//   node basalt/bench/verify-calculator-v2-cdp.mjs
+//   node calculator/verify-calculator-v2-cdp.mjs
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -12,8 +12,8 @@ import { fileURLToPath } from "node:url";
 import { load, embedded } from "./load-models.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const repo = resolve(here, "..", "..");
-const html = resolve(repo, "basalt", "qwen38-flash-next-config-calculator-v2.html");
+const repo = resolve(here, "..");
+const html = resolve(here, "qwen38-flash-next-config-calculator-v2.html");
 const out = resolve(repo, "logs", "calc-verify");
 mkdirSync(out, { recursive: true });
 
@@ -126,7 +126,7 @@ await shot("v2-desktop-light-workspace.png");
 // A run document for the import test: the shared fixture, with the arms reporting the target profile's values.
 const { M, Q, html: pageHtml } = load();
 const catalog = embedded(pageHtml, "qcatalog");
-const fixture = JSON.parse(readFileSync(resolve(here, "fixtures", "quality-ab-fixture-valid.json"), "utf8"));
+const fixture = JSON.parse(readFileSync(resolve(repo, "basalt", "bench", "fixtures", "quality-ab-fixture-valid.json"), "utf8"));
 const T = catalog.target;
 const effective = Object.fromEntries(Object.entries({ ...T.baseline, "min-p": 0, "presence-penalty": 0, "relaxed-drafting": false, "route-tail-skip": false })
   .map(([k, v]) => [k, { value: v, source: "props", verified: true }]));

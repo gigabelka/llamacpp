@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 
 const here = dirname(fileURLToPath(import.meta.url));
-export const repo = resolve(here, "..", "..");
+export const repo = resolve(here, "..");
 export const between = (text, start, end) => {
   const a = text.indexOf(start), b = text.indexOf(end);
   if (a < 0 || b < 0) throw new Error(`markers not found: ${start} / ${end}`);
@@ -15,7 +15,7 @@ export const between = (text, start, end) => {
 
 /** The two exported objects of a calculator file: `{ M, Q, html }` (Q is null for V1). */
 export function load(name = "qwen38-flash-next-config-calculator-v2.html") {
-  const html = readFileSync(resolve(repo, "basalt", name), "utf8");
+  const html = readFileSync(resolve(here, name), "utf8");
   const ctx = { console };
   vm.createContext(ctx);
   vm.runInContext(between(html, "/* ===== MODEL_START ===== */", "/* ===== MODEL_END ===== */"), ctx, { filename: "calculator-model.js" });

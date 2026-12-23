@@ -1,10 +1,9 @@
 # Runs the calculator's model checks and the CDP viewport/screenshot checks.
-# Usage: powershell -ExecutionPolicy Bypass -File basalt\bench\verify-calculator.ps1
+# Usage: powershell -ExecutionPolicy Bypass -File calculator\verify-calculator.ps1
 $ErrorActionPreference = "Stop"
 $here = $PSScriptRoot
-$basalt = Split-Path -Parent $here
-$repo = Split-Path -Parent $basalt
-$html = Join-Path $basalt "qwen38-flash-next-config-calculator.html"
+$repo = Split-Path -Parent $here
+$html = Join-Path $here "qwen38-flash-next-config-calculator.html"
 if (-not (Test-Path $html)) { Write-Error "Missing $html"; exit 1 }
 $size = (Get-Item $html).Length
 Write-Host ("HTML: {0} ({1:N1} KB)" -f $html, ($size / 1KB))

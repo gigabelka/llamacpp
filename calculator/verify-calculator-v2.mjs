@@ -3,7 +3,7 @@
 // with Python's on the shared fixtures, a configuration matches a measured arm only field by field, and the page
 // breaks no rule of the offline file. V1's own checks stay in verify-calculator.mjs. Standard library only.
 //
-//   node basalt/bench/verify-calculator-v2.mjs
+//   node calculator/verify-calculator-v2.mjs
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -11,10 +11,10 @@ import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const repo = resolve(here, "..", "..");
-const html = readFileSync(resolve(repo, "basalt", "qwen38-flash-next-config-calculator-v2.html"), "utf8");
-const v1 = readFileSync(resolve(repo, "basalt", "qwen38-flash-next-config-calculator.html"), "utf8");
-const read = path => readFileSync(resolve(here, path), "utf8");
+const repo = resolve(here, "..");
+const html = readFileSync(resolve(here, "qwen38-flash-next-config-calculator-v2.html"), "utf8");
+const v1 = readFileSync(resolve(here, "qwen38-flash-next-config-calculator.html"), "utf8");
+const read = path => readFileSync(resolve(repo, "basalt", "bench", path), "utf8");
 const between = (text, start, end) => { const a = text.indexOf(start), b = text.indexOf(end); return a < 0 || b < 0 ? null : text.slice(a, b + end.length); };
 const START = "/* ===== MODEL_START ===== */", END = "/* ===== MODEL_END ===== */";
 const QSTART = "/* ===== QUALITY_START ===== */", QEND = "/* ===== QUALITY_END ===== */";

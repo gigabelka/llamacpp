@@ -17,19 +17,21 @@
 ├── basalt/              # 13 конфигов, 4 обёртки, bench и заметки
 │   ├── BAT_NOTES.md     # заметки по каждому скрипту, замеры
 │   ├── bench/           # A/B-стенд, стенд качества и результаты
-│   ├── qwen38-flash-next-config-calculator.html      # офлайн-калькулятор конфигурации (V1)
-│   ├── qwen38-flash-next-config-calculator-v2.html   # V2: качество ответа только из замеров
 │   └── qwen38-flash-next-quality-research.md          # каталог доказательств и замеры качества
+├── calculator/          # офлайн-калькулятор Qwen3.8-Flash-Next: страницы, исходники V2, сборка и проверки
+│   ├── qwen38-flash-next-config-calculator.html      # офлайн-калькулятор конфигурации (V1)
+│   └── qwen38-flash-next-config-calculator-v2.html   # V2: качество ответа только из замеров
 └── logs/                # логи движка и токен-тоталы, в .gitignore
 ```
 
 ## Калькуляторы
 
-Оба — офлайн, один файл, без внешних запросов; открываются напрямую в браузере.
+Оба — офлайн, один файл, без внешних запросов; открываются напрямую в браузере. Лежат в
+`calculator/` вместе с исходниками V2 и скриптами сборки и проверки.
 
-- **V1** — `basalt/qwen38-flash-next-config-calculator.html`: сценарии запроса, профили и зависимости
+- **V1** — `calculator/qwen38-flash-next-config-calculator.html`: сценарии запроса, профили и зависимости
   настроек; «точность кода» в нём — эвристический индекс, якоря скорости сняты на Basalt 0.7.0.
-- **V2** — `basalt/qwen38-flash-next-config-calculator-v2.html`: то же семейство сценариев и профилей,
+- **V2** — `calculator/qwen38-flash-next-config-calculator-v2.html`: то же семейство сценариев и профилей,
   но раздел «Качество ответа» показывает десять критериев с определениями, а число появляется только из
   подтверждённого A/B-замера на Basalt 0.7.3, когда конфигурация совпадает с измеренным плечом. Ползунок
   ничего не считает: изменённая настройка снимает число и объясняет первое несовпадение. Методика,
@@ -48,7 +50,7 @@
   движок, поэтому перед прогоном сервер нужно остановить.
 - **Для замеров карты должны быть свободны.** Чужой сервер или LM Studio, занявший VRAM,
   оставляет движку меньше памяти, и цифры описывают уже другой конфиг.
-- `basalt/nvfp4-dq6k-256k-reason-xhigh-opt.cmd` — lossless-вариант:
+- `basalt/qwen38-flash-next-nvfp4-dq6k-256k-reason-xhigh-opt.cmd` — lossless-вариант:
   `route-tail-skip`, `route-prior` и `relaxed-drafting` выключены. Сам `route-tail-skip` —
   lossy.
 - **На Basalt 0.11.0 загрузка моделей пока не проверена.** Для отката верните строку `cd /d`
@@ -76,19 +78,19 @@ cd /d "C:\Basalt\basalt-v0.11.0-windows-x64"
 явным значением число слотов не меняется.
 
 ```text
-basalt\iq3xxs-200k-reason-no.cmd            # Basalt, IQ3_XXS, 127.0.0.1:8080
-basalt\iq4xs-200k-reason-no.cmd             # Basalt, пак IQ4_XS, тот же порт
-basalt\iq4xs-256k-reason-no.cmd             # Basalt, IQ4_XS с окном 256k
-basalt\iq4xs-256k-reason-low.cmd           # Basalt, то же окно, reasoning low
-basalt\nvfp4-dq6k-256k-reason-low.cmd      # Basalt, NVFP4-DQ6_K, 256k, 4 слота, vision
-basalt\nvfp4-dq6k-256k-reason-low-opt.cmd  # Basalt, 256k, обёртка фиксирует xhigh
-basalt\nvfp4-dq6k-256k-reason-medium.cmd   # Basalt, то же, reasoning medium
-basalt\nvfp4-dq6k-256k-reason-xhigh.cmd    # Basalt, то же, reasoning xhigh
-basalt\nvfp4-dq6k-256k-reason-xhigh-opt.cmd  # Basalt, то же, 1 слот, сэмплеры 0.6/0.8, lossless
-basalt\qwen4-a3b-nvfp4-500k-reason-xhigh.cmd  # Basalt, Qwen4-35B-A3B, 500k, peer 0,1
-basalt\mistral5-nano-mxfp4-512k-reason-high.cmd  # Basalt, Mistral 5 Nano Preview, 512k, peer 0,1
-basalt\mistral5-nano-mxfp4-512k-reason-high-tensor.cmd  # Basalt, 512k High, tensor 0,1, без изображений
-basalt\mistral5-nano-mxfp4-512k-reason-max.cmd   # Basalt, тот же preset; обёртка тоже фиксирует high
+basalt\qwen38-flash-next-iq3xxs-200k-reason-no.cmd             # Basalt, IQ3_XXS, 127.0.0.1:8080
+basalt\qwen38-flash-next-iq4xs-200k-reason-no.cmd              # Basalt, пак IQ4_XS, тот же порт
+basalt\qwen38-flash-next-iq4xs-256k-reason-no.cmd              # Basalt, IQ4_XS с окном 256k
+basalt\qwen38-flash-next-iq4xs-256k-reason-low.cmd             # Basalt, то же окно, reasoning low
+basalt\qwen38-flash-next-nvfp4-dq6k-256k-reason-low.cmd        # Basalt, NVFP4-DQ6_K, 256k, 4 слота, vision
+basalt\qwen38-flash-next-nvfp4-dq6k-256k-reason-low-opt.cmd    # Basalt, 256k, обёртка фиксирует xhigh
+basalt\qwen38-flash-next-nvfp4-dq6k-256k-reason-medium.cmd     # Basalt, то же, reasoning medium
+basalt\qwen38-flash-next-nvfp4-dq6k-256k-reason-xhigh.cmd      # Basalt, то же, reasoning xhigh
+basalt\qwen38-flash-next-nvfp4-dq6k-256k-reason-xhigh-opt.cmd  # Basalt, то же, 1 слот, сэмплеры 0.6/0.8, lossless
+basalt\qwen4-a3b-nvfp4-500k-reason-xhigh.cmd                   # Basalt, Qwen4-35B-A3B, 500k, peer 0,1
+basalt\mistral5-nano-mxfp4-512k-reason-high.cmd                # Basalt, Mistral 5 Nano Preview, 512k, peer 0,1
+basalt\mistral5-nano-mxfp4-512k-reason-high-tensor.cmd         # Basalt, 512k High, tensor 0,1, без изображений
+basalt\mistral5-nano-mxfp4-512k-reason-max.cmd                 # Basalt, тот же preset; обёртка тоже фиксирует high
 ```
 
 Подробности по каждому скрипту, замеры и оговорки — в `basalt/BAT_NOTES.md`.
