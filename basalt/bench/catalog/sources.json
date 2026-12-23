@@ -249,18 +249,18 @@
   {
    "id": "wrapper-xhigh",
    "type": "project wrapper",
-   "version": "basalt/serve_reason-xhigh.py",
+   "version": "basalt/scripts/serve_reason-xhigh.py",
    "date": "2026-12-12",
-   "ref": "basalt/serve_reason-xhigh.py",
+   "ref": "basalt/scripts/serve_reason-xhigh.py",
    "claim": "Forces enable_thinking=True and reasoning_effort=xhigh in Service.thinking_kwargs, above anything a client sends.",
    "limits": "The launcher's control; a request cannot lower the effort under it."
   },
   {
    "id": "wrapper-low",
    "type": "project wrapper",
-   "version": "basalt/serve_reason-low.py",
+   "version": "basalt/scripts/serve_reason-low.py",
    "date": "2026-12-12",
-   "ref": "basalt/serve_reason-low.py",
+   "ref": "basalt/scripts/serve_reason-low.py",
    "claim": "Forces enable_thinking=True and reasoning_effort=low.",
    "limits": "The launcher's control."
   },

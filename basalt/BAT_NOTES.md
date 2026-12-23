@@ -32,7 +32,8 @@ The 0.7.3 install (`basalt-v0.7.3-windows-x64.zip`, 81,687,865 bytes, SHA-256
 
 The `.basalt` format and JSON config stay at version 2. `max-running` and `stall-seconds`
 were introduced in the 0.7.0 release; since 0.7.2 the default `max-running` is one across
-models. The four IQ configs omit it; the other five keep their explicit values.
+models. The three IQ4_XS configs and the three Mistral 5 Nano ones omit it; the five
+NVFP4-DQ6_K configs and the Qwen4 one keep their explicit values (4 and 4 slots).
 Historical measurements below and in the calculator keep the engine version they ran on.
 
 On 2026-12-11, all five NVFP4 configs loaded on 0.7.3, answered a short API request and
@@ -90,7 +91,13 @@ Mistral files; no `Qwen3.8-FN-UD-IQ3_XXS.basalt` was there.
 
 ## basalt/qwen38-flash-next-iq3xxs-200k-reason-no.cmd
 
-Starts the installed Qwen3.8-Flash-Next UD-IQ3_XXS pack with
+Removed. The launcher and `qwen38-flash-next-iq3xxs-200k-reason-no.json` are no longer in the
+repository (the JSON was deleted on 2026-12-23), and no `Qwen3.8-FN-UD-IQ3_XXS.basalt` was under
+`C:\Basalt\models\` on 2026-12-22. The section stays because the IQ4_XS sections and their
+placement table are written against this launcher; everything below describes it as it ran,
+and is not a configuration that can be started.
+
+It started the installed Qwen3.8-Flash-Next UD-IQ3_XXS pack with
 `qwen38-flash-next-iq3xxs-200k-reason-no.json`.
 The Strata `IQ3_S 200K` preset supplies the 204800-token context, int8 KV, GPU 1 as
 main with GPU 0 as peer, automatic expert cache and prefill, and sampling defaults
@@ -204,7 +211,7 @@ The engine log is shared with the 200K launcher, `logs/basalt/6c2d7bcef46adde5/e
 existing file before the first 256K start to keep the 200K evidence. No measurements
 of this configuration are recorded yet; add only real numbers to this section.
 
-## basalt/serve_reason-no.py
+## basalt/scripts/serve_reason-no.py
 
 Runs the Basalt Python server (see the active install above) from
 its installation directory using the install's venv, with the same `modelfile.cache_root` as
@@ -214,7 +221,7 @@ conversation caches under `logs/basalt/<hash>/` in the repository), and replaces
 preparation even when a client asks for thinking, and drops any `reasoning_effort` a
 client sends. The JSON's `reasoning-effort` sets the server default.
 
-## basalt/serve_reason-low.py
+## basalt/scripts/serve_reason-low.py
 
 The reason-low twin of `serve_reason-no.py`: it runs the Basalt Python server from the active
 installation with its venv, sets the same
@@ -370,7 +377,7 @@ IQ4_XS, so long-context recall is a property of this pack/config, not of the fla
 same ~2.31k t/s prefill, so the short-prompt ordering did not repeat there. One server at a
 time: the harness starts and stops its own engine, so the launcher must be stopped first.
 
-## basalt/serve_reason-medium.py
+## basalt/scripts/serve_reason-medium.py
 
 The `medium` twin of `serve_reason-low.py`: it runs the Basalt Python server from the active
 installation with its venv, sets the same `modelfile.cache_root` (engine logs and conversation caches under
@@ -412,7 +419,7 @@ and elastic ceiling are expected to match that run (`elastic KV: about 584704 ce
 `logs/basalt/coding-reason-medium-nvfp4-dq6k-256k.totals.json`. No run of this launcher is
 recorded yet; add only real numbers to this section.
 
-## basalt/serve_reason-xhigh.py
+## basalt/scripts/serve_reason-xhigh.py
 
 The `xhigh` twin of `serve_reason-low.py`: it runs the Basalt Python server from the active
 installation with its venv, sets the same `modelfile.cache_root` (engine logs and conversation caches under
@@ -541,6 +548,27 @@ which is the configured maximum. The launcher remains the lossless arm of the sp
 choice: `route-tail-skip 7` measured +15% decode on this pack (113.0 against 98.1 tok/s,
 2026-12-04) but is lossy, and stays out.
 
+## basalt/qwen38-flash-next-nvfp4-dq6k-256k-reason-low-opt.cmd
+
+Starts the Qwen3.8-Flash-Next NVIDIA NVFP4-DQ6_K pack with
+`qwen38-flash-next-nvfp4-dq6k-256k-reason-low-opt.json` and the xhigh-opt launcher's wrapper,
+`serve_reason-xhigh.py`. The file is `qwen38-flash-next-nvfp4-dq6k-256k-reason-xhigh-opt.json`
+with three keys changed: `reasoning-effort` is `low`, and the samplers are the checkpoint's
+temperature 1.0 and top-p 0.95 instead of the coding profile's 0.6 / 0.8. Everything else is as
+in the xhigh-opt section above: 262144 context, `max-running 1`, `fit-max-tokens`, `gpu 0,1`
+with `gpu-mode peer`, `spec 8`, `suffix-draft 3`, and no `route-tail-skip`, `route-prior` or
+`relaxed-drafting`.
+
+The name reads `low`, but the wrapper wins: it pins `reasoning_effort="xhigh"` over the JSON's
+default and over anything a client sends, so the effort in effect is `xhigh`. What separates
+this launcher from xhigh-opt is the sampling alone (1.0 / 0.95 against 0.6 / 0.8). Starting it
+through `serve_reason-low.py` would run the file at `low`; that change has not been made.
+
+Token totals go to `logs/basalt/coding-reason-xhigh-opt-nvfp4-dq6k-256k.totals.json`, the
+xhigh-opt launcher's file, so the two launchers add to the same totals. The alias stays
+`qwen3.8-fn-nvfp4`. No measurements of this configuration are recorded; add only real numbers
+to this section.
+
 ## basalt/qwen4-a3b-nvfp4-500k-reason-xhigh.cmd
 
 Starts the Qwen4-35B-A3B NVFP4 pack with `qwen4-a3b-nvfp4-500k-reason-xhigh.json` and
@@ -649,11 +677,20 @@ cards were empty and port 8080 was free. No long-context request was run: the 50
 is supported by the elastic ceiling above, not yet by a measured prompt. The learned
 profile was not written because the server was force-stopped before its exit save.
 
-## basalt/mistral5-nano-mxfp4-262k-reason-high.cmd
+## basalt/mistral5-nano-mxfp4-512k-reason-high.cmd
 
-Starts Mistral's Mistral 5 Nano Preview with `mistral5-nano-mxfp4-262k-reason-high.json` and
+Starts Mistral's Mistral 5 Nano Preview with `mistral5-nano-mxfp4-512k-reason-high.json` and
 `serve_reason-medium.py`, so thinking is forced on at Mistral's `high` effort regardless of
-what a client asks. The pack is `Mistral-5-Nano-Preview-MXFP4.basalt` (55.15 GiB, SHA-256
+what a client asks.
+
+The file was `mistral5-nano-mxfp4-262k-reason-high.json` with a 262144 window until
+2026-12-23, when in three commits the sampling keys were written out, `max-context` became
+524288 and the file took its `512k` name. Everything described below and every measurement in
+this section was taken on that 262144 predecessor; this section records no run of the 512k file
+itself. The later peer/tensor comparison is in the
+`mistral5-nano-mxfp4-512k-reason-high-tensor.cmd` section.
+
+The pack is `Mistral-5-Nano-Preview-MXFP4.basalt` (55.15 GiB, SHA-256
 verified above), from `jesdga/Mistral-5-Nano-Basalt`, built from Mistral's release checkpoint
 `NemoChonk-Nano-95B-A7B-Preview`: 95B parameters, about 7B active a token. It runs the
 `mistral5` architecture, which Basalt 0.9.0 added: 72 sublayers (32 DeltaProduct mixers, 8
@@ -693,8 +730,8 @@ it. The launcher therefore uses the existing `serve_reason-medium.py`, which pin
 `serve_reason-xhigh.py`, for `low` `serve_reason-low.py`.
 
 `fit-max-tokens` clamps a client's `max_tokens` instead of refusing the request with a 400;
-Claude Code sends 32768 on every request, and the 262144 window's known-good pair is
-229376/32768. `ram-reserve-mib 4096`, `stall-seconds 120`, `prompt-cache 6` and
+Claude Code sends 32768 on every request; the 229376/32768 pair is below the 524288 window,
+and no pair has been recorded for it. `ram-reserve-mib 4096`, `stall-seconds 120`, `prompt-cache 6` and
 `prompt-cache-root 2048` follow the other launchers.
 
 Deliberately absent, because the configuration reference scopes them to Flash-Next and
@@ -713,11 +750,13 @@ Also absent on purpose:
   explicit value is used as given.
 - `vram-reserve-mib`: the model's own default is 512 MiB, and the start log says so.
 - `max-running`: omitted, so one slot (the default since 0.7.2).
-- The sampling keys: the pack carries Mistral's own settings from `params.json`, so a request
-  that leaves a field out gets those. The start line prints `temp=1.0 top_p=1.0 min_p=0.005`.
+- The sampling keys, in the 262144 file: the pack carries Mistral's own settings from
+  `params.json`, so a request that leaves a field out gets those. The 512k file writes the same
+  values out. The start line prints `temp=1.0 top_p=1.0 min_p=0.005`.
 
 The alias is `mistral5-nano`. Token totals go to
-`logs/basalt/mistral5-nano-262k-reason-high.totals.json`; the engine log is
+`logs/basalt/mistral5-nano-512k-reason-high.totals.json` (`...-262k-...` until the rename); the
+engine log is
 `logs/basalt/1d60ae4189ee0485/engine.log`, keyed by the model file.
 
 **First start, 2026-12-22, on engine 0.10.0** (`/v1/status` `engine: "0.10.0"`) — the first
@@ -918,7 +957,7 @@ and 360 px without external page requests. CDP profiles and screenshots stay in 
 A standard-library A/B for the engine's `--route-tail-skip` on the 256K reason-low
 configuration given by `--config` (default: the IQ4_XS one,
 `qwen38-flash-next-iq4xs-256k-reason-low.json`). `--wrapper` (default
-`basalt/serve_reason-low.py`) selects the Python server wrapper, so the same harness can drive
+`basalt/scripts/serve_reason-low.py`) selects the Python server wrapper, so the same harness can drive
 the xhigh launchers with `serve_reason-xhigh.py`. For each arm it writes a temporary copy
 of the configuration under `logs/basalt-bench-rt/` (named `<config stem>-<arm>.json`) with
 only `route-tail-skip` changed (`off` removes the key) and `expert-profile-save` removed
@@ -940,7 +979,7 @@ python -I basalt\bench\route_tail_skip.py --needle-arms off,r7
 python -I basalt\bench\route_tail_skip.py --config basalt\qwen38-flash-next-nvfp4-dq6k-256k-reason-low.json ^
   --arms off,r7 --rounds 3 --results basalt\bench\results\route-tail-skip-nvfp4-dq6k-256k.json
 python -I basalt\bench\route_tail_skip.py --config basalt\qwen38-flash-next-nvfp4-dq6k-256k-reason-xhigh-opt.json ^
-  --wrapper basalt\serve_reason-xhigh.py --arms off --rounds 1 --needle-arms off ^
+  --wrapper basalt\scripts\serve_reason-xhigh.py --arms off --rounds 1 --needle-arms off ^
   --results logs\basalt-bench-rt\xhigh-opt.json
 ```
 
@@ -1167,18 +1206,19 @@ retry saved 49 valid A rows with no reused tokens, then Basalt reported 120 seco
 GPU driver/display errors. Its processes were stopped, leaving port 8080 and both cards free. B3 was not started after
 the GPU fault; B4–B6 were deferred by the approved scope. No stable quality effect is inferred.
 
-## basalt/mistral5-nano-mxfp4-262k-reason-max.cmd
+## basalt/mistral5-nano-mxfp4-512k-reason-max.cmd
 
-Starts Mistral 5 Nano Preview with `mistral5-nano-mxfp4-262k-reason-max.json`, the same pack and
-the same model, engine and server keys as `mistral5-nano-mxfp4-262k-reason-high.json` (the
-section above). As written, the JSON differs from the `high` one in its sampling keys alone:
-`reasoning-effort` is still `high`, and the launcher still starts `serve_reason-medium.py` and
-writes its totals to `logs/basalt/mistral5-nano-262k-reason-high.totals.json`, so the `max`
-launcher today runs the `high` configuration. For `max` the template's own name is `max`
+Starts Mistral 5 Nano Preview with `mistral5-nano-mxfp4-512k-reason-max.json`, the same pack and
+the same model, engine and server keys as `mistral5-nano-mxfp4-512k-reason-high.json` (the
+section above). The JSON differs from the `high` one in one key: `reasoning-effort` is `max`
+there against `high`. The launcher still starts `serve_reason-medium.py`, which pins Mistral's
+`high`, and writes its totals to `logs/basalt/mistral5-nano-512k-reason-high.totals.json`, the
+`high` launcher's file, so the `max` launcher today runs the `high` effort and adds to the same
+totals. For `max` the template's own name is `max`
 (`serve_reason-xhigh.py` pins `xhigh`, which the template maps to `max`); that change has not
 been made.
 
-The sampling keys are written out, where the `high` JSON leaves them out:
+The sampling keys are written out in both files (in the 262144 `high` JSON they were left out):
 
 ```json
 "temperature": 1.0,

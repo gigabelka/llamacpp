@@ -7,7 +7,7 @@ from serve.engine import modelfile
 
 
 def cache_root():
-    return Path(__file__).resolve().parents[1] / "logs" / "basalt"
+    return Path(__file__).resolve().parents[2] / "logs" / "basalt"
 
 
 class XHighReasoningService(server.Service):

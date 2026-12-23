@@ -13,10 +13,11 @@ the archive top), and the model packs live under `C:\Basalt\models\`. The parent
 other four projects (llama.cpp, vLLM, gittensor and Strata) are not on this branch; they remain on
 `main`.
 
-- `basalt/` — the `.cmd` launchers and their JSON configurations, the four
-  `serve_reason-*.py` wrappers, the bench harness with its results, the
+- `basalt/` — the `.cmd` launchers and their JSON configurations, the bench harness with its
+  results, the
   quality A/B runner (`bench/quality_ab.py`) with its case set and catalog, `download-progress.ps1`
   and `BAT_NOTES.md`.
+- `basalt/scripts/` — the four `serve_reason-*.py` wrappers the launchers start.
 - `calculator/` — the two offline single-file HTML calculators (V1 and the V2 that
   shows answer quality only from measured A/B runs), V2's sources in `calculator-v2/`, and the
   build and check scripts.
@@ -37,6 +38,7 @@ library.
 | `python -I basalt\bench\test_quality_ab.py` | the quality harness tests (43, about 17 s) |
 | `python -I basalt\bench\test_quality_ab.py Scoring` | one test class |
 | `python -I basalt\bench\test_quality_ab.py Checkers.test_answer_line_and_spellings` | one test |
+| `python -I basalt\bench\quality_cases\check_cases.py [FILE]` | checks a case set against the checkers: every key passes its own case, a wrong key fails |
 | `node calculator\verify-calculator.mjs` | V1 calculator model checks |
 | `node calculator\verify-calculator.mjs --v2` | V2 calculator model checks |
 | `node calculator\build-calculator-v2.mjs` | rebuilds the V2 page from its sources |
@@ -46,8 +48,8 @@ library.
 | `python -I basalt\bench\quality_ab.py --dry-run --stage B2` | prints the A/B plan and its time estimate; starts nothing |
 
 Test names are `unittest` names (`Class.test_method`), listed by the `class` and `def test_`
-lines of `basalt/bench/test_quality_ab.py`. The CDP checks need Edge or Chrome and write their
-screenshots to `logs\calc-verify`.
+lines of `basalt/bench/test_quality_ab.py`. The CDP checks need Node 24 and Edge or Chrome, and
+write their screenshots to `logs\calc-verify`.
 
 The V2 page is generated, not edited: `build-calculator-v2.mjs` assembles it from V1's style and
 model block, `calculator/calculator-v2/`, the catalog in `basalt/bench/catalog/` and the
@@ -73,18 +75,18 @@ Where the documentation lives:
 
 All launches live in `basalt/`. A launcher `cd`s to the install
 (`C:\Basalt\basalt-v0.11.0-windows-x64`), starts the bundled frontend with
-`.venv\Scripts\python.exe -B "%~dp0<wrapper>.py"` and passes `--engine-bin bin\basalt.exe`,
+`.venv\Scripts\python.exe -B "%~dp0scripts\<wrapper>.py"` and passes `--engine-bin bin\basalt.exe`,
 `--config "%~dp0<name>.json"` and a totals file under `%~dp0..\logs\basalt\`.
 Launchers and the A/B harness prepend `C:\Basalt\cuda13\bin` to the process `PATH`: the versioned
 install has no CUDA DLLs, and since 0.8.0 the engine needs only the two cuBLAS DLLs it finds there
 (the CUDA runtime is linked into the programs). That install's `.venv` is made with
-`uv sync --locked` from the archive's `pyproject.toml` and `uv.lock`, not from a
+`uv sync --locked --python 3.13` from the archive's `pyproject.toml` and `uv.lock`, not from a
 `requirements.txt`. `basalt doctor` and `basalt config check FILE` look at the machine and at a
 config without loading a model.
 Model packs and profiles are named in the JSON under `C:/Basalt/models/`.
 
-The four `serve_reason-*.py` wrappers import the installed `serve` package from the working
-directory and set `modelfile.cache_root` to `<repo>\logs\basalt`. They exist only to force
+The four `basalt/scripts/serve_reason-*.py` wrappers import the installed `serve` package from
+the working directory and set `modelfile.cache_root` to `<repo>\logs\basalt`. They exist only to force
 reasoning: a client's `thinking` field wins over the JSON default, so the `no`, `low`, `medium`
 and `xhigh` wrappers pin `enable_thinking` / `reasoning_effort` instead. The wrapper a launcher
 starts therefore decides the effort, ahead of both the client and the JSON's `reasoning-effort`:
@@ -95,14 +97,14 @@ starts therefore decides the effort, ahead of both the client and the JSON's `re
 
 The target bench is Ryzen 9 9950X (16c/32t), 96 GB DDR5 (95.7 GiB as the system reports it), 2× RTX
 5060 Ti 16 GB (no NVLink/P2P), Windows 11 x64. The launchers and A/B harness target Basalt 0.11.0.
-Create its own `.venv` before the first launch; setup and rollback are in `basalt/BAT_NOTES.md`.
+Setup and rollback (the 0.10.0 install is kept for it) are in `basalt/BAT_NOTES.md`.
 `max-running` and `stall-seconds` are release features since 0.7.0. Since 0.7.2, omitting
 `max-running` means one slot (see `basalt/BAT_NOTES.md`).
 
 ## Running
 
 ```bat
-basalt\qwen38-flash-next-iq3xxs-200k-reason-no.cmd
+basalt\qwen38-flash-next-iq4xs-200k-reason-no.cmd
 ```
 
 The server comes up at `http://127.0.0.1:8080` (Web UI, `/v1/chat/completions`, `/v1/status`,
@@ -117,7 +119,7 @@ names, and the numbers describe that one instead.
 `route-tail-skip` is lossy. `qwen38-flash-next-nvfp4-dq6k-256k-reason-xhigh-opt.cmd` is the lossless
 arm: `route-tail-skip`, `route-prior` and `relaxed-drafting` are off, the samplers are the project
 coding profile (0.6/0.8) and one slot replaces four. The measurements for both arms are in
-`basalt/BAT_NOTES.md`. `route-tail-skip` is set only by the four IQ configs and the NVFP4
+`basalt/BAT_NOTES.md`. `route-tail-skip` is set only by the three IQ4_XS configs and the NVFP4
 reason-low and reason-medium ones; the other configs carry no lossy routing flag.
 
 ### Quality A/B
@@ -145,6 +147,11 @@ How the modules split the work in `basalt/bench/`:
   model judges. `quality_stats.py` scores the rows and validates the document; its bootstrap
   resamples by task, not by seed.
 
+The case sets under `bench/quality_cases/` are generated, not edited: `gen_pilot.py` (with
+`gen_pilot_tasks.py`) writes `pilot-v1.json` from its seed and every computable key, and
+`gen_long_context.py` writes `long-context-v1.json`, whose cases store parameters rather than
+text; `quality_long.py` builds the actual prompt and sizes it with the server's own tokenizer.
+A test regenerates a set and rejects an edited copy, so change the generator.
 A run reaches the V2 calculator only through `--publish` into
 `basalt/bench/results/quality-ab-index.json`, as aggregates without prompts or replies. That
 index is empty: B0, B1 and two attempts at B2 are all that have run, and they establish no
@@ -152,10 +159,10 @@ quality effect.
 
 ### Claude Code as the client
 
-Configurations define their own window: 204800 tokens (IQ3_XXS and IQ4_XS 200k), 262144 (both
-IQ4_XS 256k and the five NVFP4-DQ6_K), 512000 (Qwen4-35B-A3B) and 524288 (Mistral 5 Nano). Only the
+Configurations define their own window: 204800 tokens (IQ4_XS 200k), 262144 (both IQ4_XS 256k
+and the five NVFP4-DQ6_K), 512000 (Qwen4-35B-A3B) and 524288 (Mistral 5 Nano). Only the
 NVFP4-DQ6_K, Qwen4 and Mistral 5 Nano configs define an alias — `qwen3.8-fn-nvfp4`,
-`qwen4-35b-a3b` and `mistral5-nano`; the IQ3_XXS and IQ4_XS configs have no `alias` key.
+`qwen4-35b-a3b` and `mistral5-nano`; the IQ4_XS configs have no `alias` key.
 
 Claude Code silently assumes a 200k window for any model ID that does not start with `claude-`,
 so `CLAUDE_CODE_MAX_CONTEXT_TOKENS` and `CLAUDE_CODE_MAX_OUTPUT_TOKENS` must both be set. The sum
@@ -175,12 +182,13 @@ No pair is recorded for the 524288 Mistral 5 Nano window; the 229376 one is stil
 32768 is Claude Code's hard output ceiling, not a hint: a longer answer is cut off with
 `Claude's response exceeded the N output token maximum`. 16384 is too small for these models.
 
-CC Switch (`c:\Users\viktor\.cc-switch\cc-switch.db`, table `providers`) already has a
-Claude-side `Basalt` provider pointing at `http://127.0.0.1:8080` with model ID
-`Qwen3.8-Flash-Next UD-IQ3_XXS` and the 229376/32768 pair, and `dsh` providers `qwen3.8-fn-nvfp4`
-and `qwen4-35b-a3b` targeting `http://127.0.0.1:8080/v1` with `maxTokens 32768`. Its 229376 pair
-matches the 262144 configs; for the 200k launchers lower it to 172032, and for Qwen4 raise it to
-479232. Editing `settings.json` by hand does not survive a provider switch — CC Switch rewrites
+CC Switch (`c:\Users\viktor\.cc-switch\cc-switch.db`, table `providers`) has one Claude-side
+provider at `http://127.0.0.1:8080`, named `mistral5-nano`, with model ID `mistral5-nano` and
+the 229376/32768 pair, and three `dsh` providers targeting `http://127.0.0.1:8080/v1` with
+`maxTokens 32768`: `mistral5-nano` (`contextWindow` 524288), `qwen3.8-fn-nvfp4` (262144) and
+`qwen4-35b-a3b` (262144, although its window is 512000: raise it to 479232). The Claude-side
+229376 pair matches the 262144 and the 524288 configs; for the 200k launchers lower it to
+172032. Editing `settings.json` by hand does not survive a provider switch — CC Switch rewrites
 the whole `env` block. Verify with `/context`: it must show the configured window, not `200.0k`.
 
 Reasoning is not controlled from the client side. Claude Code always sends
@@ -197,7 +205,7 @@ and its template maps `medium` to `high` and `xhigh` to `max`. Details and measu
   the existing sections. Creating, copying, renaming or deleting a script means creating, copying,
   renaming or deleting its section in the same change.
 - Launchers, wrappers and the bench write into the repo-root `logs/` (`%~dp0..\logs\basalt\...`,
-  `parents[1]/logs`). It is gitignored and must stay that way; never commit logs and do not move
+  `parents[2]/logs`). It is gitignored and must stay that way; never commit logs and do not move
   the totals, caches or bench output into tracked paths.
 - `route-tail-skip` and the other routing flags are lossy by design. Keep the lossless xhigh-opt
   launcher free of them unless a measurement justifies the change.

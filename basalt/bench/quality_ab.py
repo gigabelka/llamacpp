@@ -7,7 +7,7 @@ temporary copy of a launch configuration under logs/, and never touches a proces
   python -I basalt/bench/quality_ab.py --dry-run --stage B2 --set temperature=1.0
   python -I basalt/bench/quality_ab.py --stage B0
   python -I basalt/bench/quality_ab.py --stage B2 --set temperature=1.0 --publish
-  python -I basalt/bench/quality_ab.py --stage B3-thinking --candidate-wrapper basalt/serve_reason-low.py
+  python -I basalt/bench/quality_ab.py --stage B3-thinking --candidate-wrapper basalt/scripts/serve_reason-low.py
   python -I basalt/bench/quality_ab.py --stage B2 --set temperature=1.0 --resume
 
 `--set [engine.|model.]key=value` changes the candidate arm only; without a prefix the key goes where the base file has

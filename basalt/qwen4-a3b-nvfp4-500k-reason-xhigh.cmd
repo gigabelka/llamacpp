@@ -3,7 +3,7 @@ setlocal
 set "PATH=C:\Basalt\cuda13\bin;%PATH%"
 cd /d "C:\Basalt\basalt-v0.11.0-windows-x64" || exit /b 1
 
-.venv\Scripts\python.exe -B "%~dp0serve_reason-xhigh.py" ^
+.venv\Scripts\python.exe -B "%~dp0scripts\serve_reason-xhigh.py" ^
     --engine-bin bin\basalt.exe ^
     --totals-file "%~dp0..\logs\basalt\qwen4-a3b-500k-reason-xhigh.totals.json" ^
     --config "%~dp0qwen4-a3b-nvfp4-500k-reason-xhigh.json" %*

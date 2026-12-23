@@ -14,9 +14,10 @@
 .
 ├── CLAUDE.md            # правила для Claude Code
 ├── README.md            # этот файл
-├── basalt/              # 13 конфигов, 4 обёртки, bench и заметки
+├── basalt/              # 12 конфигов, bench и заметки
 │   ├── BAT_NOTES.md     # заметки по каждому скрипту, замеры
 │   ├── bench/           # A/B-стенд, стенд качества и результаты
+│   ├── scripts/         # 4 обёртки serve_reason-*.py
 │   └── qwen38-flash-next-quality-research.md          # каталог доказательств и замеры качества
 ├── calculator/          # офлайн-калькулятор Qwen3.8-Flash-Next: страницы, исходники V2, сборка и проверки
 │   ├── qwen38-flash-next-config-calculator.html      # офлайн-калькулятор конфигурации (V1)
@@ -42,7 +43,7 @@
 
 | папка | движок | модели | порт | документация |
 | --- | --- | --- | --- | --- |
-| `basalt/` | Basalt 0.11.0 | 13 конфигов: Qwen3.8-Flash-Next (IQ3_XXS, IQ4_XS, NVFP4-DQ6_K), Qwen4-35B-A3B NVFP4 и Mistral 5 Nano Preview MXFP4 | 8080 | [BAT_NOTES.md](basalt/BAT_NOTES.md) |
+| `basalt/` | Basalt 0.11.0 | 12 конфигов: Qwen3.8-Flash-Next (IQ4_XS, NVFP4-DQ6_K), Qwen4-35B-A3B NVFP4 и Mistral 5 Nano Preview MXFP4 | 8080 | [BAT_NOTES.md](basalt/BAT_NOTES.md) |
 
 ## Важно
 
@@ -78,8 +79,7 @@ cd /d "C:\Basalt\basalt-v0.11.0-windows-x64"
 явным значением число слотов не меняется.
 
 ```text
-basalt\qwen38-flash-next-iq3xxs-200k-reason-no.cmd             # Basalt, IQ3_XXS, 127.0.0.1:8080
-basalt\qwen38-flash-next-iq4xs-200k-reason-no.cmd              # Basalt, пак IQ4_XS, тот же порт
+basalt\qwen38-flash-next-iq4xs-200k-reason-no.cmd              # Basalt, пак IQ4_XS, 127.0.0.1:8080
 basalt\qwen38-flash-next-iq4xs-256k-reason-no.cmd              # Basalt, IQ4_XS с окном 256k
 basalt\qwen38-flash-next-iq4xs-256k-reason-low.cmd             # Basalt, то же окно, reasoning low
 basalt\qwen38-flash-next-nvfp4-dq6k-256k-reason-low.cmd        # Basalt, NVFP4-DQ6_K, 256k, 4 слота, vision

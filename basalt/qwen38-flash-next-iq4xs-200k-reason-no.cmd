@@ -3,7 +3,7 @@ setlocal
 set "PATH=C:\Basalt\cuda13\bin;%PATH%"
 cd /d "C:\Basalt\basalt-v0.11.0-windows-x64" || exit /b 1
 
-.venv\Scripts\python.exe -B "%~dp0serve_reason-no.py" ^
+.venv\Scripts\python.exe -B "%~dp0scripts\serve_reason-no.py" ^
     --engine-bin bin\basalt.exe ^
     --totals-file "%~dp0..\logs\basalt\coding-reason-no-iq4xs.totals.json" ^
     --config "%~dp0qwen38-flash-next-iq4xs-200k-reason-no.json" %*
