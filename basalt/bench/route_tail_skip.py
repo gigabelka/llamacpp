@@ -31,7 +31,7 @@ from urllib.error import URLError
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[2]
-INSTALL = Path(r"C:\Basalt\basalt-v0.10.0-windows-x64")
+INSTALL = Path(r"C:\Basalt\basalt-v0.11.0-windows-x64")
 CUDA_BIN = Path(r"C:\Basalt\cuda13\bin")
 VENV_PY = INSTALL / ".venv" / "Scripts" / "python.exe"
 DEFAULT_CONFIG = ROOT / "basalt" / "qwen38-flash-next-iq4xs-256k-reason-low.json"
