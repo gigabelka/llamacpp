@@ -10,7 +10,14 @@
       "kv": "int8",
       "fit-max-tokens": true,
       "vision": "dynamic",
-      "reasoning-effort": "high"
+      "reasoning-effort": "high",
+      "temperature": 1.0,
+      "top-p": 1.0,
+      "top-k": 0,
+      "min-p": 0.005,
+      "presence-penalty": 0.0,
+      "frequency-penalty": 0.0,
+      "repetition-penalty": 1.0
     }
   ],
   "engine": {
