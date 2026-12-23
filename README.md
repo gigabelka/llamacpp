@@ -48,7 +48,7 @@
   движок, поэтому перед прогоном сервер нужно остановить.
 - **Для замеров карты должны быть свободны.** Чужой сервер или LM Studio, занявший VRAM,
   оставляет движку меньше памяти, и цифры описывают уже другой конфиг.
-- `basalt/start-basalt-nvfp4-dq6k-256k-reason-xhigh-opt.bat` — lossless-вариант:
+- `basalt/nvfp4-dq6k-256k-reason-xhigh-opt.cmd` — lossless-вариант:
   `route-tail-skip`, `route-prior` и `relaxed-drafting` выключены. Сам `route-tail-skip` —
   lossy.
 - **На Basalt 0.11.0 загрузка моделей пока не проверена.** Для отката верните строку `cd /d`
@@ -76,19 +76,19 @@ cd /d "C:\Basalt\basalt-v0.11.0-windows-x64"
 явным значением число слотов не меняется.
 
 ```text
-basalt\start-basalt-iq3xxs-200k-reason-no.bat            # Basalt, IQ3_XXS, 127.0.0.1:8080
-basalt\start-basalt-iq4xs-200k-reason-no.bat             # Basalt, пак IQ4_XS, тот же порт
-basalt\start-basalt-iq4xs-256k-reason-no.bat             # Basalt, IQ4_XS с окном 256k
-basalt\start-basalt-iq4xs-256k-reason-low.bat           # Basalt, то же окно, reasoning low
-basalt\start-basalt-nvfp4-dq6k-256k-reason-low.bat      # Basalt, NVFP4-DQ6_K, 256k, 4 слота, vision
-basalt\start-basalt-nvfp4-dq6k-256k-reason-low-opt.bat  # Basalt, 256k, обёртка фиксирует xhigh
-basalt\start-basalt-nvfp4-dq6k-256k-reason-medium.bat   # Basalt, то же, reasoning medium
-basalt\start-basalt-nvfp4-dq6k-256k-reason-xhigh.bat    # Basalt, то же, reasoning xhigh
-basalt\start-basalt-nvfp4-dq6k-256k-reason-xhigh-opt.bat  # Basalt, то же, 1 слот, сэмплеры 0.6/0.8, lossless
-basalt\start-basalt-qwen4-a3b-nvfp4-500k-reason-xhigh.bat  # Basalt, Qwen4-35B-A3B, 500k, peer 0,1
-basalt\start-basalt-mistral5-nano-mxfp4-512k-reason-high.bat  # Basalt, Mistral 5 Nano Preview, 512k, peer 0,1
-basalt\start-basalt-mistral5-nano-mxfp4-512k-reason-high-tensor.bat  # Basalt, 512k High, tensor 0,1, без изображений
-basalt\start-basalt-mistral5-nano-mxfp4-512k-reason-max.bat   # Basalt, тот же preset; обёртка тоже фиксирует high
+basalt\iq3xxs-200k-reason-no.cmd            # Basalt, IQ3_XXS, 127.0.0.1:8080
+basalt\iq4xs-200k-reason-no.cmd             # Basalt, пак IQ4_XS, тот же порт
+basalt\iq4xs-256k-reason-no.cmd             # Basalt, IQ4_XS с окном 256k
+basalt\iq4xs-256k-reason-low.cmd           # Basalt, то же окно, reasoning low
+basalt\nvfp4-dq6k-256k-reason-low.cmd      # Basalt, NVFP4-DQ6_K, 256k, 4 слота, vision
+basalt\nvfp4-dq6k-256k-reason-low-opt.cmd  # Basalt, 256k, обёртка фиксирует xhigh
+basalt\nvfp4-dq6k-256k-reason-medium.cmd   # Basalt, то же, reasoning medium
+basalt\nvfp4-dq6k-256k-reason-xhigh.cmd    # Basalt, то же, reasoning xhigh
+basalt\nvfp4-dq6k-256k-reason-xhigh-opt.cmd  # Basalt, то же, 1 слот, сэмплеры 0.6/0.8, lossless
+basalt\qwen4-a3b-nvfp4-500k-reason-xhigh.cmd  # Basalt, Qwen4-35B-A3B, 500k, peer 0,1
+basalt\mistral5-nano-mxfp4-512k-reason-high.cmd  # Basalt, Mistral 5 Nano Preview, 512k, peer 0,1
+basalt\mistral5-nano-mxfp4-512k-reason-high-tensor.cmd  # Basalt, 512k High, tensor 0,1, без изображений
+basalt\mistral5-nano-mxfp4-512k-reason-max.cmd   # Basalt, тот же preset; обёртка тоже фиксирует high
 ```
 
 Подробности по каждому скрипту, замеры и оговорки — в `basalt/BAT_NOTES.md`.

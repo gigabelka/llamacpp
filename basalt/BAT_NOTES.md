@@ -69,7 +69,7 @@ was downloaded from `jesdga/Qwen4-35B-A3B-Basalt` with `curl.exe` on 2026-12-06 
 `.../resolve/main/Qwen4-35B-A3B-NVFP4.basalt` (the `blob/main` URL is the HTML page, not the
 file); its SHA-256, `bf3508be2b110236fe6142182821ef774a7dce3fa18f0c5dc94cd7c49d2531fb` (the
 Hugging Face `lfs.oid`), was verified before the `.part` file was renamed.
-`basalt/start-basalt-qwen4-a3b-nvfp4-500k-reason-xhigh.bat` below uses it. The 0.7.3,
+`basalt/qwen4-a3b-nvfp4-500k-reason-xhigh.cmd` below uses it. The 0.7.3,
 0.7.0, 0.6.2 (with upstream `main` build `59183ab50d` overlaid on 2026-12-04) and 0.6.0 installs
 remain unchanged for rollback. Four model packs are
 fully downloaded under `C:\Basalt\models\`: `Qwen3.8-FN-UD-IQ3_XXS.basalt` (81.59 GB),
@@ -88,7 +88,7 @@ downloaded on 2026-12-22 from `jesdga/Mistral-5-Nano-Basalt` with a detached `cu
 its section below). On that date `C:\Basalt\models\` held the IQ4_XS, NVFP4-DQ6_K, Qwen4 and
 Mistral files; no `Qwen3.8-FN-UD-IQ3_XXS.basalt` was there.
 
-## basalt/start-basalt-iq3xxs-200k-reason-no.bat
+## basalt/iq3xxs-200k-reason-no.cmd
 
 Starts the installed Qwen3.8-Flash-Next UD-IQ3_XXS pack with
 `qwen38-flash-next-iq3xxs-200k-reason-no.json`.
@@ -114,7 +114,7 @@ open the UI on launch. Stop with Ctrl+C in the launch console. The engine log is
 port 8080 and both GPUs. Token totals are stored in
 `logs/basalt/coding-reason-no.totals.json`.
 
-## basalt/start-basalt-iq4xs-200k-reason-no.bat
+## basalt/iq4xs-200k-reason-no.cmd
 
 Starts the Qwen3.8-Flash-Next UD-IQ4_XS pack with
 `qwen38-flash-next-iq4xs-200k-reason-no.json`. It is the IQ3_XXS launcher's
@@ -163,7 +163,7 @@ packs, IQ4_XS is 7% slower (106.2 against 114.2 t/s) at the same draft acceptanc
 The first request after loading IQ4_XS, a 213-token answer, ran at 56.0 t/s, and a
 500-token prose answer with the JSON's sampling defaults at 77.4 t/s (acc 71%).
 
-## basalt/start-basalt-iq4xs-256k-reason-no.bat
+## basalt/iq4xs-256k-reason-no.cmd
 
 Starts the Qwen3.8-Flash-Next UD-IQ4_XS pack with
 `qwen38-flash-next-iq4xs-256k-reason-no.json`. It is the 200K IQ4_XS launcher with two
@@ -236,7 +236,7 @@ the hard-coded `low` is a valid template value.
 Strata's `STRATA_ALLOW_THINKING=1` gate and its `effort_position: "end"` have no
 Basalt equivalent; this wrapper is the equivalent of the gate.
 
-## basalt/start-basalt-iq4xs-256k-reason-low.bat
+## basalt/iq4xs-256k-reason-low.cmd
 
 Starts the Qwen3.8-Flash-Next UD-IQ4_XS pack with
 `qwen38-flash-next-iq4xs-256k-reason-low.json` and `serve_reason-low.py`: the
@@ -300,7 +300,7 @@ At 262144 the start reports 3143 main-card slots (7.22 GiB), 31.0 GiB of expert 
 262144 (`context.elastic_kv_ceiling`), so 256K fits. The 198k request grew the backed KV
 to 217,088 cells and shrank the expert cache from 3143 to 2340 slots without an error.
 
-## basalt/start-basalt-nvfp4-dq6k-256k-reason-low.bat
+## basalt/nvfp4-dq6k-256k-reason-low.cmd
 
 Starts the Qwen3.8-Flash-Next NVIDIA NVFP4-DQ6_K pack with
 `qwen38-flash-next-nvfp4-dq6k-256k-reason-low.json` and `serve_reason-low.py`, so thinking
@@ -347,7 +347,7 @@ cuda0=13.3GiB cuda1=0.0GiB ram=55.7GiB`, `kv 0.8/15.1GiB cuda0 elastic slots=4`,
 `logs/basalt/aefd5d98dc650ed4/engine.log`).
 `expert-profile-save` is the absolute `C:/Basalt/models/qwen38-nvfp4-learned.prof`, so the
 learned profile lands in `C:\Basalt\models\qwen38-nvfp4-learned.prof`, not in this
-repository. A relative engine path would resolve from the install root — the `.bat` does
+repository. A relative engine path would resolve from the install root — the `.cmd` does
 `cd /d "C:\Basalt\basalt-v0.11.0-windows-x64"` — which does not hold the models either.
 
 Token totals go to `logs/basalt/coding-reason-low-nvfp4-dq6k-256k.totals.json`. Four slots
@@ -385,7 +385,7 @@ override also wins over a client's explicit `enable_thinking: false`. Flash-Next
 accepts `low`, `medium` and `xhigh`; `high` and `max` are mapped to `xhigh`, so `medium` is a
 valid template value and no mapping is involved.
 
-## basalt/start-basalt-nvfp4-dq6k-256k-reason-medium.bat
+## basalt/nvfp4-dq6k-256k-reason-medium.cmd
 
 Starts the Qwen3.8-Flash-Next NVIDIA NVFP4-DQ6_K pack with
 `qwen38-flash-next-nvfp4-dq6k-256k-reason-medium.json` and `serve_reason-medium.py`, so
@@ -426,7 +426,7 @@ which would bypass it. The override also wins over a client's explicit `enable_t
 Flash-Next's template accepts `low`, `medium` and `xhigh` directly; `high` and `max` are mapped
 to `xhigh`, so `xhigh` skips that mapping and is the deepest level the template renders.
 
-## basalt/start-basalt-nvfp4-dq6k-256k-reason-xhigh.bat
+## basalt/nvfp4-dq6k-256k-reason-xhigh.cmd
 
 Starts the Qwen3.8-Flash-Next NVIDIA NVFP4-DQ6_K pack with
 `qwen38-flash-next-nvfp4-dq6k-256k-reason-xhigh.json` and `serve_reason-xhigh.py`, so thinking
@@ -469,7 +469,7 @@ port 8080 was free.
 The engine's `answer-room auto` (see the IQ4_XS reason-low section) applies here unchanged,
 since neither the JSON nor the wrapper sets `reasoning-budget-tokens`.
 
-## basalt/start-basalt-nvfp4-dq6k-256k-reason-xhigh-opt.bat
+## basalt/nvfp4-dq6k-256k-reason-xhigh-opt.cmd
 
 Starts the Qwen3.8-Flash-Next NVIDIA NVFP4-DQ6_K pack with
 `qwen38-flash-next-nvfp4-dq6k-256k-reason-xhigh-opt.json` and `serve_reason-xhigh.py`, so
@@ -541,7 +541,7 @@ which is the configured maximum. The launcher remains the lossless arm of the sp
 choice: `route-tail-skip 7` measured +15% decode on this pack (113.0 against 98.1 tok/s,
 2026-12-04) but is lossy, and stays out.
 
-## basalt/start-basalt-qwen4-a3b-nvfp4-500k-reason-xhigh.bat
+## basalt/qwen4-a3b-nvfp4-500k-reason-xhigh.cmd
 
 Starts the Qwen4-35B-A3B NVFP4 pack with `qwen4-a3b-nvfp4-500k-reason-xhigh.json` and
 `serve_reason-xhigh.py`, so thinking is forced on at `reasoning_effort="xhigh"` regardless
@@ -649,7 +649,7 @@ cards were empty and port 8080 was free. No long-context request was run: the 50
 is supported by the elastic ceiling above, not yet by a measured prompt. The learned
 profile was not written because the server was force-stopped before its exit save.
 
-## basalt/start-basalt-mistral5-nano-mxfp4-262k-reason-high.bat
+## basalt/mistral5-nano-mxfp4-262k-reason-high.cmd
 
 Starts Mistral's Mistral 5 Nano Preview with `mistral5-nano-mxfp4-262k-reason-high.json` and
 `serve_reason-medium.py`, so thinking is forced on at Mistral's `high` effort regardless of
@@ -1163,7 +1163,7 @@ retry saved 49 valid A rows with no reused tokens, then Basalt reported 120 seco
 GPU driver/display errors. Its processes were stopped, leaving port 8080 and both cards free. B3 was not started after
 the GPU fault; B4–B6 were deferred by the approved scope. No stable quality effect is inferred.
 
-## basalt/start-basalt-mistral5-nano-mxfp4-262k-reason-max.bat
+## basalt/mistral5-nano-mxfp4-262k-reason-max.cmd
 
 Starts Mistral 5 Nano Preview with `mistral5-nano-mxfp4-262k-reason-max.json`, the same pack and
 the same model, engine and server keys as `mistral5-nano-mxfp4-262k-reason-high.json` (the
@@ -1200,9 +1200,9 @@ A request's own field still wins over these defaults (`docs/configuration/sampli
 Code sends its own samplers, so this file does not pin what it generates with; `/props` reports
 what is in effect.
 
-## basalt/start-basalt-mistral5-nano-mxfp4-512k-reason-high-tensor.bat
+## basalt/mistral5-nano-mxfp4-512k-reason-high-tensor.cmd
 
-Text-only twin of `start-basalt-mistral5-nano-mxfp4-512k-reason-high.bat` for Basalt 0.11.0.
+Text-only twin of `mistral5-nano-mxfp4-512k-reason-high.cmd` for Basalt 0.11.0.
 `mistral5-nano-mxfp4-512k-reason-high-tensor.json` changes only `gpu-mode` from `peer` to
 `tensor` and removes `vision`, which tensor mode does not support. Use the existing `peer`
 launcher for images. The two RTX 5060 Ti cards (0,1) split each layer and exchange results

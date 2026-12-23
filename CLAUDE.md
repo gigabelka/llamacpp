@@ -13,7 +13,7 @@ the archive top), and the model packs live under `C:\Basalt\models\`. The parent
 other four projects (llama.cpp, vLLM, gittensor and Strata) are not on this branch; they remain on
 `main`.
 
-- `basalt/` — the `.bat` launchers and their JSON configurations, the four
+- `basalt/` — the `.cmd` launchers and their JSON configurations, the four
   `serve_reason-*.py` wrappers, two offline single-file HTML calculators (V1 and the V2 that
   shows answer quality only from measured A/B runs), the bench harness with its results, the
   quality A/B runner (`bench/quality_ab.py`) with its case set and catalog, `download-progress.ps1`
@@ -22,7 +22,7 @@ other four projects (llama.cpp, vLLM, gittensor and Strata) are not on this bran
   (`/logs/`, `*.log`). Never commit logs.
 
 There is no application build, linter or CI, and nothing runs on commit. "Running" the project
-means executing one of the `.bat` files. `AGENTS.md` holds only the word `CLAUDE.md`: it points
+means executing one of the `.cmd` files. `AGENTS.md` holds only the word `CLAUDE.md`: it points
 other agents here.
 
 ## Commands
@@ -85,7 +85,7 @@ directory and set `modelfile.cache_root` to `<repo>\logs\basalt`. They exist onl
 reasoning: a client's `thinking` field wins over the JSON default, so the `no`, `low`, `medium`
 and `xhigh` wrappers pin `enable_thinking` / `reasoning_effort` instead. The wrapper a launcher
 starts therefore decides the effort, ahead of both the client and the JSON's `reasoning-effort`:
-`start-basalt-nvfp4-dq6k-256k-reason-low-opt.bat` reads `low` in its JSON but starts
+`nvfp4-dq6k-256k-reason-low-opt.cmd` reads `low` in its JSON but starts
 `serve_reason-xhigh.py`, so it pins `xhigh`. The Mistral 5 Nano launchers, including the text-only
 `reason-high-tensor` variant, start `serve_reason-medium.py`, which Mistral's template maps to
 `high`. The `reason-max` launcher therefore does not run `max`.
@@ -99,7 +99,7 @@ Create its own `.venv` before the first launch; setup and rollback are in `basal
 ## Running
 
 ```bat
-basalt\start-basalt-iq3xxs-200k-reason-no.bat
+basalt\iq3xxs-200k-reason-no.cmd
 ```
 
 The server comes up at `http://127.0.0.1:8080` (Web UI, `/v1/chat/completions`, `/v1/status`,
@@ -111,7 +111,7 @@ Measure only with the cards free. A foreign server, or LM Studio parking VRAM at
 leaves the engine with less memory; it then fits a different configuration than the launcher
 names, and the numbers describe that one instead.
 
-`route-tail-skip` is lossy. `start-basalt-nvfp4-dq6k-256k-reason-xhigh-opt.bat` is the lossless
+`route-tail-skip` is lossy. `nvfp4-dq6k-256k-reason-xhigh-opt.cmd` is the lossless
 arm: `route-tail-skip`, `route-prior` and `relaxed-drafting` are off, the samplers are the project
 coding profile (0.6/0.8) and one slot replaces four. The measurements for both arms are in
 `basalt/BAT_NOTES.md`. `route-tail-skip` is set only by the four IQ configs and the NVFP4
@@ -188,7 +188,7 @@ and its template maps `medium` to `high` and `xhigh` to `max`. Details and measu
 
 ## Editing conventions
 
-- **No comments inside `.bat` files.** Never write `REM` or `::` in a launch script (new or
+- **No comments inside `.cmd` files.** Never write `REM` or `::` in a launch script (new or
   existing). Explanations of flags, reasons for decisions, measurements and "do not re-add" notes
   go to `basalt/BAT_NOTES.md` under a `## basalt/<path>` heading, verbatim-style, in English like
   the existing sections. Creating, copying, renaming or deleting a script means creating, copying,
