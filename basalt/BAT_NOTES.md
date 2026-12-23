@@ -1157,3 +1157,40 @@ and 28/36 seeded text matches; no comparable token streams. The first B2 stopped
 retry saved 49 valid A rows with no reused tokens, then Basalt reported 120 seconds without progress and Windows logged
 GPU driver/display errors. Its processes were stopped, leaving port 8080 and both cards free. B3 was not started after
 the GPU fault; B4–B6 were deferred by the approved scope. No stable quality effect is inferred.
+
+## basalt/start-basalt-mistral5-nano-mxfp4-262k-reason-max.bat
+
+Starts Mistral 5 Nano Preview with `mistral5-nano-mxfp4-262k-reason-max.json`, the same pack and
+the same model, engine and server keys as `mistral5-nano-mxfp4-262k-reason-high.json` (the
+section above). As written, the JSON differs from the `high` one in its sampling keys alone:
+`reasoning-effort` is still `high`, and the launcher still starts `serve_reason-medium.py` and
+writes its totals to `logs/basalt/mistral5-nano-262k-reason-high.totals.json`, so the `max`
+launcher today runs the `high` configuration. For `max` the template's own name is `max`
+(`serve_reason-xhigh.py` pins `xhigh`, which the template maps to `max`); that change has not
+been made.
+
+The sampling keys are written out, where the `high` JSON leaves them out:
+
+```json
+"temperature": 1.0,
+"top-p": 1.0,
+"top-k": 0,
+"min-p": 0.005,
+"presence-penalty": 0.0,
+"frequency-penalty": 0.0,
+"repetition-penalty": 1.0
+```
+
+They are the recommended settings, which are also the pack's own from `params.json`: the start
+line of the `high` launcher prints `temp=1.0 top_p=1.0 min_p=0.005`. `top-k` 0 is off (the
+reference takes an integer of at least -1; 0 and -1 mean no limit), and the three penalties are
+off. Writing them changes nothing a request that leaves the fields out gets; the file now says
+them itself.
+
+The keys are hyphenated (`top-p`, `min-p`), as the configuration reference and the Qwen
+launchers write them. The underscored names (`top_p`, `min_p`) are the fields of a request and
+of the start line, not of the JSON.
+
+A request's own field still wins over these defaults (`docs/configuration/sampling.md`). Claude
+Code sends its own samplers, so this file does not pin what it generates with; `/props` reports
+what is in effect.
