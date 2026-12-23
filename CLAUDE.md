@@ -13,7 +13,7 @@ the archive top), and the model packs live under `C:\Basalt\models\`. The parent
 other four projects (llama.cpp, vLLM, gittensor and Strata) are not on this branch; they remain on
 `main`.
 
-- `basalt/` — the twelve `.bat` launchers, their twelve JSON configurations, the four
+- `basalt/` — the `.bat` launchers and their JSON configurations, the four
   `serve_reason-*.py` wrappers, two offline single-file HTML calculators (V1 and the V2 that
   shows answer quality only from measured A/B runs), the bench harness with its results, the
   quality A/B runner (`bench/quality_ab.py`) with its case set and catalog, `download-progress.ps1`
@@ -86,9 +86,9 @@ reasoning: a client's `thinking` field wins over the JSON default, so the `no`, 
 and `xhigh` wrappers pin `enable_thinking` / `reasoning_effort` instead. The wrapper a launcher
 starts therefore decides the effort, ahead of both the client and the JSON's `reasoning-effort`:
 `start-basalt-nvfp4-dq6k-256k-reason-low-opt.bat` reads `low` in its JSON but starts
-`serve_reason-xhigh.py`, so it pins `xhigh`; both Mistral 5 Nano launchers (`reason-high` and
-`reason-max`) start `serve_reason-medium.py`, which Mistral's template maps to `high`, so the
-`reason-max` launcher does not run `max`.
+`serve_reason-xhigh.py`, so it pins `xhigh`. The Mistral 5 Nano launchers, including the text-only
+`reason-high-tensor` variant, start `serve_reason-medium.py`, which Mistral's template maps to
+`high`. The `reason-max` launcher therefore does not run `max`.
 
 The target bench is Ryzen 9 9950X (16c/32t), 96 GB DDR5 (95.7 GiB as the system reports it), 2× RTX
 5060 Ti 16 GB (no NVLink/P2P), Windows 11 x64. The launchers and A/B harness target Basalt 0.11.0.
@@ -115,7 +115,7 @@ names, and the numbers describe that one instead.
 arm: `route-tail-skip`, `route-prior` and `relaxed-drafting` are off, the samplers are the project
 coding profile (0.6/0.8) and one slot replaces four. The measurements for both arms are in
 `basalt/BAT_NOTES.md`. `route-tail-skip` is set only by the four IQ configs and the NVFP4
-reason-low and reason-medium ones; the other six carry no lossy flag.
+reason-low and reason-medium ones; the other configs carry no lossy routing flag.
 
 ### Quality A/B
 

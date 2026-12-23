@@ -3,10 +3,10 @@ setlocal
 set "PATH=C:\Basalt\cuda13\bin;%PATH%"
 cd /d "C:\Basalt\basalt-v0.11.0-windows-x64" || exit /b 1
 
-.venv\Scripts\python.exe -B "%~dp0serve_reason-no.py" ^
+.venv\Scripts\python.exe -B "%~dp0serve_reason-medium.py" ^
     --engine-bin bin\basalt.exe ^
-    --totals-file "%~dp0..\logs\basalt\coding-reason-no.totals.json" ^
-    --config "%~dp0qwen38-flash-next-iq3xxs-200k-reason-no.json" %*
+    --totals-file "%~dp0..\logs\basalt\mistral5-nano-512k-reason-high-tensor.totals.json" ^
+    --config "%~dp0mistral5-nano-mxfp4-512k-reason-high-tensor.json" %*
 
 set "SERVER_EXIT=%ERRORLEVEL%"
 echo.

@@ -14,7 +14,7 @@
 .
 ├── CLAUDE.md            # правила для Claude Code
 ├── README.md            # этот файл
-├── basalt/              # 12 конфигов, 4 обёртки, bench и заметки
+├── basalt/              # 13 конфигов, 4 обёртки, bench и заметки
 │   ├── BAT_NOTES.md     # заметки по каждому скрипту, замеры
 │   ├── bench/           # A/B-стенд, стенд качества и результаты
 │   ├── qwen38-flash-next-config-calculator.html      # офлайн-калькулятор конфигурации (V1)
@@ -40,7 +40,7 @@
 
 | папка | движок | модели | порт | документация |
 | --- | --- | --- | --- | --- |
-| `basalt/` | Basalt 0.11.0 | 12 конфигов: Qwen3.8-Flash-Next (IQ3_XXS, IQ4_XS, NVFP4-DQ6_K), Qwen4-35B-A3B NVFP4 и Mistral 5 Nano Preview MXFP4 | 8080 | [BAT_NOTES.md](basalt/BAT_NOTES.md) |
+| `basalt/` | Basalt 0.11.0 | 13 конфигов: Qwen3.8-Flash-Next (IQ3_XXS, IQ4_XS, NVFP4-DQ6_K), Qwen4-35B-A3B NVFP4 и Mistral 5 Nano Preview MXFP4 | 8080 | [BAT_NOTES.md](basalt/BAT_NOTES.md) |
 
 ## Важно
 
@@ -87,6 +87,7 @@ basalt\start-basalt-nvfp4-dq6k-256k-reason-xhigh.bat    # Basalt, то же, rea
 basalt\start-basalt-nvfp4-dq6k-256k-reason-xhigh-opt.bat  # Basalt, то же, 1 слот, сэмплеры 0.6/0.8, lossless
 basalt\start-basalt-qwen4-a3b-nvfp4-500k-reason-xhigh.bat  # Basalt, Qwen4-35B-A3B, 500k, peer 0,1
 basalt\start-basalt-mistral5-nano-mxfp4-512k-reason-high.bat  # Basalt, Mistral 5 Nano Preview, 512k, peer 0,1
+basalt\start-basalt-mistral5-nano-mxfp4-512k-reason-high-tensor.bat  # Basalt, 512k High, tensor 0,1, без изображений
 basalt\start-basalt-mistral5-nano-mxfp4-512k-reason-max.bat   # Basalt, тот же preset; обёртка тоже фиксирует high
 ```
 

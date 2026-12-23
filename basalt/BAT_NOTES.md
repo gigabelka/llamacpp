@@ -1199,3 +1199,21 @@ of the start line, not of the JSON.
 A request's own field still wins over these defaults (`docs/configuration/sampling.md`). Claude
 Code sends its own samplers, so this file does not pin what it generates with; `/props` reports
 what is in effect.
+
+## basalt/start-basalt-mistral5-nano-mxfp4-512k-reason-high-tensor.bat
+
+Text-only twin of `start-basalt-mistral5-nano-mxfp4-512k-reason-high.bat` for Basalt 0.11.0.
+`mistral5-nano-mxfp4-512k-reason-high-tensor.json` changes only `gpu-mode` from `peer` to
+`tensor` and removes `vision`, which tensor mode does not support. Use the existing `peer`
+launcher for images. The two RTX 5060 Ti cards (0,1) split each layer and exchange results
+through host memory on this stand, where CUDA reports no P2P. The engine runs one slot,
+524288 context, INT8 KV and `spec 4` (one verified anchor and three MTP drafts). The
+`serve_reason-medium.py` wrapper still pins Mistral's `high`; the alias remains `mistral5-nano`.
+Token totals go to `logs/basalt/mistral5-nano-512k-reason-high-tensor.totals.json`.
+
+A/B on 2026-12-23: on three 63–64-token inputs with 1024 generated tokens each, median decode
+was 153.8 tok/s (138.6–161.5) vs 87.9 tok/s (84.7–93.3) on `peer`. On two ~12.5k-token inputs,
+median prompt processing took 4.41 s vs 3.54 s, but the whole response still took less time:
+11.66 s vs 15.22 s. Both modes passed 16/16 deterministic checks (eight short tasks, two seeds),
+with no truncation on those tasks. This does not establish quality equivalence or measure speed
+with a full 512k window.
