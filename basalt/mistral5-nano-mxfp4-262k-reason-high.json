@@ -6,7 +6,7 @@
       "alias": "mistral5-nano",
       "gpu": "0,1",
       "gpu-mode": "peer",
-      "max-context": 262144,
+      "max-context": 524288,
       "kv": "int8",
       "fit-max-tokens": true,
       "vision": "dynamic",
