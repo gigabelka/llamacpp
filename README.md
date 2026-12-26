@@ -14,7 +14,7 @@
 .
 ├── CLAUDE.md            # правила для Claude Code
 ├── README.md            # этот файл
-├── basalt/              # 12 конфигов, bench и заметки
+├── basalt/              # 13 конфигов, bench и заметки
 │   ├── BAT_NOTES.md     # заметки по каждому скрипту, замеры
 │   ├── bench/           # A/B-стенд, стенд качества и результаты
 │   ├── scripts/         # 4 обёртки serve_reason-*.py
@@ -43,7 +43,7 @@
 
 | папка | движок | модели | порт | документация |
 | --- | --- | --- | --- | --- |
-| `basalt/` | Basalt 0.11.0 | 12 конфигов: Qwen3.8-Flash-Next (IQ4_XS, NVFP4-DQ6_K), Qwen4-35B-A3B NVFP4 и Mistral 5 Nano Preview MXFP4 | 8080 | [BAT_NOTES.md](basalt/BAT_NOTES.md) |
+| `basalt/` | Basalt 0.11.0 | 13 конфигов: Qwen3.8-Flash-Next (IQ4_XS, NVFP4-DQ6_K), Qwen4-35B-A3B NVFP4, Mistral 5 Nano Preview MXFP4 и Muse Glimmer 1.5 30B NVFP4 | 8080 | [BAT_NOTES.md](basalt/BAT_NOTES.md) |
 
 ## Важно
 
@@ -88,6 +88,7 @@ basalt\qwen38-flash-next-nvfp4-dq6k-256k-reason-medium.cmd     # Basalt, то ж
 basalt\qwen38-flash-next-nvfp4-dq6k-256k-reason-xhigh.cmd      # Basalt, то же, reasoning xhigh
 basalt\qwen38-flash-next-nvfp4-dq6k-256k-reason-xhigh-opt.cmd  # Basalt, то же, 1 слот, сэмплеры 0.6/0.8, lossless
 basalt\qwen4-a3b-nvfp4-500k-reason-xhigh.cmd                   # Basalt, Qwen4-35B-A3B, 500k, peer 0,1
+basalt\muse-glimmer-nvfp4-256k-reason-xhigh.cmd                # Basalt, Muse Glimmer 1.5 30B, 256k, split 0,1
 basalt\mistral5-nano-mxfp4-512k-reason-high.cmd                # Basalt, Mistral 5 Nano Preview, 512k, peer 0,1
 basalt\mistral5-nano-mxfp4-512k-reason-high-tensor.cmd         # Basalt, 512k High, tensor 0,1, без изображений
 basalt\mistral5-nano-mxfp4-512k-reason-max.cmd                 # Basalt, тот же preset; обёртка тоже фиксирует high

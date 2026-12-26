@@ -93,7 +93,8 @@ starts therefore decides the effort, ahead of both the client and the JSON's `re
 `qwen38-flash-next-nvfp4-dq6k-256k-reason-low-opt.cmd` reads `low` in its JSON but starts
 `serve_reason-xhigh.py`, so it pins `xhigh`. The Mistral 5 Nano launchers, including the text-only
 `reason-high-tensor` variant, start `serve_reason-medium.py`, which Mistral's template maps to
-`high`. The `reason-max` launcher therefore does not run `max`.
+`high`. The `reason-max` launcher therefore does not run `max`. The Muse Glimmer 1.5 launcher starts
+`serve_reason-xhigh.py`, which pins `xhigh`.
 
 The target bench is Ryzen 9 9950X (16c/32t), 96 GB DDR5 (95.7 GiB as the system reports it), 2× RTX
 5060 Ti 16 GB (no NVLink/P2P), Windows 11 x64. The launchers and A/B harness target Basalt 0.11.0.
@@ -159,16 +160,16 @@ quality effect.
 
 ### Claude Code as the client
 
-Configurations define their own window: 204800 tokens (IQ4_XS 200k), 262144 (both IQ4_XS 256k
-and the five NVFP4-DQ6_K), 512000 (Qwen4-35B-A3B) and 524288 (Mistral 5 Nano). Only the
-NVFP4-DQ6_K, Qwen4 and Mistral 5 Nano configs define an alias — `qwen3.8-fn-nvfp4`,
-`qwen4-35b-a3b` and `mistral5-nano`; the IQ4_XS configs have no `alias` key.
+Configurations define their own window: 204800 tokens (IQ4_XS 200k), 262144 (both IQ4_XS 256k,
+the five NVFP4-DQ6_K and Muse Glimmer 1.5), 512000 (Qwen4-35B-A3B) and 524288 (Mistral 5 Nano). Only the
+NVFP4-DQ6_K, Qwen4, Mistral 5 Nano and Muse Glimmer 1.5 configs define an alias — `qwen3.8-fn-nvfp4`,
+`qwen4-35b-a3b`, `mistral5-nano` and `muse-glimmer-1.5`; the IQ4_XS configs have no `alias` key.
 
 Claude Code silently assumes a 200k window for any model ID that does not start with `claude-`,
 so `CLAUDE_CODE_MAX_CONTEXT_TOKENS` and `CLAUDE_CODE_MAX_OUTPUT_TOKENS` must both be set. The sum
 must not exceed the configuration's window: the client sends
 `max_tokens = CLAUDE_CODE_MAX_OUTPUT_TOKENS` on every request, and a request past the pool is
-refused with a 400. `fit-max-tokens`, present only in the NVFP4, Qwen4 and Mistral 5 Nano configs, clamps instead.
+refused with a 400. `fit-max-tokens`, present only in the NVFP4, Qwen4, Mistral 5 Nano and Muse Glimmer 1.5 configs, clamps instead.
 The known-good pairs (output is 32768 in all of them):
 
 | window | `CLAUDE_CODE_MAX_CONTEXT_TOKENS` | `CLAUDE_CODE_MAX_OUTPUT_TOKENS` |
@@ -194,8 +195,9 @@ the whole `env` block. Verify with `/context`: it must show the configured windo
 Reasoning is not controlled from the client side. Claude Code always sends
 `thinking: {"type": "adaptive"}`, which bypasses the JSON default, so the launcher's wrapper is
 what guarantees no / low / medium / xhigh. Mistral 5 Nano always reasons: it has no `no` level,
-and its template maps `medium` to `high` and `xhigh` to `max`. Details and measurements are in
-`basalt/BAT_NOTES.md`.
+and its template maps `medium` to `high` and `xhigh` to `max`. Muse Glimmer 1.5 always reasons
+too: its template has no `no` level (`serve_reason-no.py` renders as `low`) and maps `max` to
+`xhigh`. Details and measurements are in `basalt/BAT_NOTES.md`.
 
 ## Editing conventions
 

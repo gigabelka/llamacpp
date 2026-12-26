@@ -1,0 +1,27 @@
+{
+  "version": 2,
+  "models": [
+    {
+      "model": "C:/Basalt/models/Muse-Glimmer-1.5-30B-NVFP4.basalt",
+      "alias": "muse-glimmer-1.5",
+      "gpu": "0,1",
+      "gpu-mode": "split",
+      "max-context": 262144,
+      "kv": "int8",
+      "spec": 16,
+      "fit-max-tokens": true,
+      "vision": "dynamic",
+      "reasoning-effort": "xhigh"
+    }
+  ],
+  "engine": {
+    "ram-reserve-mib": 4096,
+    "prompt-cache": 6,
+    "prompt-cache-root": 2048,
+    "stall-seconds": 120
+  },
+  "server": {
+    "host": "127.0.0.1",
+    "port": 8080
+  }
+}

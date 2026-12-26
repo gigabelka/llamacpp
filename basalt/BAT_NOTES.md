@@ -32,7 +32,8 @@ The 0.7.3 install (`basalt-v0.7.3-windows-x64.zip`, 81,687,865 bytes, SHA-256
 
 The `.basalt` format and JSON config stay at version 2. `max-running` and `stall-seconds`
 were introduced in the 0.7.0 release; since 0.7.2 the default `max-running` is one across
-models. The three IQ4_XS configs and the three Mistral 5 Nano ones omit it; the five
+models. The three IQ4_XS configs and the three Mistral 5 Nano ones omit it, as does the Muse
+Glimmer one; the five
 NVFP4-DQ6_K configs and the Qwen4 one keep their explicit values (4 and 4 slots).
 Historical measurements below and in the calculator keep the engine version they ran on.
 
@@ -88,6 +89,14 @@ downloaded on 2026-12-22 from `jesdga/Mistral-5-Nano-Basalt` with a detached `cu
 `lfs.oid`), was verified after the download. It is the first pack started on 0.10.0 (see
 its section below). On that date `C:\Basalt\models\` held the IQ4_XS, NVFP4-DQ6_K, Qwen4 and
 Mistral files; no `Qwen3.8-FN-UD-IQ3_XXS.basalt` was there.
+
+A sixth pack, `Muse-Glimmer-1.5-30B-NVFP4.basalt` (19,307,681,408 bytes, 17.98 GiB), was
+downloaded on 2026-12-26 from `jesdga/Muse-Glimmer-1.5-Basalt` with a detached `curl.exe`
+(`-L -C - --retry 5 --retry-all-errors`, from `.../resolve/main/Muse-Glimmer-1.5-30B-NVFP4.basalt`
+into a `.part` file, 14:36 to 15:07 at about 9.9 MiB/s, exit code 0), while
+`download-progress.ps1` printed its progress (the section below); its SHA-256,
+`81e22de281e86879333edc91f5a0b1c9e0bbd98c58f9a6da013921260cab385e` (the Hugging Face `lfs.oid`),
+was verified before the `.part` file was renamed. It is the first launcher added on 0.11.0.
 
 ## basalt/qwen38-flash-next-iq3xxs-200k-reason-no.cmd
 
@@ -1261,3 +1270,148 @@ median prompt processing took 4.41 s vs 3.54 s, but the whole response still too
 11.66 s vs 15.22 s. Both modes passed 16/16 deterministic checks (eight short tasks, two seeds),
 with no truncation on those tasks. This does not establish quality equivalence or measure speed
 with a full 512k window.
+
+## basalt/muse-glimmer-nvfp4-256k-reason-xhigh.cmd
+
+Starts Meta's Muse Glimmer 1.5 30B with `muse-glimmer-nvfp4-256k-reason-xhigh.json` and
+`serve_reason-xhigh.py`, so thinking is forced on at the template's deepest level, `xhigh` (a
+reasoning strength of 512), regardless of what a client asks. It is the first launcher for this
+pack, and its configuration is what the model guide of 0.11.0 names: until the first start below
+nothing in this section is a measurement on this stand.
+
+The pack is `Muse-Glimmer-1.5-30B-NVFP4.basalt` (19,307,681,408 bytes, 17.98 GiB, SHA-256
+verified above), from `jesdga/Muse-Glimmer-1.5-Basalt`. It is a repack of Meta's NVFP4 release
+`meta-models/Muse-Glimmer-1.5-30B-NVFP4` (revision `10be8b0abc62ea899ac715f7d9ad29517b203604`)
+and its drafter (`meta-models/Muse-Glimmer-1.5-30B-NVFP4-assistant`, revision
+`29586efd3008f8df8f0c6fd573ec283e3cd85e43`), rounded nothing again: one file holds the weights,
+the tokenizer and chat format, the vision tower and the release's DFlash 2 drafter. The model
+runs the `museglimmer` architecture, which Basalt 0.10.0 added: dense, 52 layers, hidden size
+6,656, 32 query heads with 2 key/value heads of 128, a native context of 1,048,576. Every fourth
+layer (3, 7, ..., 51) attends every position; the other 39 attend a window of 2,048. The model
+card's distance to the BF16 model is its author's figure, not a stand measurement: mean KLD
+0.0493, top-1 agreement 93.09% over 417 conversations with `--kv int8`.
+
+The settings are the ones `docs/models/museglimmer.md` and `docs/models/models.json` of 0.11.0
+name; the Mistral launchers are the pattern for the form, not for the keys.
+
+**Two cards, `gpu 0,1` with `gpu-mode split`, GPU 0 main.** A dense model has no experts to lend,
+so `peer` is refused for it, and `tensor` is scoped to Qwen4-35B-A3B and Mistral 5 Nano. The
+pack's 14.6 GiB of weights and its 1.74 GiB drafter do not fit one 16 GB card beside the
+embedding and the head; the guide names two 16 GB cards as the split's use. Without `gpu-share`
+the main card takes every layer it has room for at the context and GPU 1 the rest. The split's
+tokens and logits are bitwise those of one card at every `--kv`.
+
+`max-context` is 262144 (256 × 1024, as the Flash-Next 256K launchers), the context
+`models.json` recommends for the model. 1,048,576 is native, so nothing is scaled. `kv` is
+`int8`, one of the two values `models.json` recommends and the one the author's quality table is
+measured with: 6.9 KiB a position on the 13 global layers, so the whole window is about 1.7 GiB,
+beside the window rings of the 39 window layers (156 MiB with fp16; `int8` and `fp8` quantize
+those too). The model's other values are `fp16` (its default, 13 KiB a position) and `nvfp4`
+(3.7 KiB, Meta's recipe for the release).
+
+`spec 16` is the pack's own default with a drafter (five drafter layers draft a block of 16
+tokens in one pass, and the target checks the drafts), repeated to keep the file
+self-describing. `vision dynamic` is the only image mode this model has: the tower is staged in
+page-locked RAM and streams in while a request's pictures are encoded. Video stays off because
+no FFmpeg DLLs sit beside `basalt.exe`.
+
+`reasoning-effort xhigh` is the template's deepest level. The template takes `low`, `medium`,
+`high` and `xhigh` (reasoning strengths of 8, 32, 256 and 512) and has no switch that turns the
+reasoning off: `max` is `xhigh`, `none` and `minimal` are `low`. `serve_reason-no.py` therefore
+cannot switch thinking off for this model either; it renders `low` and the model still opens its
+reasoning message. Claude Code's `thinking: {"type": "adaptive"}` would bypass the JSON key, so
+the wrapper is what guarantees the level. For `low` use `serve_reason-low.py` and for `medium`
+`serve_reason-medium.py`; no launcher for those levels exists.
+
+`fit-max-tokens` clamps a client's `max_tokens` instead of refusing the request with a 400;
+Claude Code sends 32768 on every request, and the 229376/32768 pair is below the 262144 window.
+`ram-reserve-mib 4096`, `stall-seconds 120`, `prompt-cache 6` and `prompt-cache-root 2048`
+follow the other launchers.
+
+Deliberately absent:
+
+- `max-running`: omitted, so one slot (the default since 0.7.2).
+- `vram-reserve-mib` and `peer-reserve-mib`: the model's own defaults stay.
+- The sampling keys: the pack carries its own settings, so a request that leaves a field out
+  gets those. The start line prints them.
+- `resident-experts`, `ple-io`, `expert-profile-save`, `prefill`, `drafter` and
+  `suffix-draft`: the configuration reference scopes them to the MoE packs, to Qwen4-35B-A3B or
+  to Flash-Next, and the pack has only the DFlash 2 drafter.
+- The lossy `route-tail-skip`, `route-prior` and `relaxed-drafting`: `data/flags.toml` lists
+  them for other models, and no sweep of them exists on this pack.
+
+The alias is `muse-glimmer-1.5`, so a client ID is independent of the effort level and of
+Meta's raw name. One server at a time: port 8080 and both cards, and `basalt-bench` starts its
+own engine, so the launcher must be stopped first. Token totals go to
+`logs/basalt/muse-glimmer-256k-reason-xhigh.totals.json`. The engine log is
+`logs/basalt/<hash>/engine.log`, keyed by the model file.
+
+Checks that load no model, 2026-12-26, on engine 0.11.0 (`basalt --version` prints
+`v0.11.0 (14a54d7236)`): `basalt config check` accepted the file silently and `basalt doctor`
+reported `no problems found` (its one warning is the absent FFmpeg, so video is off).
+
+**First start, 2026-12-26, on engine 0.11.0** (`/v1/status` `engine: "0.11.0"`), the first
+start of this pack. Before it, the dry run
+
+```
+bin\basalt.exe --model C:\Basalt\models\Muse-Glimmer-1.5-30B-NVFP4.basalt --gpu 0,1 --gpu-mode split ^
+    --kv int8 --max-context 262144 --spec 16 --vision --gpu-plan
+```
+
+loaded nothing and answered `mode: "split"`, `verdict: "fits"`: card 0 `main` with 12,175,841,000
+bytes of weights, card 1 `split` with 6,036,820,640. Its `largest_context` is 1,048,576 for
+`int8`, `fp8` and `nvfp4` and 724,992 for `fp16`, so the whole native window fits this split at
+`int8`; the launcher keeps 262144, the context `models.json` recommends.
+
+Loaded in 3.6 s, with the pack still in the OS page cache after the download. The summary line
+prints `ctx=262144 kv=int8 verify-window=16 temp=1.0 top_p=0.95 top_k=64 vision=gpu0` (so the
+pack's own sampling is temperature 1.0, top-p 0.95, top-k 64), then `loaded 16.3GiB 3.6s
+cuda0=11.0GiB cuda1=5.3GiB`. What the engine log says, in its words:
+
+```
+gpus: split; RTX 5060 Ti (nvidia-smi 0) main; RTX 5060 Ti (nvidia-smi 1) split (main card first)
+museglimmer: drafter: DFlash 2, 5 layers, blocks of 16, 1.74 GiB on the card as the release stores it
+museglimmer: image encoder: 1.62 GiB staged in page-locked RAM (its kernels' 66 MiB inside the card's spare), a request's pictures take 0.72 GiB of the card while they are read, 0.50 GiB of it lent by the prompt path's buffers
+museglimmer: weights: 16.33 GiB of NVFP4 as the release stores them over 2 cards; context 262144 x 1 sessions
+museglimmer: KV pool: 10.07 GiB over the cards for the running slots' logits (106 MiB each at least), rings and cells, 499641 positions in all (6.9 KiB each)
+gpus: RTX 5060 Ti layers 0-30, embedding, head, image encoder's room; RTX 5060 Ti layers 31-51
+serve: checkpoint pool: 9 checkpoints of 41.4 MiB and one for a save, 414 MiB page-locked
+serve: 2960 MiB of VRAM free with everything loaded
+```
+
+The cut falls after layer 30: the main card holds 31 layers, the embedding, the head and the
+drafter, the second card layers 31-51. The pool backs 499,641 positions, so one conversation of
+the whole 262144 fits with room for another. The launcher's console printed no `dropped` line
+and no warning.
+
+Three requests through `/v1/chat/completions`, one at a time, each with `max_tokens 4096` and
+the pack's own sampling:
+
+| prompt | generated (reasoning) | tg | drafts accepted | dl | ttft |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 159 tokens (159 read), "Reply with exactly the word: ready" | 58 (48) | 47.9 t/s | 51 of 191 (27 %) | 3.9 | 0.9 s |
+| 172 tokens, a Python function to merge two sorted lists | 691 (579) | 97.0 t/s | 536 of 1580 | - | 0.4 s |
+| the same request again, 170 of 172 tokens reused | 743 (636) | 94.7 t/s | 568 of 1215 | - | 0.3 s |
+
+All three ended `finish=stop` with a `reasoning_content` block and a `content` (`ready` the
+first time, a `merge_sorted` function the third), so `xhigh` is active through the wrapper. The
+second prompt was read at 386 tok/s. These are three short prompts, not a benchmark: the first
+request also paid the warm-up (219 tok/s over 0.7 s, 47.9 t/s). `/health` reported `loaded: true`
+at `max_context 262144`; `/v1/status` showed `context.max_positions 262144`, one serving slot,
+`vision` enabled and available, `reasoning.supported_efforts ["xhigh"]` with
+`default_effort "xhigh"` (the wrapper's pin, as with Mistral's `["high"]`) and
+`input_modalities ["text", "image"]`. nvidia-smi showed 12,392 MiB on GPU 0 and 6,278 MiB on
+GPU 1 with the model idle, RAM at 16.3 of 95.7 GiB. The engine log is
+`logs/basalt/fce2ba4b3a6d801c/engine.log`; the totals file holds the three requests (503 prompt
+tokens, 1,492 written).
+
+**PCIe replays in this split.** `nvidia-smi -q` `Replays Since Reset` stayed 0 on GPU 0. On
+GPU 1 it read 146 after the first request, 169 before the third and 182 after it: the second
+request added 23 and the third 13, so in split mode the second card's link retransmits, where
+the Mistral 5 Nano runs above ended at 0/0. That counter is 16 bits and GPU 1's has rolled
+over nine times, so its value before this start is not known; the growth is what was measured.
+Whether the replays cost anything was not measured.
+
+Not run: an image, a tool call, a long prompt, more than one slot, and a comparison with
+another context or KV value. The server was then force-stopped (its `python.exe` and `basalt.exe`
+ended): port 8080 was free and both cards back at 0 MiB.
