@@ -60,7 +60,7 @@ class Arm:
         config = json.loads(self.config.read_text(encoding="utf-8"))
         entry = config["models"][0]
         for where, key, value in self.overrides:
-            block = config["engine"] if where == "engine" else entry
+            block = entry if where == "model" else config.setdefault(where, {})
             if value is None:
                 block.pop(key, None)
             else:
@@ -73,7 +73,7 @@ class Arm:
         """The keys whose declared value differs from another arm's, with both values."""
         mine, theirs = self.describe(), other.describe()
         out = []
-        for block in ("engine",):
+        for block in ("engine", "server"):
             keys = sorted(set(mine.get(block, {})) | set(theirs.get(block, {})))
             out += [{"key": f"{block}.{k}", "a": theirs.get(block, {}).get(k), "b": mine.get(block, {}).get(k)}
                     for k in keys if mine.get(block, {}).get(k) != theirs.get(block, {}).get(k)]

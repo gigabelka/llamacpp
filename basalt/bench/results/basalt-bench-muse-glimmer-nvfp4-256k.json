@@ -1,0 +1,132 @@
+{
+ "schemaVersion": 1,
+ "kind": "basalt-bench-aggregate",
+ "measuredAt": "2026-12-26",
+ "engine": {
+  "version": "0.11.0 (14a54d7236)",
+  "binary": "bin/basalt-bench.exe of C:/Basalt/basalt-v0.11.0-windows-x64"
+ },
+ "command": "basalt-bench --model Muse-Glimmer-1.5-30B-NVFP4.basalt --gpu 0,1 --gpu-mode split --max-context 262144 --seed 1 {EXTRA} -t conv,struct,prose -p 16384,65536,131072 -o json",
+ "pack": {
+  "file": "Muse-Glimmer-1.5-30B-NVFP4.basalt",
+  "bytes": 19307681408,
+  "sha256": "81e22de281e86879333edc91f5a0b1c9e0bbd98c58f9a6da013921260cab385e"
+ },
+ "arms": {
+  "spec16-int8 (the launcher)": {
+   "spec": 16,
+   "kv": "int8",
+   "runs": [
+    "spec16-a",
+    "spec16-b"
+   ]
+  },
+  "spec8-int8": {
+   "spec": 8,
+   "kv": "int8",
+   "runs": [
+    "spec8"
+   ]
+  },
+  "spec0-int8 (the floor)": {
+   "spec": 0,
+   "kv": "int8",
+   "runs": [
+    "spec0"
+   ]
+  },
+  "spec16-fp16": {
+   "spec": 16,
+   "kv": "fp16",
+   "runs": [
+    "kvfp16-a",
+    "kvfp16-b"
+   ]
+  }
+ },
+ "decode": {
+  "tg conv": {
+   "spec16-a": 68.32,
+   "spec16-b": 68.89,
+   "spec8": 67.39,
+   "spec0": 27.1,
+   "kvfp16-a": 71.61,
+   "kvfp16-b": 71.65
+  },
+  "tg struct": {
+   "spec16-a": 313.65,
+   "spec16-b": 313.62,
+   "spec8": 172.22,
+   "spec0": 26.81,
+   "kvfp16-a": 305.39,
+   "kvfp16-b": 304.85
+  },
+  "tg prose": {
+   "spec16-a": 52.51,
+   "spec16-b": 52.5,
+   "spec8": 52.0,
+   "spec0": 27.14,
+   "kvfp16-a": 50.16,
+   "kvfp16-b": 50.04
+  }
+ },
+ "acceptancePct": {
+  "tg conv": {
+   "spec16-a": 34.76,
+   "spec16-b": 29.28,
+   "spec8": 32.2,
+   "spec0": 0,
+   "kvfp16-a": 29.9,
+   "kvfp16-b": 29.92
+  },
+  "tg struct": {
+   "spec16-a": 98.42,
+   "spec16-b": 98.06,
+   "spec8": 98.7,
+   "spec0": 0,
+   "kvfp16-a": 95.8,
+   "kvfp16-b": 95.54
+  },
+  "tg prose": {
+   "spec16-a": 24.26,
+   "spec16-b": 24.18,
+   "spec8": 24.29,
+   "spec0": 0,
+   "kvfp16-a": 23.83,
+   "kvfp16-b": 23.71
+  }
+ },
+ "prefillTps": {
+  "pp16384": {
+   "spec16-a": 3321.82,
+   "spec16-b": 3321.82,
+   "spec8": 3317.83,
+   "spec0": 3495.14,
+   "kvfp16-a": 3339.93,
+   "kvfp16-b": 3331.86
+  },
+  "pp65536": {
+   "spec16-a": 2339.26,
+   "spec16-b": 2338.67,
+   "spec8": 2337.34,
+   "spec0": 2422.76,
+   "kvfp16-a": 2363.83,
+   "kvfp16-b": 2356.46
+  },
+  "pp131072": {
+   "spec16-a": 1677.33,
+   "spec16-b": 1676.32,
+   "spec8": 1675.89,
+   "spec0": 1721.33,
+   "kvfp16-a": 1700.87,
+   "kvfp16-b": 1696.06
+  }
+ },
+ "reading": {
+  "windowFloorTps": 27.1,
+  "spec8Against16StructPct": -45.1,
+  "kvFp16ConvAgainstInt8Pct": 4.4,
+  "kvFp16ProseAgainstInt8Pct": -4.6,
+  "note": "one cold engine per run; conv and prose are sampled, so their texts and acceptance differ between runs"
+ }
+}

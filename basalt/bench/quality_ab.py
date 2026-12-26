@@ -343,8 +343,8 @@ def new_doc(stage, args, suite, arms, blocks):
                   "wrapper": a.wrapper.name, "wrapperSha256": sha256_file(a.wrapper), "overrides": a.overrides,
                   "request": a.request, "effective": {}} for a in arms],
         "cases": qc.case_index(suite["cases"]), "rows": [],
-        "essential": list(live.ESSENTIAL), "verification": "unverified",
-        "diagnostics": {"dir": _rel(workdir)},
+        "essential": list(live.essential()), "verification": "unverified",
+        "diagnostics": {"dir": _rel(workdir), "notApplicable": list(live.NOT_APPLICABLE)},
         "coverage": {"planned": sum(len(b.requests) for b in blocks), "done": 0, "notRun": []},
         "_dir": workdir, "_path": None, "_arms": arms, "_cases": {c["caseId"]: c for c in suite["cases"]},
         "_done": set(), "_probes": [None, "low", "medium", "xhigh"] if stage == "B0" else [live.WRAPPER_EFFORT.get(a.wrapper.name) for a in arms],
@@ -448,6 +448,7 @@ def main(argv=None):
         import quality_smoke
         return quality_smoke.main(args)
     config = live.load_config(args.candidate or args.baseline)
+    live.bind(args.baseline)
     if stage == "B3-thinking" and not args.candidate_wrapper:
         args.candidate_wrapper = str(live.BASE_WRAPPER.with_name("serve_reason-low.py"))
     common = list(COLD_CONFIG if args.cold else [])
@@ -457,8 +458,8 @@ def main(argv=None):
         common.append(("engine", "reproducible", True))
     changes = args.set or defaults.get(stage, [])
     overrides = [live.parse_set(item, config) for item in changes]
-    a = qp.Arm("A", "baseline", Path(args.baseline).stem.replace("qwen38-flash-next-", ""), args.baseline, args.baseline_wrapper, common)
-    b = qp.Arm("B", "candidate", ", ".join(changes) or Path(args.candidate or args.baseline).stem.replace("qwen38-flash-next-", ""),
+    a = qp.Arm("A", "baseline", Path(args.baseline).stem, args.baseline, args.baseline_wrapper, common)
+    b = qp.Arm("B", "candidate", ", ".join(changes) or Path(args.candidate or args.baseline).stem,
                args.candidate or args.baseline, args.candidate_wrapper or args.baseline_wrapper, overrides + common)
     suite = qp.identity_suite() if stage in qp.IDENTITY_STAGES else qp.load_suite(args.suite)
     strata = ("greedy", "seeded") if stage == "B1" else ("greedy",)

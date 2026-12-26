@@ -631,6 +631,51 @@ class Harness(unittest.TestCase):
         self.assertTrue(plan["totalEstimateMinutes"] > 0)
 
 
+class Target(unittest.TestCase):
+    """What `bind` changes for a pack that is not the default one: its window and the keys the engine refuses for it."""
+
+    def setUp(self):
+        self.saved = (live.PACK, live.MAX_CONTEXT, live.NOT_APPLICABLE)
+
+    def tearDown(self):
+        live.PACK, live.MAX_CONTEXT, live.NOT_APPLICABLE = self.saved
+
+    def test_bind_takes_the_pack_and_the_window_of_the_baseline(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "muse.json"
+            path.write_text(json.dumps({"models": [{"model": "C:/Basalt/models/Muse-Glimmer-1.5-30B-NVFP4.basalt",
+                                                    "max-context": 131072}]}), encoding="utf-8")
+            live.bind(path)
+            self.assertEqual((live.PACK.name, live.MAX_CONTEXT), ("Muse-Glimmer-1.5-30B-NVFP4.basalt", 131072))
+            self.assertEqual(live.NOT_APPLICABLE, ("suffix-draft", "prefill"))
+            self.assertEqual([k for k in live.essential() if k in ("suffix-draft", "prefill", "spec")], ["spec"])
+            fields = live.effective({"models": [{}], "engine": {}}, [], "serve_reason-xhigh.py", "")
+            self.assertEqual([k for k in ("suffix-draft", "prefill") if k in fields], [])
+            live.bind(live.BASE_CONFIG)
+            self.assertEqual((live.NOT_APPLICABLE, live.MAX_CONTEXT), ((), 262144))
+            self.assertIn("suffix-draft", live.essential())
+
+    def test_the_muse_console_line_and_template_verify_the_effort_and_the_window(self):
+        console = "[server] muse-glimmer-1.5 ctx=262144 kv=int8 verify-window=16 temp=1.0 top_p=0.95 top_k=64 vision=gpu0\n"
+        probe = "<|start|>system<|message|>Reasoning strength: 512."
+        fields = live.effective({"models": [{}], "engine": {}}, [{"max_context": 262144, "kv": "int8"}],
+                                 "serve_reason-xhigh.py", probe, console)
+        self.assertEqual((fields["spec"]["value"], fields["spec"]["source"]), (16, "console"))
+        self.assertEqual((fields["temperature"]["value"], fields["top-k"]["value"]), (1.0, 64))
+        self.assertEqual((fields["reasoning-effort"]["value"], fields["template-effort"]["verified"]), ("xhigh", True))
+
+    def test_a_server_key_is_placed_in_the_server_block(self):
+        config = live.load_config(live.BASE_CONFIG)
+        self.assertEqual(live.parse_set("server.thinking-temperature=0.8", config), ("server", "thinking-temperature", 0.8))
+        base = qp.Arm("A", "baseline", "a", live.BASE_CONFIG, live.BASE_WRAPPER)
+        arm = qp.Arm("B", "candidate", "b", live.BASE_CONFIG, live.BASE_WRAPPER, [("server", "thinking-temperature", 0.8)])
+        self.assertEqual(arm.describe()["server"]["thinking-temperature"], 0.8)
+        self.assertEqual(arm.factors(base), [{"key": "server.thinking-temperature", "a": None, "b": 0.8}])
+        with tempfile.TemporaryDirectory() as tmp:
+            written = live.write_config(config, [("server", "thinking-temperature", 0.8)], Path(tmp) / "c.json")
+            self.assertEqual(written["server"]["thinking-temperature"], 0.8)
+
+
 def _capture(fn):
     import io
     import contextlib

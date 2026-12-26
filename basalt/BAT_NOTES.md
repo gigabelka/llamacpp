@@ -1000,7 +1000,82 @@ start's lossy warning and the measured throughput carry the flag evidence instea
 server at a time: port 8080 and both cards must be free before a run. The server starts from the harness's own
 `INSTALL`, the 0.11.0 install.
 
-## basalt/bench/results/basalt-bench-nvfp4-dq6k-256k-reason-low.json
+## basalt/bench/speed_sweep.py
+
+Standard-library A/B of one launcher's configurations on speed, one arm at a time, built on the quality harness's
+client, preflight, session and configuration helpers (`quality_live.py`); like `quality_ab.py` and
+`route_tail_skip.py` it starts one server at a time on port 8080 with both cards, from a temporary copy of the
+launch configuration under `logs/speed-sweep/`, stops only what it started, and refuses a busy stand. `live.bind()`
+takes the pack, the window and the engine-refused keys from the `--config` file, so the same script drives the Muse
+Glimmer and the Flash-Next launchers. `--arms` names a group of its table (`engine`: placement and KV arms; 
+`sampling`: temperature, top-p, top-k and thinking-temperature arms) or writes one arm out
+(`name=key=value;key=value`, the overrides as `quality_ab.py --set` spells them); `--only` keeps named arms;
+`--identity` adds twelve greedy prompts whose token streams are compared with the baseline's (the tracked document
+holds hashes, never the text). Every chosen arm runs once per round and a `baseline-end` arm closes the sweep, so a
+drift of the stand shows against the baseline's own first rounds; each round starts its own server and takes about
+three minutes. The verdict `faster` needs the arm's worst round above the baseline's best round;
+`no_difference_detected` is the honest third answer. The budget ledger (`logs/speed-sweep/budget.json`) is
+cumulative like the quality harness's: a round that does not fit is left as `not_run(budget)`, and a one-off run
+passes its own `--ledger`.
+
+```
+python -I basalt\bench\speed_sweep.py --dry-run --arms engine
+python -I basalt\bench\speed_sweep.py --arms engine --rounds 2 --identity
+python -I basalt\bench\speed_sweep.py --arms sampling --rounds 2 --results logs\speed-sweep\sweep-sampling.json
+```
+
+## basalt/bench/results/basalt-bench-muse-glimmer-nvfp4-256k.json
+
+The aggregate of six `basalt-bench` runs of this launcher's configuration, 2026-12-26, engine 0.11.0: `--gpu 0,1
+--gpu-mode split --max-context 262144 --seed 1 -t conv,struct,prose -p 16384,65536,131072`, one cold engine per
+run, raw runs and engine logs under `logs/basalt-bench-muse/` (gitignored). Decode tok/s:
+
+| arm | conversation | structured | prose |
+| --- | ---: | ---: | ---: |
+| `spec 16`, `kv int8` (the launcher, two runs) | 68.3 / 68.9 | 313.7 / 313.6 | 52.5 / 52.5 |
+| `spec 8`, `kv int8` | 67.4 | 172.2 | 52.0 |
+| `spec 0`, `kv int8` (the floor) | 27.1 | 26.8 | 27.1 |
+| `spec 16`, `kv fp16` (two runs) | 71.6 / 71.6 | 305.4 / 304.9 | 50.2 / 50.0 |
+
+The drafter is everything: without it the pack writes 27 tok/s, so the verify window costs about 37 ms and speed is
+acceptance. `spec 8` halves structured output against `spec 16` (172 against 314), so the pack's own window of 16
+stays. `kv fp16` is mixed and slower overall: +4.8 % conversation, −2.8 % structured, −4.4 % prose, against int8 —
+the launcher keeps int8, the value the author's quality table is measured with. Prefill: 3,320–3,334 tok/s at 16K,
+2,337–2,364 at 64K, 1,676–1,701 at 131K; conversation acceptance 29.3–34.8 %, structured 98.1–98.7 %, prose
+24.2–24.3 % (conv and prose are sampled, so their texts differ between runs).
+
+## basalt/bench/results/speed-sweep-muse-glimmer-nvfp4-256k.json
+
+The aggregate of the speed sweeps of this launcher's neighbouring configurations, 2026-12-26, engine 0.11.0, one
+server per round through `speed_sweep.py` (three coding prompts, a conversation, a prose and a JSON prompt each
+round; full per-row documents with hashes but no reply text stay under `logs/speed-sweep/`, gitignored). The
+`engine` arms (two rounds each, plus the twelve greedy identity prompts) all land within ±0.5 % of the baseline's
+71.0 tok/s — `share-1-1` 71.2, `gpu-1-0` 71.2, `pool-full` 71.3, `baseline-end` 71.4 — and none takes the verdict
+`faster`; `kv-fp16` is `slower` at −1.7 %. This is the 37 ms verify window of the bench above speaking: no
+placement or KV change moves acceptance, so nothing moves speed.
+
+The `sampling` arms (two rounds each against the same workload):
+
+| arm | tok/s | vs base | verdict | tok/window | acceptance |
+| --- | ---: | ---: | --- | ---: | ---: |
+| baseline | 71.2 | — | — | 3.18 | 0.32 |
+| top-p 0.8 | 78.1 | +9.9 % | faster | 3.50 | 0.35 |
+| temperature 0.6 | 72.2 | +1.6 % | faster | 3.24 | 0.31 |
+| top-k 20 | 71.3 | +0.2 % | no difference | 3.18 | 0.30 |
+| temperature 0.6 + top-p 0.8 | 71.1 | 0.0 % | no difference | 3.18 | 0.31 |
+| temperature 0.8 | 69.9 | −1.7 % | slower | 3.13 | 0.31 |
+| thinking-temperature 0.8 | 69.2 | −2.7 % | slower | 3.10 | 0.30 |
+| thinking-temperature 0.6 | 71.2 | +0.2 % | no difference | 3.20 | 0.31 |
+
+A third round of top-p 0.8 on a fresh server confirmed it: 78.8 tok/s against a closing baseline of 71.0, verdict
+`faster` again — its three rounds (78.1, 78.1, 78.8) sit wholly above every baseline round (70.9–71.4). The
+mechanism is the pack's own sampling (temperature 1.0, top-p 0.95, top-k 64): cutting the tail at top-p 0.8 raises
+draft acceptance, and on this pack acceptance is speed. Temperature 0.6 alone helps little, and combined with
+top-p 0.8 it gives the gain back. None of this is adopted: a sampling change alters the distribution the model
+writes from, so it needs the quality A/B (`quality_ab.py --stage B2 --cold --set top-p=0.8`, about 1.6 h) before
+it can go into a launcher, and that A/B has not run. The greedy identity check also found the baseline giving
+different tokens on some of its twelve prompts between its own server starts (as in B1 on Flash-Next), so the
+identity counts are against the baseline's set of answers, not one answer.
 
 The standard built-in benchmark (`bin\basalt-bench.exe`; there is no `basalt bench`
 subcommand) on the NVFP4-DQ6_K pack, 2026-12-04, run from
@@ -1412,6 +1487,11 @@ the Mistral 5 Nano runs above ended at 0/0. That counter is 16 bits and GPU 1's 
 over nine times, so its value before this start is not known; the growth is what was measured.
 Whether the replays cost anything was not measured.
 
-Not run: an image, a tool call, a long prompt, more than one slot, and a comparison with
-another context or KV value. The server was then force-stopped (its `python.exe` and `basalt.exe`
-ended): port 8080 was free and both cards back at 0 MiB.
+Not run: an image, a tool call, more than one slot, and the quality A/B of a sampling arm. Measured on 2026-12-26,
+engine 0.11.0: the standard bench and the speed sweep of this launcher's neighbouring configurations
+(`basalt/bench/results/basalt-bench-muse-glimmer-nvfp4-256k.json`,
+`basalt/bench/results/speed-sweep-muse-glimmer-nvfp4-256k.json`, the sections above and below). In short: the
+drafter is everything (27 tok/s without it, the verify window about 37 ms), `spec 16` and `kv int8` are the right
+picks, no placement or KV arm of the sweep is faster, and the one real lever found is the sampling policy, whose
+best arm (top-p 0.8, +9.9 %) is not adopted because its quality A/B has not run. The server was then force-stopped:
+port 8080 was free and both cards back at 0 MiB.

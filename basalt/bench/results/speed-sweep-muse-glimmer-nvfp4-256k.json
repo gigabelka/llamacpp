@@ -1,0 +1,420 @@
+{
+ "schemaVersion": 1,
+ "kind": "speed-sweep-aggregate",
+ "measuredAt": "2026-12-26",
+ "engine": {
+  "version": "0.11.0 (14a54d7236)",
+  "binarySha256": "f9607dbf2e8f905bdaba8405bfe109c1b00009e17519738dc77a17f850c22fb6"
+ },
+ "pack": {
+  "file": "Muse-Glimmer-1.5-30B-NVFP4.basalt",
+  "path": "C:\\Basalt\\models\\Muse-Glimmer-1.5-30B-NVFP4.basalt",
+  "bytes": 19307681408,
+  "sha256": "81e22de281e86879333edc91f5a0b1c9e0bbd98c58f9a6da013921260cab385e"
+ },
+ "stand": {
+  "cpu": "AMD Ryzen 9 9950X 16-Core Processor",
+  "ramGiB": 95.7,
+  "ramFreeGiB": 82.9,
+  "gpus": [
+   {
+    "index": 0,
+    "name": "NVIDIA GeForce RTX 5060 Ti",
+    "usedMiB": 0,
+    "totalMiB": 16311,
+    "utilPct": 0
+   },
+   {
+    "index": 1,
+    "name": "NVIDIA GeForce RTX 5060 Ti",
+    "usedMiB": 0,
+    "totalMiB": 16311,
+    "utilPct": 0
+   }
+  ],
+  "driver": "617.42",
+  "os": "Windows 11",
+  "engineInstall": "C:\\Basalt\\basalt-v0.11.0-windows-x64"
+ },
+ "wrapper": {
+  "name": "serve_reason-xhigh.py",
+  "sha256": "079fc58c44cf3afe0da3a6de229fa0b3a27b66fdb81cb3872819909a8e1fa253"
+ },
+ "config": "basalt\\muse-glimmer-nvfp4-256k-reason-xhigh.json",
+ "workload": "per round, one server: warm-up, three coding prompts (2048 tokens), a conversation, a prose and a JSON prompt (1024/1024/512), a cold ~33K-token turn and its follow-up; the engine arms also ran twelve greedy prompts (512 tokens) for token identity. One round takes about three minutes. Full per-row documents (hashes, no reply text) stay under logs/speed-sweep/.",
+ "engineArms": {
+  "baseline": {
+   "rounds": 2,
+   "allDecodeTps": [
+    70.9,
+    71.1
+   ],
+   "tokensPerWindow": [
+    3.182,
+    3.181
+   ],
+   "acceptance": [
+    0.3169,
+    0.3193
+   ],
+   "coldPrefillTps": 3147.2,
+   "overrides": [],
+   "medianDecodeTps": 71.0,
+   "deltaPctVsBaseline": -0.1,
+   "verdict": "no_difference_detected",
+   "identity": {
+    "prompts": 12,
+    "baselineAgreesWithItself": false,
+    "sameTokens": 12,
+    "sameText": 12
+   }
+  },
+  "kv-fp16": {
+   "rounds": 2,
+   "allDecodeTps": [
+    69.62,
+    70.22
+   ],
+   "tokensPerWindow": [
+    3.124,
+    3.152
+   ],
+   "acceptance": [
+    0.3127,
+    0.3095
+   ],
+   "coldPrefillTps": 3162.5,
+   "overrides": [
+    "model.kv=fp16"
+   ],
+   "medianDecodeTps": 69.92,
+   "deltaPctVsBaseline": -1.7,
+   "verdict": "slower",
+   "identity": {
+    "prompts": 12,
+    "baselineAgreesWithItself": false,
+    "sameTokens": 0,
+    "sameText": 0
+   }
+  },
+  "share-1-1": {
+   "rounds": 2,
+   "allDecodeTps": [
+    71.19,
+    71.11
+   ],
+   "tokensPerWindow": [
+    3.186,
+    3.182
+   ],
+   "acceptance": [
+    0.3114,
+    0.3202
+   ],
+   "coldPrefillTps": 3132.5,
+   "overrides": [
+    "model.gpu-share=1,1"
+   ],
+   "medianDecodeTps": 71.15,
+   "deltaPctVsBaseline": 0.1,
+   "verdict": "no_difference_detected",
+   "identity": {
+    "prompts": 12,
+    "baselineAgreesWithItself": false,
+    "sameTokens": 10,
+    "sameText": 10
+   }
+  },
+  "gpu-1-0": {
+   "rounds": 2,
+   "allDecodeTps": [
+    71.04,
+    71.34
+   ],
+   "tokensPerWindow": [
+    3.178,
+    3.19
+   ],
+   "acceptance": [
+    0.3179,
+    0.3229
+   ],
+   "coldPrefillTps": 3153.25,
+   "overrides": [
+    "model.gpu=1,0"
+   ],
+   "medianDecodeTps": 71.19,
+   "deltaPctVsBaseline": 0.1,
+   "verdict": "no_difference_detected",
+   "identity": {
+    "prompts": 12,
+    "baselineAgreesWithItself": false,
+    "sameTokens": 12,
+    "sameText": 12
+   }
+  },
+  "pool-full": {
+   "rounds": 2,
+   "allDecodeTps": [
+    71.26,
+    71.24
+   ],
+   "tokensPerWindow": [
+    3.19,
+    3.186
+   ],
+   "acceptance": [
+    0.3127,
+    0.323
+   ],
+   "coldPrefillTps": 3149.55,
+   "overrides": [
+    "model.kv-pool=full"
+   ],
+   "medianDecodeTps": 71.25,
+   "deltaPctVsBaseline": 0.2,
+   "verdict": "no_difference_detected",
+   "identity": {
+    "prompts": 12,
+    "baselineAgreesWithItself": false,
+    "sameTokens": 10,
+    "sameText": 10
+   }
+  },
+  "baseline-end": {
+   "rounds": 1,
+   "allDecodeTps": [
+    71.4
+   ],
+   "tokensPerWindow": [
+    3.195
+   ],
+   "acceptance": [
+    0.3175
+   ],
+   "coldPrefillTps": 3149.1,
+   "overrides": [],
+   "medianDecodeTps": 71.4,
+   "deltaPctVsBaseline": 0.6,
+   "verdict": "faster",
+   "identity": {
+    "prompts": 12,
+    "baselineAgreesWithItself": false,
+    "sameTokens": 10,
+    "sameText": 10
+   }
+  }
+ },
+ "samplingArms": {
+  "baseline": {
+   "rounds": 2,
+   "allDecodeTps": [
+    71.23,
+    71.1
+   ],
+   "tokensPerWindow": [
+    3.188,
+    3.181
+   ],
+   "acceptance": [
+    0.3154,
+    0.3191
+   ],
+   "coldPrefillTps": 3150.05,
+   "overrides": [],
+   "medianDecodeTps": 71.16,
+   "deltaPctVsBaseline": 0.1,
+   "verdict": "no_difference_detected"
+  },
+  "t0.8": {
+   "rounds": 2,
+   "allDecodeTps": [
+    70.38,
+    69.37
+   ],
+   "tokensPerWindow": [
+    3.148,
+    3.111
+   ],
+   "acceptance": [
+    0.3226,
+    0.3012
+   ],
+   "coldPrefillTps": 3148.9,
+   "overrides": [
+    "engine.temperature=0.8"
+   ],
+   "medianDecodeTps": 69.88,
+   "deltaPctVsBaseline": -1.7,
+   "verdict": "slower"
+  },
+  "t0.6": {
+   "rounds": 2,
+   "allDecodeTps": [
+    72.77,
+    71.71
+   ],
+   "tokensPerWindow": [
+    3.264,
+    3.217
+   ],
+   "acceptance": [
+    0.3189,
+    0.3095
+   ],
+   "coldPrefillTps": 3148.45,
+   "overrides": [
+    "engine.temperature=0.6"
+   ],
+   "medianDecodeTps": 72.24,
+   "deltaPctVsBaseline": 1.6,
+   "verdict": "faster"
+  },
+  "t0.6-p0.8": {
+   "rounds": 2,
+   "allDecodeTps": [
+    71.27,
+    70.86
+   ],
+   "tokensPerWindow": [
+    3.196,
+    3.173
+   ],
+   "acceptance": [
+    0.3119,
+    0.3162
+   ],
+   "coldPrefillTps": 3148.0,
+   "overrides": [
+    "engine.temperature=0.6",
+    "engine.top-p=0.8"
+   ],
+   "medianDecodeTps": 71.06,
+   "deltaPctVsBaseline": -0.0,
+   "verdict": "no_difference_detected"
+  },
+  "p0.8": {
+   "rounds": 2,
+   "allDecodeTps": [
+    78.89,
+    77.35
+   ],
+   "tokensPerWindow": [
+    3.539,
+    3.47
+   ],
+   "acceptance": [
+    0.3603,
+    0.3478
+   ],
+   "coldPrefillTps": 3147.85,
+   "overrides": [
+    "engine.top-p=0.8"
+   ],
+   "medianDecodeTps": 78.12,
+   "deltaPctVsBaseline": 9.9,
+   "verdict": "faster"
+  },
+  "k20": {
+   "rounds": 2,
+   "allDecodeTps": [
+    71.42,
+    71.07
+   ],
+   "tokensPerWindow": [
+    3.184,
+    3.17
+   ],
+   "acceptance": [
+    0.306,
+    0.3037
+   ],
+   "coldPrefillTps": 3147.35,
+   "overrides": [
+    "engine.top-k=20"
+   ],
+   "medianDecodeTps": 71.25,
+   "deltaPctVsBaseline": 0.2,
+   "verdict": "no_difference_detected"
+  },
+  "think-t0.8": {
+   "rounds": 2,
+   "allDecodeTps": [
+    69.55,
+    68.81
+   ],
+   "tokensPerWindow": [
+    3.114,
+    3.088
+   ],
+   "acceptance": [
+    0.302,
+    0.2981
+   ],
+   "coldPrefillTps": 3147.25,
+   "overrides": [
+    "server.thinking-temperature=0.8"
+   ],
+   "medianDecodeTps": 69.18,
+   "deltaPctVsBaseline": -2.7,
+   "verdict": "slower"
+  },
+  "think-t0.6": {
+   "rounds": 2,
+   "allDecodeTps": [
+    72.35,
+    70.12
+   ],
+   "tokensPerWindow": [
+    3.246,
+    3.15
+   ],
+   "acceptance": [
+    0.3096,
+    0.3031
+   ],
+   "coldPrefillTps": 3147.15,
+   "overrides": [
+    "server.thinking-temperature=0.6"
+   ],
+   "medianDecodeTps": 71.23,
+   "deltaPctVsBaseline": 0.2,
+   "verdict": "no_difference_detected"
+  },
+  "baseline-end": {
+   "rounds": 1,
+   "allDecodeTps": [
+    70.96
+   ],
+   "tokensPerWindow": [
+    3.184
+   ],
+   "acceptance": [
+    0.3221
+   ],
+   "coldPrefillTps": 3144.9,
+   "overrides": [],
+   "medianDecodeTps": 70.96,
+   "deltaPctVsBaseline": -0.3,
+   "verdict": "slower"
+  }
+ },
+ "p0_8Confirm": {
+  "round": {
+   "allDecodeTps": [
+    78.79
+   ],
+   "tokensPerWindow": 3.55,
+   "acceptance": 0.35
+  },
+  "baselineEndDecodeTps": [
+   70.98
+  ],
+  "reading": "a third round of top-p 0.8 on a fresh server: 78.79 tok/s against a closing baseline of 70.98, verdict faster again"
+ },
+ "conclusion": {
+  "launcherChange": "none",
+  "why": "no engine arm is faster (all within +-0.5% of the baseline; kv fp16 is 1.7% slower); the sampling arm top-p 0.8 is +9.9..+11.0% with verdict faster in three rounds, but a sampling change needs a quality A/B (quality_ab.py --stage B2 --cold --set top-p=0.8, about 1.6 h) before it can go into a launcher, and that A/B has not run",
+  "identityCaveat": "the greedy baseline itself gave different tokens on some of the twelve prompts between its own rounds (as in the B1 stage on Flash-Next), so the identity counts are against the baseline's set of answers, not one answer"
+ }
+}

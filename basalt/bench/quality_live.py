@@ -31,10 +31,14 @@ PACK = Path(r"C:\Basalt\models\Qwen3.8-FN-NVFP4-DQ6_K.basalt")
 BASE = "http://127.0.0.1:8080"
 MAX_CONTEXT = 262144
 IDLE_GPU_MIB = 100
+# Keys whose flag the engine refuses for a pack (its `--gpu-plan` answers `unknown argument: --suffix-draft`): for
+# that pack they are left out of the snapshot instead of being left unverified. By the pack file's name.
+REFUSED = {"Muse-Glimmer": ("suffix-draft", "prefill")}
+NOT_APPLICABLE = ()
 
-EFFORT_TEXT = {  # what the checkpoint's chat template writes for an effort (its chat_template.jinja)
-    "xhigh": "Reasoning effort is set to xhigh.",
-    "low": "Reasoning effort is set to low.",
+EFFORT_TEXT = {  # what a checkpoint's chat template writes for an effort: Flash-Next's, then Muse Glimmer's
+    "xhigh": ("Reasoning effort is set to xhigh.", "Reasoning strength: 512."),
+    "low": ("Reasoning effort is set to low.", "Reasoning strength: 8."),
 }
 WRAPPER_EFFORT = {"serve_reason-xhigh.py": "xhigh", "serve_reason-low.py": "low", "serve_reason-medium.py": "medium",
                   "serve_reason-no.py": "none"}
@@ -364,16 +368,38 @@ def load_config(path):
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
+def bind(config_path):
+    """Point the harness at the configuration it will run: that file's pack and window replace the Flash-Next ones,
+    and the keys the engine refuses for the pack are left out of what a snapshot reports."""
+    global PACK, MAX_CONTEXT, NOT_APPLICABLE
+    entry = load_config(config_path)["models"][0]
+    PACK = Path(entry["model"])
+    MAX_CONTEXT = int(entry.get("max-context") or 8192)
+    NOT_APPLICABLE = next((keys for name, keys in REFUSED.items() if PACK.name.startswith(name)), ())
+    return PACK
+
+
+def essential():
+    """The keys a snapshot must confirm for the bound pack: every observed one but `reproducible`, and the effort."""
+    return [k for k in OBSERVED if k != "reproducible" and k not in NOT_APPLICABLE] + ["reasoning-effort"]
+
+
+def block_of(config, where):
+    """The block a key lives in, made when it is missing; `model` is the first model entry."""
+    if where == "model":
+        return config["models"][0]
+    return config.setdefault(where, {})
+
+
 def write_config(config, overrides, path):
     """The base configuration with `overrides` (`(where, key, value)`) applied and `expert-profile-save` removed, so a
     run never rewrites the learned placement and both arms start from the shipped profile. A value of None removes the
     key."""
     config = json.loads(json.dumps(config))
-    entry = config["models"][0]
-    for block in (config.get("engine", {}), entry):
+    for block in (config.get("engine", {}), config["models"][0]):
         block.pop("expert-profile-save", None)
     for where, key, value in overrides:
-        block = config["engine"] if where == "engine" else entry
+        block = block_of(config, where)
         if value is None:
             block.pop(key, None)
         else:
@@ -384,12 +410,12 @@ def write_config(config, overrides, path):
 
 
 def parse_set(text, config):
-    """`[engine.|model.]key=value` -> (where, key, value). Without a prefix the key goes where the base file has it,
-    else to the engine block."""
+    """`[engine.|model.|server.]key=value` -> (where, key, value). Without a prefix the key goes where the base file has
+    it, else to the engine block."""
     head, _, rest = text.partition(".")
-    if head in ("engine", "model") and "=" in rest:
+    if head in ("engine", "model", "server") and "=" in rest:
         key, _, raw = rest.partition("=")
-        return ("engine" if head == "engine" else "model"), key.strip(), _value(raw)
+        return ("model" if head == "model" else head), key.strip(), _value(raw)
     key, _, raw = text.partition("=")
     return ("model" if key.strip() in config["models"][0] else "engine"), key.strip(), _value(raw)
 
@@ -531,11 +557,13 @@ OBSERVED = {
 }
 OFF_BY_DEFAULT = ("relaxed-drafting", "route-tail-skip", "route-prior", "reproducible")
 LOSSY = ("relaxed-drafting", "route-tail-skip", "route-prior")
-# The console's own line of what it runs with: `[server] <alias> reserve=1024MiB ... ctx=262144 kv=int8 max-running=1 spec=8 temp=0.6`.
-CONSOLE = {"ctx": "max-context", "kv": "kv", "max-running": "max-running", "spec": "spec", "suffix-draft": "suffix-draft",
-           "prefill": "prefill", "prompt-cache": "prompt-cache", "prompt-cache-root": "prompt-cache-root",
-           "checkpoint-pool": "checkpoint-pool-mib", "temp": "temperature", "top_p": "top-p", "top_k": "top-k"}
-ESSENTIAL = [k for k in OBSERVED if k != "reproducible"] + ["reasoning-effort"]
+# The console's own line of what it runs with: `[server] <alias> reserve=1024MiB ... ctx=262144 kv=int8 max-running=1 spec=8 temp=0.6`
+# (Muse Glimmer's line names the window `verify-window`).
+CONSOLE = {"ctx": "max-context", "kv": "kv", "max-running": "max-running", "spec": "spec", "verify-window": "spec",
+           "suffix-draft": "suffix-draft", "prefill": "prefill", "prompt-cache": "prompt-cache",
+           "prompt-cache-root": "prompt-cache-root", "checkpoint-pool": "checkpoint-pool-mib", "temp": "temperature",
+           "top_p": "top-p", "top_k": "top-k"}
+ESSENTIAL = essential()
 
 
 def _flatten(node, path=()):
@@ -581,6 +609,8 @@ def effective(config, reported, wrapper_name, template_probe, console="", fit_pr
     flat = [item for source in reported for item in _flatten(source)]
     said, lossy = console_values(console)
     for key, (where, names) in OBSERVED.items():
+        if key in NOT_APPLICABLE:
+            continue
         block = config["models"][0] if where == "model" else config.get("engine", {})
         declared = block.get(key, False if key in OFF_BY_DEFAULT else None)
         if key == "max-context" and declared is None:
@@ -601,7 +631,7 @@ def effective(config, reported, wrapper_name, template_probe, console="", fit_pr
     if fit_probe in (True, False):
         fields["fit-max-tokens"] = {"value": fit_probe, "source": "behaviour", "verified": True}
     effort = WRAPPER_EFFORT.get(Path(wrapper_name).name)
-    rendered = next((level for level, text in EFFORT_TEXT.items() if text in template_probe), None)
+    rendered = next((level for level, texts in EFFORT_TEXT.items() if any(text in template_probe for text in texts)), None)
     if effort == "none" and rendered is None and "<think>" not in template_probe.rsplit("<|im_start|>assistant", 1)[-1]:
         rendered = "none"
     fields["reasoning-effort"] = {"value": effort, "source": "wrapper", "verified": rendered == effort}

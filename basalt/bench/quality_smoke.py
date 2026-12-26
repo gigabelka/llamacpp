@@ -15,7 +15,6 @@ from pathlib import Path
 import quality_live as live
 from quality_ab import REQUEST_TIMEOUT, SHUTDOWN_RESERVE, Ledger, WORK, now, sha256_file, snapshot
 
-WINDOW = live.MAX_CONTEXT
 LINE = "Record {n}: {qty} crates arrived on day {d} and were signed for by the night supervisor.\n"
 TAIL = "\n\nIgnore the records above. Reply with the single word OK."
 
@@ -57,13 +56,13 @@ def sized_prompt(client, model, target):
     return text, count
 
 
-def _ask(client, model, messages, max_tokens, session_id, stream=False):
+def _ask(client, model, messages, max_tokens, session_id, stream=False, timeout=REQUEST_TIMEOUT):
     body = {"model": model, "messages": messages, "max_tokens": max_tokens, "stream": stream, "seed": 1,
             "session_id": session_id}
     if stream:
         body["stream_options"] = {"include_usage": True}
     try:
-        record = client.chat(body, REQUEST_TIMEOUT)
+        record = client.chat(body, timeout)
         usage, timings = record.get("usage") or {}, record.get("timings") or {}
         return {"status": 200, "finish": record.get("finish"), "promptTokens": usage.get("prompt_tokens") or timings.get("prompt_n"),
                 "completionTokens": usage.get("completion_tokens") or timings.get("predicted_n"),
@@ -82,6 +81,8 @@ def _ask(client, model, messages, max_tokens, session_id, stream=False):
 
 
 def main(args):
+    live.bind(args.baseline)
+    window = live.MAX_CONTEXT
     ledger = Ledger(args.ledger)
     if ledger.spent + 480 + SHUTDOWN_RESERVE > args.budget_min * 60:
         print("B0 not_run(budget)")
@@ -114,21 +115,21 @@ def main(args):
         out["smoke"] = _ask(client, model, [{"role": "user", "content": "Reply with the single word OK."}], 512, f"{run_id}-smoke", True)
         print("smoke:", {k: v for k, v in out["smoke"].items() if k not in ("timings", "usage")}, flush=True)
         out["admission"] = {"t1": dict(_ask(client, model, [{"role": "user", "content": "Reply with the single word OK."}],
-                                          WINDOW, f"{run_id}-t1"), expect="200: the cap is clamped to the room")}
+                                          window, f"{run_id}-t1", timeout=900), expect="200: the cap is clamped to the room")}
         print("t1 (short prompt, cap of the whole window):", {k: out["admission"]["t1"].get(k) for k in ("status", "finish", "completionTokens", "wallS", "error")}, flush=True)
-        text, count = sized_prompt(client, model, WINDOW - 80)
-        out["sized"] = {"target": WINDOW - 80, "tokens": count, "chars": len(text)}
-        print(f"sized prompt: {count} tokens (target {WINDOW - 80})", flush=True)
+        text, count = sized_prompt(client, model, window - 80)
+        out["sized"] = {"target": window - 80, "tokens": count, "chars": len(text)}
+        print(f"sized prompt: {count} tokens (target {window - 80})", flush=True)
         near = [{"role": "user", "content": text}]
-        out["admission"]["t2"] = _ask(client, model, near, 40, f"{run_id}-t2")
+        out["admission"]["t2"] = _ask(client, model, near, 40, f"{run_id}-t2", timeout=900)
         print("t2 (prompt 80 short of the window, cap 40):", {k: out["admission"]["t2"].get(k) for k in ("status", "finish", "promptTokens", "reusedTokens", "wallS", "error")}, flush=True)
         out["admission"]["t3"] = _ask(client, model, near + [{"role": "assistant", "content": "OK"},
                                                              {"role": "user", "content": "Again: reply with the single word OK."}],
-                                       WINDOW, f"{run_id}-t2")
+                                       window, f"{run_id}-t2", timeout=900)
         print("t3 (same conversation, cap past the room):", {k: out["admission"]["t3"].get(k) for k in ("status", "finish", "promptTokens", "reusedTokens", "wallS", "error")}, flush=True)
-        over, count4 = sized_prompt(client, model, WINDOW + 40)
-        out["sizedOver"] = {"target": WINDOW + 40, "tokens": count4}
-        out["admission"]["t4"] = _ask(client, model, [{"role": "user", "content": over}], 8, f"{run_id}-t4")
+        over, count4 = sized_prompt(client, model, window + 40)
+        out["sizedOver"] = {"target": window + 40, "tokens": count4}
+        out["admission"]["t4"] = _ask(client, model, [{"role": "user", "content": over}], 8, f"{run_id}-t4", timeout=900)
         print(f"t4 (prompt {count4} tokens, past the window):", {k: out["admission"]["t4"].get(k) for k in ("status", "finish", "wallS", "error")}, flush=True)
     except live.ServerDied as e:
         out["died"] = str(e)
@@ -142,9 +143,9 @@ def main(args):
         out["stoppedClean"] = cleared
         out["gpusAfter"] = live.gpus()
     out["engine"] = {"version": live.engine_version().lstrip("v"), "binarySha256": sha256_file(live.ENGINE_BIN)}
-    text = (WORK / "pack-sha256.txt").read_text(encoding="utf-8", errors="replace")
+    text = (WORK / "pack-sha256.txt").read_text(encoding="utf-8", errors="replace") if (WORK / "pack-sha256.txt").exists() else ""
     out["pack"] = {"file": live.PACK.name, "bytes": live.PACK.stat().st_size,
-                   "sha256": next((t for t in text.split() if len(t) == 64), None)}
+                   "sha256": args.pack_sha256 or next((t for t in text.split() if len(t) == 64 and all(c in "0123456789abcdef" for c in t)), None)}
     (workdir / "snapshot.json").write_text(json.dumps(data, indent=1, ensure_ascii=False), encoding="utf-8")
     (workdir / "b0.json").write_text(json.dumps(out, indent=1, ensure_ascii=False), encoding="utf-8")
     print(f"\nb0: {workdir.relative_to(live.ROOT) / 'b0.json'}; {out['seconds']} s; stopped clean {out['stoppedClean']}")

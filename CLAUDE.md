@@ -35,9 +35,10 @@ library.
 
 | command | what it does |
 | --- | --- |
-| `python -I basalt\bench\test_quality_ab.py` | the quality harness tests (43, about 17 s) |
+| `python -I basalt\bench\test_quality_ab.py` | the quality harness tests (46, about 17 s) |
 | `python -I basalt\bench\test_quality_ab.py Scoring` | one test class |
 | `python -I basalt\bench\test_quality_ab.py Checkers.test_answer_line_and_spellings` | one test |
+| `python -I basalt\bench\test_speed_sweep.py` | the speed sweep's own tests (17, about 4 s) |
 | `python -I basalt\bench\quality_cases\check_cases.py [FILE]` | checks a case set against the checkers: every key passes its own case, a wrong key fails |
 | `node calculator\verify-calculator.mjs` | V1 calculator model checks |
 | `node calculator\verify-calculator.mjs --v2` | V2 calculator model checks |
@@ -57,7 +58,8 @@ verified-run index `basalt/bench/results/quality-ab-index.json`. Change one of t
 rebuild. The catalog, the fixtures and the run documents are the quality harness's and stay in
 `basalt/bench/`; the calculator scripts read them from there.
 
-The live commands — the launchers, `quality_ab.py` without `--dry-run`, and
+The live commands — the launchers, `quality_ab.py` without `--dry-run`, `basalt/bench/speed_sweep.py` without
+`--dry-run` (the speed sweep of a launcher's configurations; usage is in its docstring), and
 `basalt/bench/route_tail_skip.py` (the speed/accuracy A/B of `route-tail-skip`; usage is in its
 docstring) — each need port 8080 and both cards free.
 
@@ -147,6 +149,10 @@ How the modules split the work in `basalt/bench/`:
 - `quality_core.py` holds the deterministic checkers: no generated code is executed and no
   model judges. `quality_stats.py` scores the rows and validates the document; its bootstrap
   resamples by task, not by seed.
+- `speed_sweep.py` is the speed sweep of one launcher's configurations: it reuses the quality
+  harness's client, preflight and session classes, and binds itself to whichever pack the
+  `--config` names (the harness's `PACK`, `MAX_CONTEXT` and `essential()` follow that binding),
+  so both this pack and Flash-Next run through the same code.
 
 The case sets under `bench/quality_cases/` are generated, not edited: `gen_pilot.py` (with
 `gen_pilot_tasks.py`) writes `pilot-v1.json` from its seed and every computable key, and
