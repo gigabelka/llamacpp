@@ -5,8 +5,8 @@ cd /d "C:\Basalt\basalt-v0.11.0-windows-x64" || exit /b 1
 
 .venv\Scripts\python.exe -B "%~dp0scripts\serve_reason-xhigh.py" ^
     --engine-bin bin\basalt.exe ^
-    --totals-file "%~dp0..\logs\basalt\muse-glimmer-256k-reason-xhigh.totals.json" ^
-    --config "%~dp0muse-glimmer-nvfp4-256k-reason-xhigh.json" %*
+    --totals-file "%~dp0..\logs\basalt\muse-glimmer-512k-reason-xhigh.totals.json" ^
+    --config "%~dp0muse-glimmer-nvfp4-512k-reason-xhigh.json" %*
 
 set "SERVER_EXIT=%ERRORLEVEL%"
 echo.

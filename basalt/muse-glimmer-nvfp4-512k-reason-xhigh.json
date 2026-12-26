@@ -6,7 +6,7 @@
       "alias": "muse-glimmer-1.5",
       "gpu": "0,1",
       "gpu-mode": "split",
-      "max-context": 262144,
+      "max-context": 524288,
       "kv": "int8",
       "spec": 16,
       "fit-max-tokens": true,

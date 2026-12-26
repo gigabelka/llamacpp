@@ -442,6 +442,47 @@ which would bypass it. The override also wins over a client's explicit `enable_t
 Flash-Next's template accepts `low`, `medium` and `xhigh` directly; `high` and `max` are mapped
 to `xhigh`, so `xhigh` skips that mapping and is the deepest level the template renders.
 
+## basalt/scripts/serve_reason-xhigh-sampled.py
+
+The `xhigh` wrapper with the samplers pinned as well. It is `serve_reason-xhigh.py` as far as the
+setup goes (the installed server, its venv, the same `modelfile.cache_root`, `server.Service`
+replaced before `server.main()`), and `XHighSampledService.thinking_kwargs` still forces
+`enable_thinking=True` and `reasoning_effort="xhigh"`. What it adds is `with_defaults`, the one
+place where a request's sampling and the defaults meet: the server's method returns the defaults
+under the request's own values, and both paths call it, `Service.run` (Chat Completions and
+Anthropic's `/v1/messages`) and `ServiceRaw.run_raw` (`/v1/completions`). The wrapper lays
+`PINNED` over that result, so the engine receives `temperature 1.0`, `top_p 0.95` and `top_k 64`
+whatever the JSON says and whatever a client sends. The `or {}` is for a model without defaults,
+where the server's method hands the request's dict back as it is, `None` included.
+
+A request's `thinking` field is not the only thing that bypasses a JSON key: so do `temperature`,
+`top_p` and `top_k`. Writing the three into a configuration, as `muse-glimmer-nvfp4-512k-reason-xhigh-t100.json`
+does, only sets the default for a request that leaves the field out, which is why this wrapper
+exists beside the keys.
+
+What the pin leaves alone: every other field stays the client's or the default's (`seed`, `min_p`,
+the penalties, `logit_bias`, `thinking_temperature`, `relaxed_drafting`, `stop`, the grammar). A
+greedy request is not greedy on this wrapper: `temperature 0` and `top_k 1` become 1.0 and 64, so
+the checkers of `quality_ab.py`, `route_tail_skip.py` and the identity prompts of
+`speed_sweep.py --identity`, which all send `temperature 0`, must not run through it. They start
+`serve_reason-xhigh.py` (`BASE_WRAPPER`). The three values are the Muse Glimmer pack's own, so a
+request that leaves the fields out draws from the distribution it draws from on the xhigh wrapper.
+
+Checked on 2026-12-26 with engine 0.11.0's server and no model:
+
+- The class alone, built with `__new__`. `with_defaults({"temperature": 0, "top_p": 1, "top_k": 0,
+  "seed": 7})` gave `temperature 1.0, top_p 0.95, top_k 64` and kept `seed 7`; with the defaults set
+  to other values and the request empty it gave the pinned three and the defaults' other keys;
+  `with_defaults(None)` gave the pinned three; `thinking_kwargs({"enable_thinking": False,
+  "reasoning_effort": "low"})` gave `enable_thinking True, reasoning_effort "xhigh"`.
+- Once through the HTTP server, started with `--mock-engine --port 8099` and `MockEngine` replaced
+  by a subclass that prints the sampling it receives. A Chat Completions request asking
+  `temperature 0, top_p 1, top_k 0, seed 7`, a Messages request with `temperature 0.2, top_k 1`
+  and a `/v1/completions` request with `temperature 0` all reached the engine as
+  `temperature 1.0, top_p 0.95, top_k 64`, the first with its `seed 7`. The scripted engine stands
+  where the model would be; what the Muse Glimmer engine writes at these values is the pack's own
+  behaviour and is not measured here.
+
 ## basalt/qwen38-flash-next-nvfp4-dq6k-256k-reason-xhigh.cmd
 
 Starts the Qwen3.8-Flash-Next NVIDIA NVFP4-DQ6_K pack with
@@ -1007,7 +1048,9 @@ client, preflight, session and configuration helpers (`quality_live.py`); like `
 `route_tail_skip.py` it starts one server at a time on port 8080 with both cards, from a temporary copy of the
 launch configuration under `logs/speed-sweep/`, stops only what it started, and refuses a busy stand. `live.bind()`
 takes the pack, the window and the engine-refused keys from the `--config` file, so the same script drives the Muse
-Glimmer and the Flash-Next launchers. `--arms` names a group of its table (`engine`: placement and KV arms; 
+Glimmer and the Flash-Next launchers. `--config` defaults to the Muse Glimmer xhigh launcher's file, which it
+followed to `muse-glimmer-nvfp4-512k-reason-xhigh.json` on 2026-12-26: a default sweep now runs at 524288,
+while the recorded sweep below ran at 262144. `--arms` names a group of its table (`engine`: placement and KV arms; 
 `sampling`: temperature, top-p, top-k and thinking-temperature arms) or writes one arm out
 (`name=key=value;key=value`, the overrides as `quality_ab.py --set` spells them); `--only` keeps named arms;
 `--identity` adds twelve greedy prompts whose token streams are compared with the baseline's (the tracked document
@@ -1048,7 +1091,10 @@ the launcher keeps int8, the value the author's quality table is measured with. 
 
 The aggregate of the speed sweeps of this launcher's neighbouring configurations, 2026-12-26, engine 0.11.0, one
 server per round through `speed_sweep.py` (three coding prompts, a conversation, a prose and a JSON prompt each
-round; full per-row documents with hashes but no reply text stay under `logs/speed-sweep/`, gitignored). The
+round; full per-row documents with hashes but no reply text stay under `logs/speed-sweep/`, gitignored). Every
+row is at `max-context 262144`, the window the launcher had that day under its then name
+`muse-glimmer-nvfp4-256k-reason-xhigh.json`, which is the name the document's `config` field carries; the
+launcher has been at 524288 since, and its sweep has not been run there. The
 `engine` arms (two rounds each, plus the twelve greedy identity prompts) all land within ±0.5 % of the baseline's
 71.0 tok/s — `share-1-1` 71.2, `gpu-1-0` 71.2, `pool-full` 71.3, `baseline-end` 71.4 — and none takes the verdict
 `faster`; `kv-fp16` is `slower` at −1.7 %. This is the 37 ms verify window of the bench above speaking: no
@@ -1261,6 +1307,10 @@ separate nine-case long-context suite can be checked without GPU; its live token
 
 Python tests without a live inference engine: scorers, statistics, fixture validation, planning and a loopback API stub.
 Run `python -I basalt/bench/test_quality_ab.py`. The `basalt/bench/fixtures/` documents are synthetic and never embedded.
+The stub answers `/health` with the window of the configuration the harness is bound to (`live.MAX_CONTEXT`), so a
+suite that binds another launcher (`test_speed_sweep.py`, to the Muse Glimmer xhigh file) is answered that launcher's
+window; until 2026-12-26 the figure was fixed at 262144, and the sweep's stub test failed once that launcher moved
+to 524288.
 
 ## calculator/verify-calculator-v2.mjs
 
@@ -1346,13 +1396,16 @@ median prompt processing took 4.41 s vs 3.54 s, but the whole response still too
 with no truncation on those tasks. This does not establish quality equivalence or measure speed
 with a full 512k window.
 
-## basalt/muse-glimmer-nvfp4-256k-reason-xhigh.cmd
+## basalt/muse-glimmer-nvfp4-512k-reason-xhigh.cmd
 
-Starts Meta's Muse Glimmer 1.5 30B with `muse-glimmer-nvfp4-256k-reason-xhigh.json` and
+Starts Meta's Muse Glimmer 1.5 30B with `muse-glimmer-nvfp4-512k-reason-xhigh.json` and
 `serve_reason-xhigh.py`, so thinking is forced on at the template's deepest level, `xhigh` (a
 reasoning strength of 512), regardless of what a client asks. It is the first launcher for this
-pack, and its configuration is what the model guide of 0.11.0 names: until the first start below
-nothing in this section is a measurement on this stand.
+pack. **Its window was changed to 524288 on 2026-12-26.** Until then the launcher was
+`muse-glimmer-nvfp4-256k-reason-xhigh` with `max-context 262144`, and everything measured in this
+section (the first start below, the bench and the sweep) was measured there, at 262144; the
+launcher and its files were renamed for the new window in the same change. Nothing has run at
+524288: the numbers below are the 262144 window's and are kept as that window's record.
 
 The pack is `Muse-Glimmer-1.5-30B-NVFP4.basalt` (19,307,681,408 bytes, 17.98 GiB, SHA-256
 verified above), from `jesdga/Muse-Glimmer-1.5-Basalt`. It is a repack of Meta's NVFP4 release
@@ -1376,10 +1429,13 @@ embedding and the head; the guide names two 16 GB cards as the split's use. With
 the main card takes every layer it has room for at the context and GPU 1 the rest. The split's
 tokens and logits are bitwise those of one card at every `--kv`.
 
-`max-context` is 262144 (256 × 1024, as the Flash-Next 256K launchers), the context
-`models.json` recommends for the model. 1,048,576 is native, so nothing is scaled. `kv` is
+`max-context` is 524288 (512 × 1024) since 2026-12-26. It was 262144 (256 × 1024, as the
+Flash-Next 256K launchers), the context `models.json` recommends for the model, and it is twice
+that recommendation; no prompt longer than 262,144 tokens has been read on this pack. 1,048,576
+is native, so nothing is scaled. `kv` is
 `int8`, one of the two values `models.json` recommends and the one the author's quality table is
-measured with: 6.9 KiB a position on the 13 global layers, so the whole window is about 1.7 GiB,
+measured with: 6.9 KiB a position on the 13 global layers, so the whole window is about 3.4 GiB
+(1.7 GiB at 262144),
 beside the window rings of the 39 window layers (156 MiB with fp16; `int8` and `fp8` quantize
 those too). The model's other values are `fp16` (its default, 13 KiB a position) and `nvfp4`
 (3.7 KiB, Meta's recipe for the release).
@@ -1399,7 +1455,8 @@ the wrapper is what guarantees the level. For `low` use `serve_reason-low.py` an
 `serve_reason-medium.py`; no launcher for those levels exists.
 
 `fit-max-tokens` clamps a client's `max_tokens` instead of refusing the request with a 400;
-Claude Code sends 32768 on every request, and the 229376/32768 pair is below the 262144 window.
+Claude Code sends 32768 on every request, and the 229376/32768 pair is below both the 262144
+and the 524288 window.
 `ram-reserve-mib 4096`, `stall-seconds 120`, `prompt-cache 6` and `prompt-cache-root 2048`
 follow the other launchers.
 
@@ -1418,15 +1475,42 @@ Deliberately absent:
 The alias is `muse-glimmer-1.5`, so a client ID is independent of the effort level and of
 Meta's raw name. One server at a time: port 8080 and both cards, and `basalt-bench` starts its
 own engine, so the launcher must be stopped first. Token totals go to
-`logs/basalt/muse-glimmer-256k-reason-xhigh.totals.json`. The engine log is
+`logs/basalt/muse-glimmer-512k-reason-xhigh.totals.json`; the file was renamed with the launcher
+on 2026-12-26 and keeps the counts it had under the 256K name. The engine log is
 `logs/basalt/<hash>/engine.log`, keyed by the model file.
 
 Checks that load no model, 2026-12-26, on engine 0.11.0 (`basalt --version` prints
 `v0.11.0 (14a54d7236)`): `basalt config check` accepted the file silently and `basalt doctor`
-reported `no problems found` (its one warning is the absent FFmpeg, so video is off).
+reported `no problems found` (its one warning is the absent FFmpeg, so video is off), before the
+first start at 262144 and again after the window was changed to 524288.
+
+**Dry run at 524288, 2026-12-26**, after the window was changed. It loads nothing:
+
+```
+bin\basalt.exe --model C:\Basalt\models\Muse-Glimmer-1.5-30B-NVFP4.basalt --gpu 0,1 --gpu-mode split ^
+    --kv int8 --max-context 524288 --spec 16 --vision --gpu-plan
+```
+
+It answered `mode: "split"`, `verdict: "fits"`, with an empty `warning` and `error`:
+
+| | card 0 (`main`) | card 1 (`split`) |
+| --- | ---: | ---: |
+| weights, bytes | 11,087,337,064 | 7,126,373,152 |
+| KV for the window, bytes | 1,814,620,160 | 2,036,910,080 |
+| KV a position, bytes | 3,264 | 3,808 |
+| positions the KV backs | about 555,900 | about 535,000 |
+| used, bytes | 13,779,374,696 | 9,732,895,008 |
+
+Its `largest_context` is 1,048,576 for `int8`, `fp8` and `nvfp4` and 724,992 for `fp16`, as at
+262144. The larger window moves the cut: at 262144 the same dry run gave 12,175,841,000 and
+6,036,820,640 bytes of weights, and the first start below cut after layer 30. At 524288 the main
+card holds less weight and more KV, so the cut falls earlier; the plan does not name the layer,
+and the pool backs one conversation of the whole window with little room for a second. The
+sweep's baseline (71.2 tok/s on its workload) was measured at 262144, and a different cut may
+give a different decode speed; that was not measured. The dry run is a plan, not a start.
 
 **First start, 2026-12-26, on engine 0.11.0** (`/v1/status` `engine: "0.11.0"`), the first
-start of this pack. Before it, the dry run
+start of this pack, at the 262144 window the launcher then had. Before it, the dry run
 
 ```
 bin\basalt.exe --model C:\Basalt\models\Muse-Glimmer-1.5-30B-NVFP4.basalt --gpu 0,1 --gpu-mode split ^
@@ -1436,7 +1520,7 @@ bin\basalt.exe --model C:\Basalt\models\Muse-Glimmer-1.5-30B-NVFP4.basalt --gpu 
 loaded nothing and answered `mode: "split"`, `verdict: "fits"`: card 0 `main` with 12,175,841,000
 bytes of weights, card 1 `split` with 6,036,820,640. Its `largest_context` is 1,048,576 for
 `int8`, `fp8` and `nvfp4` and 724,992 for `fp16`, so the whole native window fits this split at
-`int8`; the launcher keeps 262144, the context `models.json` recommends.
+`int8`; the launcher then kept 262144, the context `models.json` recommends.
 
 Loaded in 3.6 s, with the pack still in the OS page cache after the download. The summary line
 prints `ctx=262144 kv=int8 verify-window=16 temp=1.0 top_p=0.95 top_k=64 vision=gpu0` (so the
@@ -1487,7 +1571,8 @@ the Mistral 5 Nano runs above ended at 0/0. That counter is 16 bits and GPU 1's 
 over nine times, so its value before this start is not known; the growth is what was measured.
 Whether the replays cost anything was not measured.
 
-Not run: an image, a tool call, more than one slot, and the quality A/B of a sampling arm. Measured on 2026-12-26,
+Not run: an image, a tool call, more than one slot, the quality A/B of a sampling arm, and anything at
+524288. Measured on 2026-12-26, at 262144,
 engine 0.11.0: the standard bench and the speed sweep of this launcher's neighbouring configurations
 (`basalt/bench/results/basalt-bench-muse-glimmer-nvfp4-256k.json`,
 `basalt/bench/results/speed-sweep-muse-glimmer-nvfp4-256k.json`, the sections above and below). In short: the
@@ -1495,3 +1580,39 @@ drafter is everything (27 tok/s without it, the verify window about 37 ms), `spe
 picks, no placement or KV arm of the sweep is faster, and the one real lever found is the sampling policy, whose
 best arm (top-p 0.8, +9.9 %) is not adopted because its quality A/B has not run. The server was then force-stopped:
 port 8080 was free and both cards back at 0 MiB.
+
+## basalt/muse-glimmer-nvfp4-512k-reason-xhigh-t100.cmd
+
+Starts Meta's Muse Glimmer 1.5 30B with `muse-glimmer-nvfp4-512k-reason-xhigh-t100.json` and
+`serve_reason-xhigh-sampled.py`. The JSON is `muse-glimmer-nvfp4-512k-reason-xhigh.json` with three
+keys added to the model entry: `temperature 1.0`, `top-p 0.95` and `top-k 64`. They are the
+settings the launcher was asked for (`temperature 1.0`, `top_p 0.95`, `top_k 64`,
+`reasoning_effort xhigh`) under the configuration's own spellings; `reasoning-effort xhigh` was
+already there. The wrapper pins `xhigh` and those three samplers
+over anything a client asks, and that is what separates this launcher from
+`muse-glimmer-nvfp4-512k-reason-xhigh.cmd`: there a client's `temperature`, `top_p` or `top_k`
+wins; here it is ignored.
+
+The three values are the pack's own sampling, which the xhigh launcher's start line already prints
+(`temp=1.0 top_p=0.95 top_k=64`). A request that leaves the fields out therefore draws from the
+distribution it drew from there, and this is not a sampling change of the kind the sweep section
+above weighs: it is the same policy, made the only one. The JSON keys repeat the values so that
+`/props` and the web page, which report the server's defaults, name what is in effect.
+
+Everything else is as in the xhigh launcher, `max-context 524288` included (its section has the
+dry run of that window and what the window is and is not): the pack, the alias `muse-glimmer-1.5`,
+`gpu 0,1` with `gpu-mode split`, `kv int8`, `spec 16`, `fit-max-tokens`, `vision dynamic`,
+one slot, `ram-reserve-mib 4096`, `prompt-cache 6`, `prompt-cache-root 2048`, `stall-seconds 120`,
+and no `route-tail-skip`, `route-prior` or `relaxed-drafting`.
+
+Token totals go to `logs/basalt/muse-glimmer-512k-reason-xhigh-t100.totals.json`, apart from the
+xhigh launcher's. The engine log is the pack-keyed `logs/basalt/fce2ba4b3a6d801c/engine.log`, shared
+with it. One server at a time: port 8080 and both cards.
+
+Checks that load no model, 2026-12-26, on engine 0.11.0 (`basalt --version` prints
+`v0.11.0 (14a54d7236)`): `basalt config check` accepted the file silently and `basalt doctor`
+reported `no problems found` (its one warning is the absent FFmpeg, so video is off). The
+wrapper's own checks are in its section.
+
+**Not started**: nothing in this section is a measurement on this stand. Add only real numbers
+from a first start.

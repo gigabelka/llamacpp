@@ -52,7 +52,9 @@ def stream_events(mode):
 class Stub(http.server.ThreadingHTTPServer):
     def __init__(self):
         super().__init__(("127.0.0.1", 0), Handler)
-        self.requests, self.loading, self.health = [], 0, {"service": "basalt", "loaded": True, "max_context": 262144, "model": "stub"}
+        self.requests, self.loading = [], 0
+        # the window of the configuration the harness is bound to: the stub stands for that launcher's server
+        self.health = {"service": "basalt", "loaded": True, "max_context": live.MAX_CONTEXT, "model": "stub"}
         self.thread = threading.Thread(target=self.serve_forever, daemon=True)
         self.thread.start()
 

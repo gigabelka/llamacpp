@@ -87,8 +87,8 @@ install has no CUDA DLLs, and since 0.8.0 the engine needs only the two cuBLAS D
 config without loading a model.
 Model packs and profiles are named in the JSON under `C:/Basalt/models/`.
 
-The four `basalt/scripts/serve_reason-*.py` wrappers import the installed `serve` package from
-the working directory and set `modelfile.cache_root` to `<repo>\logs\basalt`. They exist only to force
+The five `basalt/scripts/serve_reason-*.py` wrappers import the installed `serve` package from
+the working directory and set `modelfile.cache_root` to `<repo>\logs\basalt`. Four of them exist to force
 reasoning: a client's `thinking` field wins over the JSON default, so the `no`, `low`, `medium`
 and `xhigh` wrappers pin `enable_thinking` / `reasoning_effort` instead. The wrapper a launcher
 starts therefore decides the effort, ahead of both the client and the JSON's `reasoning-effort`:
@@ -96,7 +96,10 @@ starts therefore decides the effort, ahead of both the client and the JSON's `re
 `serve_reason-xhigh.py`, so it pins `xhigh`. The Mistral 5 Nano launchers, including the text-only
 `reason-high-tensor` variant, start `serve_reason-medium.py`, which Mistral's template maps to
 `high`. The `reason-max` launcher therefore does not run `max`. The Muse Glimmer 1.5 launcher starts
-`serve_reason-xhigh.py`, which pins `xhigh`.
+`serve_reason-xhigh.py`, which pins `xhigh`. Its 512k `reason-xhigh-t100` variant starts
+`serve_reason-xhigh-sampled.py`, which pins `xhigh` and also the samplers (`temperature 1.0`,
+`top-p 0.95`, `top-k 64`) over a request's own fields, so a greedy request is sampled there and the
+bench harnesses, which send `temperature 0`, must not be pointed at it.
 
 The target bench is Ryzen 9 9950X (16c/32t), 96 GB DDR5 (95.7 GiB as the system reports it), 2× RTX
 5060 Ti 16 GB (no NVLink/P2P), Windows 11 x64. The launchers and A/B harness target Basalt 0.11.0.
@@ -166,8 +169,9 @@ quality effect.
 
 ### Claude Code as the client
 
-Configurations define their own window: 204800 tokens (IQ4_XS 200k), 262144 (both IQ4_XS 256k,
-the five NVFP4-DQ6_K and Muse Glimmer 1.5), 512000 (Qwen4-35B-A3B) and 524288 (Mistral 5 Nano). Only the
+Configurations define their own window: 204800 tokens (IQ4_XS 200k), 262144 (both IQ4_XS 256k
+and the five NVFP4-DQ6_K), 512000 (Qwen4-35B-A3B) and 524288 (Mistral 5 Nano and both Muse Glimmer 1.5
+launchers, since 2026-12-26; the Muse Glimmer measurements in `basalt/BAT_NOTES.md` were taken at 262144). Only the
 NVFP4-DQ6_K, Qwen4, Mistral 5 Nano and Muse Glimmer 1.5 configs define an alias — `qwen3.8-fn-nvfp4`,
 `qwen4-35b-a3b`, `mistral5-nano` and `muse-glimmer-1.5`; the IQ4_XS configs have no `alias` key.
 
@@ -184,7 +188,7 @@ The known-good pairs (output is 32768 in all of them):
 | 262144 | 229376 | 32768 |
 | 512000 | 479232 | 32768 |
 
-No pair is recorded for the 524288 Mistral 5 Nano window; the 229376 one is still below it.
+No pair is recorded for the 524288 windows (Mistral 5 Nano, both Muse Glimmer 1.5 launchers); the 229376 one is still below them.
 
 32768 is Claude Code's hard output ceiling, not a hint: a longer answer is cut off with
 `Claude's response exceeded the N output token maximum`. 16384 is too small for these models.

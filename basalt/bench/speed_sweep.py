@@ -44,7 +44,7 @@ import route_tail_skip as rts  # noqa: E402  (its coding prompts)
 from quality_ab import BudgetEnded, Busy, Ledger, SHUTDOWN_RESERVE, _rel, now, sha256_file  # noqa: E402
 
 WORK = ROOT / "logs" / "speed-sweep"
-DEFAULT_CONFIG = ROOT / "basalt" / "muse-glimmer-nvfp4-256k-reason-xhigh.json"
+DEFAULT_CONFIG = ROOT / "basalt" / "muse-glimmer-nvfp4-512k-reason-xhigh.json"
 DEFAULT_WRAPPER = ROOT / "basalt" / "scripts" / "serve_reason-xhigh.py"
 REQUEST_TIMEOUT = 900
 CODING_TOKENS = 2048

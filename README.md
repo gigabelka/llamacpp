@@ -88,7 +88,8 @@ basalt\qwen38-flash-next-nvfp4-dq6k-256k-reason-medium.cmd     # Basalt, то ж
 basalt\qwen38-flash-next-nvfp4-dq6k-256k-reason-xhigh.cmd      # Basalt, то же, reasoning xhigh
 basalt\qwen38-flash-next-nvfp4-dq6k-256k-reason-xhigh-opt.cmd  # Basalt, то же, 1 слот, сэмплеры 0.6/0.8, lossless
 basalt\qwen4-a3b-nvfp4-500k-reason-xhigh.cmd                   # Basalt, Qwen4-35B-A3B, 500k, peer 0,1
-basalt\muse-glimmer-nvfp4-256k-reason-xhigh.cmd                # Basalt, Muse Glimmer 1.5 30B, 256k, split 0,1
+basalt\muse-glimmer-nvfp4-512k-reason-xhigh.cmd                # Basalt, Muse Glimmer 1.5 30B, 512k, split 0,1
+basalt\muse-glimmer-nvfp4-512k-reason-xhigh-t100.cmd           # Basalt, Muse Glimmer 1.5 30B, 512k, split 0,1, сэмплеры 1.0/0.95/64 зафиксированы
 basalt\mistral5-nano-mxfp4-512k-reason-high.cmd                # Basalt, Mistral 5 Nano Preview, 512k, peer 0,1
 basalt\mistral5-nano-mxfp4-512k-reason-high-tensor.cmd         # Basalt, 512k High, tensor 0,1, без изображений
 basalt\mistral5-nano-mxfp4-512k-reason-max.cmd                 # Basalt, тот же preset; обёртка тоже фиксирует high
